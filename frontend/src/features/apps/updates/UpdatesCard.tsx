@@ -10,6 +10,7 @@ import { formatWhen } from '@/lib/format';
 import { useJob } from '@/lib/useJob';
 import { colourKeyOf } from '@/pictures/kit/palette';
 import { SwapPicture } from '@/pictures/swap';
+import { swapStage } from '@/pictures/swap/model';
 import { useAppsStore } from '@/stores/appsStore';
 import { useUpdatesStore } from '@/stores/updatesStore';
 import { useIsMobile } from '@frameer/shell/useShellMode';
@@ -77,7 +78,7 @@ export function RunNotice({ app }: { app: Pick<App, 'slug' | 'name'> }) {
   return (
     <div role="status" aria-live="polite" className="flex flex-col gap-2 rounded-2xl p-3 text-[13px]" style={{ background: `var(--hue-${hue}-fill)`, color: `var(--hue-${hue}-ink)` }} data-testid="update-run">
       {run.error ? null : (
-        <SwapPicture job={job} runKind={run.kind} colour={known ? colourKeyOf(known) : 'blue'} className={`w-full overflow-hidden rounded-xl ${mobile ? 'h-[140px]' : 'h-[170px]'}`} />
+        <SwapPicture stage={swapStage(job, run.kind, record?.result)} colour={known ? colourKeyOf(known) : 'blue'} className={`w-full overflow-hidden rounded-xl ${mobile ? 'h-[140px]' : 'h-[170px]'}`} />
       )}
       {outcome ? (
         <div className="flex items-start gap-2">

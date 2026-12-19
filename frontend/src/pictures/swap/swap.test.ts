@@ -27,8 +27,15 @@ describe('swapStage', () => {
   });
   it('goes back when the update returns to the old images', () => {
     expect(swapStage(job({ progress: 75, message: 'Going back to the previous images' }))).toBe('back');
-    expect(swapStage(job({ progress: 75, status: 'failed', message: 'Going back to the previous images' }))).toBe('restored');
-    expect(swapStage(job({ progress: 50, status: 'failed' }))).toBe('restored');
+    expect(swapStage(job({ progress: 75, status: 'failed', message: 'Going back to the previous images' }), 'update', 'rolled_back')).toBe('restored');
+    expect(swapStage(job({ progress: 50, status: 'failed' }), 'update', 'rolled_back')).toBe('restored');
+  });
+  it('only reports a restore when History confirms the rollback', () => {
+    const failed = job({ progress: 75, status: 'failed', message: 'Going back to the previous images' });
+    expect(swapStage(failed, 'update', 'rollback_failed')).toBe('failed');
+    expect(swapStage(failed)).toBe('failed');
+    expect(swapStage(job({ progress: 50, status: 'failed' }))).toBe('failed');
+    expect(swapStage(job({ progress: 75, status: 'cancelled' }))).toBe('failed');
   });
   it('stays at the gate when the update failed before it restarted anything', () => {
     expect(swapStage(job({ progress: 8, status: 'failed' }))).toBe('waiting');
@@ -56,7 +63,7 @@ function count(m: SwapDrawModel, now = 0, reduced = false) {
 
 describe('drawSwap', () => {
   it.each([false, true])('draws in light and dark (dark: %s) and at 375 px', (dark) => {
-    for (const stage of ['waiting', 'swapping', 'done', 'back', 'restored'] as const) {
+    for (const stage of ['waiting', 'swapping', 'done', 'back', 'restored', 'failed'] as const) {
       expect(() => drawSwap(fakeContext(), testFrame({ dark, now: 500, w: 375, h: 140 }), model({ stage }))).not.toThrow();
     }
   });
@@ -73,6 +80,9 @@ describe('drawSwap', () => {
   });
   it('turns the light green when done', () => {
     expect(count(model({ stage: 'done' }), 99999).lamps).toEqual(['ok']);
+  });
+  it('shows a red light when the update failed without a confirmed recovery', () => {
+    expect(count(model({ stage: 'failed' })).lamps).toEqual(['bad']);
   });
   it('plays the swap backwards for a rollback and ends on the old stack', () => {
     expect(count(model({ stage: 'back' }), SWAP_MS / 2).moving).toBe(true);

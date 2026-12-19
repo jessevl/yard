@@ -27,6 +27,7 @@ const CAP = 'text-[12.5px] text-[var(--ink-2)]';
 
 export function ReviewUpdateDialog({ slug, name, state, onClose }: { slug: string; name: string; state: UpdateState; onClose: () => void }) {
   const run = useUpdatesStore((s) => s.runs[slug]);
+  const result = useUpdatesStore((s) => s.history[slug]?.find((entry) => entry.jobId === run?.jobId)?.result);
   const known: App | undefined = useAppsStore((s) => s.detail[slug] ?? s.list?.apps.find((a) => a.slug === slug));
   const destination = useBackupsStore((s) => s.overview?.destinations[0]);
   const { job } = useJob(run?.jobId ?? null);
@@ -56,7 +57,9 @@ export function ReviewUpdateDialog({ slug, name, state, onClose }: { slug: strin
     if (run && (finished || run.error)) useUpdatesStore.getState().clearRun(slug);
     onClose();
   };
-  const title = run && !run.error ? (finished && job?.status === 'succeeded' ? `Updated ${name}` : `Updating ${name}`) : `Update ${name}`;
+  let title = `Update ${name}`;
+  if (run && !run.error && !finished) title = `Updating ${name}`;
+  if (job?.status === 'succeeded') title = `Updated ${name}`;
 
   return (
     <Dialog
@@ -155,7 +158,7 @@ export function ReviewUpdateDialog({ slug, name, state, onClose }: { slug: strin
 
         {run?.error ? <ErrorLine message={run.error} /> : null}
         {run && !run.error ? (
-          <UpdateRunSteps slug={slug} name={name} version={version} job={job} destination={destination?.name ?? null} app={known} />
+          <UpdateRunSteps slug={slug} name={name} version={version} job={job} result={result} destination={destination?.name ?? null} app={known} />
         ) : (
           <Steps label="What Yard does">
             {destination ? (
@@ -172,7 +175,7 @@ export function ReviewUpdateDialog({ slug, name, state, onClose }: { slug: strin
               <span className={CAP}>Only the containers whose image changed restart, in order, so {name} is down for a moment.</span>
             </Step>
             <Step state="todo" title="Check it is healthy">
-              <span className={CAP}>Up to 5 minutes. If a container stays unhealthy, Yard goes back to {version || 'the old images'} by itself{destination ? ' and restores the backup' : ''}.</span>
+              <span className={CAP}>Up to 5 minutes. If a container stays unhealthy, Yard tries to go back to {version || 'the old images'}{destination ? ' and restore the backup' : ''}.</span>
             </Step>
           </Steps>
         )}

@@ -40,8 +40,10 @@ and `/srv/yard/apps/<slug>` only for apps Yard created.
 - **Automatic rollback.** If step 5 fails (a container stays unhealthy or does not start), Yard puts
   the compose file back byte for byte (audited as `app.image_tag` with `restored`), then writes
   `<dir>/yard.rollback.yml`, which sets `image:` for every service to the image ID it ran before (plus a `yard.image` label with the tag it had), and
-  runs `up -d --wait` with the app's own compose files plus that file. Then the hook restores the backup made before the update (database included, see [backups.md](backups.md)). The
-  job ends `failed` with an error that says it was rolled back.
+  runs `up -d --wait` with the app's own compose files plus that file. Then the hook restores the backup made before the update (database included, see [backups.md](backups.md)).
+  The update job ends `failed` whether going back worked or failed. Match its ID to `jobId` in History.
+  Only `rolled_back` confirms recovery. If either the old images or the backup could not be restored, the result is
+  `rollback_failed`. Without a matching record, show the job error and leave recovery unconfirmed.
 - **Manual rollback** (`app.rollback`) also puts the tag of each service back in the compose file when it differs from
   the one running (the tag of the History record's `from` image), so the file, the pin and the version shown agree.
 - **The pin stays** after a rollback, so restarts keep the old images. The next update removes it. Anything else that
