@@ -11,6 +11,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -70,19 +71,42 @@ func Inventory(ctx context.Context, r hostexec.Runner, actor string) ([]Device, 
 	return devs, nil
 }
 
-// PhysicalDisks keeps whole disks that can hold data: no loop, RAM, zram or optical devices, nothing empty.
+// notADisk matches the kernel names of block devices that lsblk types as "disk" but nobody keeps files on: memory, loop
+// and floppy devices, and the small boot and key areas of an eMMC chip.
+var notADisk = regexp.MustCompile(`^(zram|ram|loop|fd)[0-9]+$|^mmcblk[0-9]+(boot[0-9]+|rpmb)$`)
+
+// PhysicalDisks keeps whole disks that can hold data: no loop, RAM, zram, floppy or optical devices, nothing empty, and
+// no image a hypervisor attached (see attachedImage).
 func PhysicalDisks(devs []Device) []Device {
 	var out []Device
 	for _, d := range devs {
-		if d.Type != "disk" || d.Size == 0 {
-			continue
-		}
-		if strings.HasPrefix(d.Name, "zram") || strings.HasPrefix(d.Name, "ram") || strings.HasPrefix(d.Name, "loop") {
+		if d.Type != "disk" || d.Size == 0 || notADisk.MatchString(d.Name) || attachedImage(d) {
 			continue
 		}
 		out = append(out, d)
 	}
 	return out
+}
+
+// seedLabels are the labels cloud-init looks for on the small drive that carries a virtual server's first settings.
+var seedLabels = []string{"cidata", "config-2"}
+
+// attachedImage tells a read-only CD image or a cloud-init drive that a hypervisor attached as an ordinary disk. Counting
+// one as a disk would offer it for files and take the system disk for a server with several disks. A USB stick that
+// holds an installer is a real disk: erasing it makes it useful again.
+func attachedImage(d Device) bool {
+	if d.Transport == "usb" {
+		return false
+	}
+	if d.FSType == "iso9660" {
+		return true
+	}
+	for _, l := range seedLabels {
+		if strings.EqualFold(d.Label, l) {
+			return true
+		}
+	}
+	return false
 }
 
 // PhysicalDisksOrLoop is PhysicalDisks, plus loop devices that carry something other than a snap (squashfs), for the VM suite where

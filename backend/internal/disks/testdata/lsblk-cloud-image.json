@@ -1,0 +1,12 @@
+{
+   "blockdevices": [
+      {"name":"fd0","path":"/dev/fd0","type":"disk","size":4096,"model":null,"serial":null,"tran":null,"rota":true,"fstype":null,"uuid":null,"label":null,"mountpoints":[null]},
+      {"name":"vda","path":"/dev/vda","type":"disk","size":42949672960,"model":null,"serial":null,"tran":"virtio","rota":true,"fstype":null,"uuid":null,"label":null,"mountpoints":[null],
+         "children": [
+            {"name":"vda1","path":"/dev/vda1","type":"part","size":41874898432,"model":null,"serial":null,"tran":"virtio","rota":true,"fstype":"ext4","uuid":"3c1f7c1a-5b0e-4a53-9a53-0f6f1f6b2a11","label":"cloudimg-rootfs","mountpoints":["/"]},
+            {"name":"vda15","path":"/dev/vda15","type":"part","size":111149056,"model":null,"serial":null,"tran":"virtio","rota":true,"fstype":"vfat","uuid":"9A1B-2C3D","label":"UEFI","mountpoints":["/boot/efi"]}
+         ]
+      },
+      {"name":"vdb","path":"/dev/vdb","type":"disk","size":374784,"model":null,"serial":null,"tran":"virtio","rota":true,"fstype":"iso9660","uuid":"2026-12-19-10-00-00-00","label":"cidata","mountpoints":[null]}
+   ]
+}

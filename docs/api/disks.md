@@ -13,7 +13,8 @@ none (some USB bridges) gets `noserial-<model>-<size>`.
 
 Yard reads `lsblk` through `hostexec` every 30 seconds and when the kernel reports a block-device uevent (a netlink
 socket in the host's network namespace; the poll is the fallback where that socket cannot be opened). SMART is read
-every 30 minutes with `smartctl -j -a -n standby` (a disk in standby is left asleep: the report keeps its last reading with `"asleep": true`; self-tests started on purpose may wake the disk; retried with `-d sat` when smartctl does not know a USB bridge). The system disk
+every 30 minutes with `smartctl -j -a -n standby` (a disk in standby is left asleep: the report keeps its last reading with `"asleep": true`; self-tests started on purpose may wake the disk; retried with `-d sat` when smartctl does not know a USB bridge). Floppy drives, CD images and cloud-init drives that a hypervisor
+attaches, eMMC boot areas, and loop, RAM and zram devices are not disks and never listed. The system disk
 is recorded on first sight; every other disk is **new** until a person sets it up or chooses *Not now* (role `ignored`).
 
 A recorded data or backup disk that Yard manages is mounted again when it is attached and not mounted (a USB backup

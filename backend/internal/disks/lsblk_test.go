@@ -92,6 +92,37 @@ func TestPhysicalDisks(t *testing.T) {
 	}
 }
 
+// A virtual server from a cloud image: one real disk, beside the floppy drive and the cloud-init image the hypervisor adds.
+func TestPhysicalDisksLeavesOutWhatAHypervisorAdds(t *testing.T) {
+	devs, err := ParseLsblk(golden(t, "lsblk-cloud-image.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := PhysicalDisks(devs)
+	if len(got) != 1 || got[0].Name != "vda" {
+		t.Fatalf("physical disks %+v, want only vda", got)
+	}
+	if use := SuggestUse(got[0], got).Values(); !reflect.DeepEqual(use, []string{"apps", "files"}) {
+		t.Errorf("the only disk is suggested for %v", use)
+	}
+	for _, c := range []struct {
+		d    Device
+		kept bool
+	}{
+		{Device{Name: "sdb", Label: "CIDATA", FSType: "vfat"}, false},
+		{Device{Name: "sdb", Label: "config-2", FSType: "vfat"}, false},
+		{Device{Name: "mmcblk0boot0"}, false},
+		{Device{Name: "mmcblk0"}, true},
+		{Device{Name: "sdb", FSType: "iso9660", Transport: "usb"}, true}, // a stick with an installer can be erased
+		{Device{Name: "sdb", Label: "photos", FSType: "ext4"}, true},
+	} {
+		c.d.Type, c.d.Size = "disk", 1<<30
+		if got := len(PhysicalDisks([]Device{c.d})) == 1; got != c.kept {
+			t.Errorf("%+v kept: %v, want %v", c.d, got, c.kept)
+		}
+	}
+}
+
 func TestParseRejectsGarbage(t *testing.T) {
 	for _, in := range []string{"", "not json", `{"blockdevices":[{"size":"12x"}]}`, `{"blockdevices":[{"rota":"maybe"}]}`} {
 		if _, err := ParseLsblk([]byte(in)); err == nil {
