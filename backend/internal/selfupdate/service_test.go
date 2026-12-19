@@ -82,7 +82,9 @@ func newHarness(t *testing.T, version string) *harness {
 			t.Fatal(err)
 		}
 		h.svc = New(Options{App: app, Docker: h.eng, Jobs: h.jobs, Box: box, DataRoot: h.root, Version: version,
-			APIBase: h.github.URL, MountInfo: mountinfo})
+			APIBase: h.github.URL, MountInfo: mountinfo,
+			// Never the real ghcr.io: a registry that refuses, like a private package asked without a sign-in.
+			Registry: registryAt(registryServer(t, http.StatusUnauthorized))})
 		app.OnServe().BindFunc(func(se *core.ServeEvent) error {
 			h.svc.Routes(se.Router)
 			return se.Next()
