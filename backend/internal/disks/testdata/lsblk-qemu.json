@@ -1,0 +1,70 @@
+{
+  "blockdevices": [
+    {
+      "name": "vda",
+      "path": "/dev/vda",
+      "type": "disk",
+      "size": 107374182400,
+      "model": "QEMU HARDDISK",
+      "serial": "vda-serial-0001",
+      "tran": null,
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "vda1",
+          "path": "/dev/vda1",
+          "type": "part",
+          "size": 1127219200,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "vfat",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/boot/efi"
+          ]
+        },
+        {
+          "name": "vda2",
+          "path": "/dev/vda2",
+          "type": "part",
+          "size": 106245963776,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 4000787030016,
+      "model": "WDC WD40EFRX-68N32N0",
+      "serial": "WD-QEMU0001",
+      "tran": "sata",
+      "rota": true,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ]
+    }
+  ]
+}

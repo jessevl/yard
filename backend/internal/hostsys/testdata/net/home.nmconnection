@@ -1,0 +1,17 @@
+[connection]
+id=Wired connection 1
+uuid=2d0a4d7c-5b0f-3c7f-a0a6-5f3d2f6b1c11
+type=ethernet
+interface-name=enp4s0
+
+[ethernet]
+mac-address=52:54:00:AB:CD:EF
+
+[ipv4]
+address1=192.168.50.9/24,192.168.50.1
+dns=1.1.1.1;9.9.9.9;
+method=manual
+
+[ipv6]
+addr-gen-mode=default
+method=auto

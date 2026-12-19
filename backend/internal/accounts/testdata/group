@@ -1,0 +1,9 @@
+root:x:0:
+daemon:x:1:
+sudo:x:27:jelle
+docker:x:999:jelle
+nogroup:x:65534:
+jelle:x:1000:
+sam:x:1001:
+nina:x:1002:
+backup-admin:x:1003:

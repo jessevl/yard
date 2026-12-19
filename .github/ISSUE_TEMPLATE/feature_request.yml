@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest something Yard could do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do on your server that Yard does not help with today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: How you imagine it working. Yard manages one home server and does not aim to be a file manager, an app store or a multi-host tool (see "Not supported" in docs/product.md).
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

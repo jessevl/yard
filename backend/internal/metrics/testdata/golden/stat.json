@@ -1,0 +1,94 @@
+{
+  "Total": {
+    "User": 265,
+    "Nice": 0,
+    "System": 527,
+    "Idle": 18883,
+    "IOWait": 201,
+    "IRQ": 0,
+    "SoftIRQ": 30,
+    "Steal": 0
+  },
+  "Cores": [
+    {
+      "User": 50,
+      "Nice": 0,
+      "System": 96,
+      "Idle": 2286,
+      "IOWait": 19,
+      "IRQ": 0,
+      "SoftIRQ": 10,
+      "Steal": 0
+    },
+    {
+      "User": 52,
+      "Nice": 0,
+      "System": 60,
+      "Idle": 2347,
+      "IOWait": 29,
+      "IRQ": 0,
+      "SoftIRQ": 4,
+      "Steal": 0
+    },
+    {
+      "User": 14,
+      "Nice": 0,
+      "System": 51,
+      "Idle": 2414,
+      "IOWait": 10,
+      "IRQ": 0,
+      "SoftIRQ": 0,
+      "Steal": 0
+    },
+    {
+      "User": 12,
+      "Nice": 0,
+      "System": 42,
+      "Idle": 2430,
+      "IOWait": 6,
+      "IRQ": 0,
+      "SoftIRQ": 0,
+      "Steal": 0
+    },
+    {
+      "User": 23,
+      "Nice": 0,
+      "System": 90,
+      "Idle": 2279,
+      "IOWait": 90,
+      "IRQ": 0,
+      "SoftIRQ": 12,
+      "Steal": 0
+    },
+    {
+      "User": 18,
+      "Nice": 0,
+      "System": 56,
+      "Idle": 2394,
+      "IOWait": 21,
+      "IRQ": 0,
+      "SoftIRQ": 1,
+      "Steal": 0
+    },
+    {
+      "User": 77,
+      "Nice": 0,
+      "System": 69,
+      "Idle": 2332,
+      "IOWait": 9,
+      "IRQ": 0,
+      "SoftIRQ": 0,
+      "Steal": 0
+    },
+    {
+      "User": 16,
+      "Nice": 0,
+      "System": 60,
+      "Idle": 2397,
+      "IOWait": 13,
+      "IRQ": 0,
+      "SoftIRQ": 0,
+      "Steal": 0
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# @file docker-compose.yml
+# @description Yard itself as a compose file: the same container install/install.sh starts, for people who prefer
+# compose. install.sh is still the recommended way: it installs Docker, checks the box and prints the setup code.
+#
+# Usage, as root, from this directory:
+#   mkdir -p /srv/yard && docker compose up -d && docker logs yard | grep -E 'setupCode=|certSHA256='
+# Then open https://<this-box-ip>:7443 and enter the setup code.
+#
+# Don't run install.sh and this file side by side: both create the container named "yard".
+
+services:
+  yard:
+    image: ghcr.io/jessevl/yard:${YARD_VERSION:-latest}
+    container_name: yard
+    restart: unless-stopped
+    # Yard manages the host it runs on: it enters PID 1's namespaces with nsenter for host commands, reads the
+    # host's /proc and /sys, and listens on the host's network (127.0.0.1:7080 for yard-proxy, :7443 for first run
+    # and recovery).
+    privileged: true
+    pid: host
+    network_mode: host
+    volumes:
+      # The host's root filesystem. rslave makes mounts that Yard creates later (disks) show up inside.
+      - type: bind
+        source: /
+        target: /host
+        bind:
+          propagation: rslave
+      # Yard's state, at the same path as on the host so relative binds in app compose files resolve the same.
+      - type: bind
+        source: /srv/yard
+        target: /srv/yard
+        bind:
+          propagation: rslave
+      # Docker Engine, for apps and yard-proxy.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # The host's system bus: systemd, hostnamed, timedated, avahi (internal/sysbus).
+      - /run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+    # Uncomment to change the listeners. An empty YARD_HTTPS_ADDR turns :7443 off.
+    # environment:
+    #   YARD_HTTP_ADDR: 127.0.0.1:7080
+    #   YARD_HTTPS_ADDR: ":7443"
+    # The run configuration, as install.sh stores it, so install.sh can repair this container and self-update can
+    # recreate it. Keep them in step with the settings above.
+    labels:
+      yard.run.schema: "1"
+      yard.run.image: ghcr.io/jessevl/yard:${YARD_VERSION:-latest}
+      yard.run.binds: /:/host:rslave,/srv/yard:/srv/yard:rslave,/var/run/docker.sock:/var/run/docker.sock,/run/dbus/system_bus_socket:/run/dbus/system_bus_socket
+      yard.run.env: ""
+      yard.run.flags: --privileged --pid=host --network=host --restart=unless-stopped

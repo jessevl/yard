@@ -1,0 +1,2 @@
+ Container qbittorrent  Starting
+Error response from daemon: failed to set up container networking: failed to bind host port for 0.0.0.0:8080:172.18.0.2:8080/tcp: address already in use

@@ -1,0 +1,242 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 549755813888,
+      "model": "QEMU HARDDISK",
+      "serial": "SYSEXAMPLE0001",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sda1",
+          "path": "/dev/sda1",
+          "type": "part",
+          "size": 1048576,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": null,
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "path": "/dev/sda2",
+          "type": "part",
+          "size": 2147483648,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": "7d0e1a52-93b4-4c2a-a1f0-6e2b8c4d9a33",
+          "label": null,
+          "mountpoints": [
+            "/boot"
+          ]
+        },
+        {
+          "name": "sda3",
+          "path": "/dev/sda3",
+          "type": "part",
+          "size": 547608330240,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "LVM2_member",
+          "uuid": "Xk3b2d-9sLm-QpWz-1aBc-7yUe-2nRt-5vHg0P",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "ubuntu--vg-ubuntu--lv",
+              "path": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+              "type": "lvm",
+              "size": 547608330240,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "ext4",
+              "uuid": "1b6c9c3e-5a8f-4f46-8b7f-3c0d6a1f2e11",
+              "label": null,
+              "mountpoints": [
+                "/"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 8029441359872,
+      "model": "Samsung SSD 870",
+      "serial": "S5Y1NX0W000000A",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sdb1",
+          "path": "/dev/sdb1",
+          "type": "part",
+          "size": 8589934592,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "linux_raid_member",
+          "uuid": "11111111-2222-3333-4444-555555555501",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "md125",
+              "path": "/dev/md125",
+              "type": "raid1",
+              "size": 8589934592,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "btrfs",
+              "uuid": "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+              "label": null,
+              "mountpoints": [
+                null
+              ]
+            }
+          ]
+        },
+        {
+          "name": "sdb2",
+          "path": "/dev/sdb2",
+          "type": "part",
+          "size": 2147483648,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "linux_raid_member",
+          "uuid": "11111111-2222-3333-4444-555555555502",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "md127",
+              "path": "/dev/md127",
+              "type": "raid1",
+              "size": 2147483648,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "swap",
+              "uuid": "e6f7a8b9-c0d1-4e2f-a3b4-c5d6e7f8a9b0",
+              "label": null,
+              "mountpoints": [
+                null
+              ]
+            }
+          ]
+        },
+        {
+          "name": "sdb3",
+          "path": "/dev/sdb3",
+          "type": "part",
+          "size": 8018703941632,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "linux_raid_member",
+          "uuid": "11111111-2222-3333-4444-555555555503",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "md126",
+              "path": "/dev/md126",
+              "type": "raid1",
+              "size": 8018703941632,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "LVM2_member",
+              "uuid": "Qw1eRt-2yUi-3oPa-4sDf-5gHj-6kLz-7xCvBn",
+              "label": null,
+              "mountpoints": [
+                null
+              ],
+              "children": [
+                {
+                  "name": "vg1-syno_vg_reserved_area",
+                  "path": "/dev/mapper/vg1-syno_vg_reserved_area",
+                  "type": "lvm",
+                  "size": 12582912,
+                  "model": null,
+                  "serial": null,
+                  "tran": null,
+                  "rota": false,
+                  "fstype": null,
+                  "uuid": null,
+                  "label": null,
+                  "mountpoints": [
+                    null
+                  ]
+                },
+                {
+                  "name": "vg1-volume_1",
+                  "path": "/dev/mapper/vg1-volume_1",
+                  "type": "lvm",
+                  "size": 7911329759232,
+                  "model": null,
+                  "serial": null,
+                  "tran": null,
+                  "rota": false,
+                  "fstype": "btrfs",
+                  "uuid": "a4b1c2d3-0e5f-4a6b-9c7d-8e9f0a1b2c3d",
+                  "label": null,
+                  "mountpoints": [
+                    null
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

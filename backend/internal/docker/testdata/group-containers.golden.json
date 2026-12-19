@@ -1,0 +1,31 @@
+{
+  "projects": [
+    {
+      "name": "immich",
+      "managed": true,
+      "workingDir": "/srv/yard/apps/immich",
+      "containers": [
+        "immich-immich-server-1"
+      ]
+    },
+    {
+      "name": "paperless",
+      "managed": true,
+      "workingDir": "/srv/yard/apps/paperless",
+      "containers": [
+        "paperless-webserver-1"
+      ]
+    },
+    {
+      "name": "portainer",
+      "managed": false,
+      "workingDir": "/home/jelle/portainer",
+      "containers": [
+        "portainer"
+      ]
+    }
+  ],
+  "standalone": [
+    "watchtower"
+  ]
+}

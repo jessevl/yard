@@ -1,0 +1,16 @@
+# Drift alone: the documented default. One container, one volume.
+#
+#   docker compose -f deploy/docker-compose.yml up -d
+services:
+  drift:
+    image: ${DRIFT_IMAGE:-drift:latest}
+    build:
+      context: ..
+    ports:
+      - "8090:8090"
+    volumes:
+      - drift-data:/app/pb_data
+    restart: unless-stopped
+
+volumes:
+  drift-data:

@@ -1,0 +1,32 @@
+# @file sabnzbd.yml
+# @description SABnzbd as Yard installs it: pinned image (versions in docs/api/media.md), the media tree as /data (long syntax, create_host_path false, so a missing disk stops the app), /config as state under the app's directory, and the yard-media network with the app's id as its alias. Yard writes the media-stack folder of the Files disk into the source line, and the YARD_PUID and YARD_PGID variables into .env, at install.
+services:
+  sabnzbd:
+    image: lscr.io/linuxserver/sabnzbd:5.1.3-ls278
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8085:8080"
+    environment:
+      PUID: ${YARD_PUID}
+      PGID: ${YARD_PGID}
+      UMASK: "002"
+      TZ: Etc/UTC
+    volumes:
+      - ./config:/config
+      - type: bind
+        source: __MEDIA_DIR__
+        target: /data
+        bind:
+          create_host_path: false
+    networks:
+      yard-media:
+        aliases:
+          - sabnzbd
+    labels:
+      yard.name: SABnzbd
+      yard.web-port: "8080"
+      yard.files: /data
+      yard.files.owned: /data/usenet
+networks:
+  yard-media:
+    external: true

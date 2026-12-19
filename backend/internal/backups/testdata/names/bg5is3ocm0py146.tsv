@@ -1,0 +1,13 @@
+# drift index v1
+# workspace: Family
+# id: bg5is3ocm0py146
+# written: 2026-12-08T10:48:24Z
+# columns: state kind path blob size modified note
+# change-mark: e1fd48e4e29feca6ef8863a1
+live	dir	Bases		0	2026-12-08T10:48:16Z	
+live	dir	Pages		0	2026-12-08T10:48:16Z	
+live	dir	Pages/Journal		0	2026-12-08T10:48:16Z	
+live	file	Pancakes recipe.txt	blobs/f7/f7f12412988f2dc6c66e662ac3af1b2118d8c7f95b7181c2923a66ece2f5b348	16	2026-12-08T10:48:20Z	
+live	dir	Tasks		0	2026-12-08T10:48:16Z	
+live	native	Tasks/Inbox.dtasks		33	2026-12-08T10:48:16Z	
+live	dir	Whiteboards		0	2026-12-08T10:48:16Z	

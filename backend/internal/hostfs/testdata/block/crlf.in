@@ -1,0 +1,6 @@
+# /etc/fstab
+/dev/sda1 / ext4 defaults 0 1
+# BEGIN yard
+UUID=0000aaaa-0000-0000-0000-000000000000 /srv/yard/disks/old ext4 defaults,nofail 0 2
+# END yard
+/swap.img none swap sw 0 0

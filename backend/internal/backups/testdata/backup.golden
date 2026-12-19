@@ -1,0 +1,28 @@
+{
+  "Summary": {
+    "snapshotId": "5f3a9c1ed8b4a7f0c2e6b19d4a83f7c05e1d92ab6c8f3047de51a9b2c60f48e7",
+    "filesNew": 112,
+    "filesChanged": 3,
+    "filesUnmodified": 2194,
+    "totalFiles": 2309,
+    "totalBytes": 1873419264,
+    "dataAdded": 148897792,
+    "dataAddedPacked": 139460608,
+    "seconds": 6.727
+  },
+  "Progress": {
+    "percent": 98.76,
+    "filesDone": 2280,
+    "totalFiles": 2310,
+    "bytesDone": 1850000000,
+    "totalBytes": 1873420288,
+    "seconds": 4
+  },
+  "Errors": [
+    {
+      "item": "/host/mnt/data/photos/.thumbs/locked.db",
+      "message": "open /host/mnt/data/photos/.thumbs/locked.db: permission denied",
+      "during": "archival"
+    }
+  ]
+}

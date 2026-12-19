@@ -1,0 +1,36 @@
+{
+  "dhcp": {
+    "enp1s0": {
+      "source": "netplan",
+      "method": "dhcp",
+      "file": "/etc/netplan/50-cloud-init.yaml",
+      "addresses": [],
+      "dns": []
+    }
+  },
+  "static": {
+    "eno1": {
+      "source": "netplan",
+      "method": "static",
+      "file": "/etc/netplan/01-static.yaml",
+      "addresses": [
+        "192.168.1.20/24",
+        "2001:db8:1::20/64"
+      ],
+      "gateway": "192.168.1.1",
+      "dns": [
+        "192.168.1.1",
+        "1.1.1.1"
+      ]
+    },
+    "enp3s0": {
+      "source": "netplan",
+      "method": "mixed",
+      "file": "/etc/netplan/01-static.yaml",
+      "addresses": [
+        "10.10.0.5/24"
+      ],
+      "dns": []
+    }
+  }
+}

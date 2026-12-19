@@ -1,0 +1,137 @@
+{
+  "valid": true,
+  "services": [
+    {
+      "name": "drift",
+      "image": "ghcr.io/jessevl/drift:1.8.2",
+      "tag": "1.8.2",
+      "role": "web",
+      "healthcheck": true,
+      "restart": "unless-stopped",
+      "line": 5
+    }
+  ],
+  "ports": [
+    {
+      "service": "drift",
+      "container": 8090,
+      "published": 8090,
+      "proto": "tcp",
+      "line": 9
+    }
+  ],
+  "webPort": {
+    "service": "drift",
+    "container": 8090,
+    "published": 8090,
+    "source": "label"
+  },
+  "folders": [
+    {
+      "path": "/srv/yard/apps/drift/data",
+      "services": [
+        "drift"
+      ],
+      "targets": [
+        "/pb_data"
+      ],
+      "kind": "folder",
+      "exists": true,
+      "create": false,
+      "inApp": true,
+      "line": 17
+    },
+    {
+      "path": "/srv/yard/apps/drift/uploads",
+      "services": [
+        "drift"
+      ],
+      "targets": [
+        "/uploads"
+      ],
+      "kind": "folder",
+      "exists": false,
+      "create": true,
+      "inApp": true,
+      "line": 18
+    },
+    {
+      "path": "/srv/yard/apps/drift/config/drift.toml",
+      "services": [
+        "drift"
+      ],
+      "targets": [
+        "/etc/drift/drift.toml"
+      ],
+      "readOnly": true,
+      "kind": "file",
+      "exists": false,
+      "create": false,
+      "inApp": true,
+      "line": 19
+    }
+  ],
+  "volumes": [],
+  "variables": [
+    {
+      "name": "DRIFT_ADMIN_EMAIL",
+      "services": [
+        "drift"
+      ],
+      "status": "missing",
+      "secret": false
+    },
+    {
+      "name": "DRIFT_ADMIN_PASSWORD",
+      "services": [
+        "drift"
+      ],
+      "status": "missing",
+      "secret": true,
+      "generate": true
+    },
+    {
+      "name": "DRIFT_ENCRYPTION_KEY",
+      "services": [
+        "drift"
+      ],
+      "status": "default",
+      "secret": true,
+      "generate": true
+    },
+    {
+      "name": "DRIFT_PORT",
+      "services": [
+        "drift"
+      ],
+      "status": "default",
+      "default": "8090",
+      "secret": false
+    },
+    {
+      "name": "DRIFT_VERSION",
+      "services": [
+        "drift"
+      ],
+      "status": "default",
+      "default": "1.8.2",
+      "secret": false
+    },
+    {
+      "name": "TZ",
+      "services": [
+        "drift"
+      ],
+      "status": "default",
+      "default": "UTC",
+      "secret": false
+    }
+  ],
+  "labels": {
+    "name": "Drift",
+    "webPort": 8090,
+    "healthUrl": "http://127.0.0.1:8090/api/health"
+  },
+  "warnings": [],
+  "errors": []
+}

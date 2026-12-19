@@ -1,0 +1,61 @@
+{
+  "ifupdown": {
+    "enp2s0": {
+      "source": "ifupdown",
+      "method": "static",
+      "file": "/etc/network/interfaces",
+      "addresses": [
+        "192.168.7.10/24"
+      ],
+      "gateway": "192.168.7.1",
+      "dns": [
+        "9.9.9.9",
+        "149.112.112.112"
+      ]
+    },
+    "enp3s0": {
+      "source": "ifupdown",
+      "method": "dhcp",
+      "file": "/etc/network/interfaces",
+      "addresses": [],
+      "dns": []
+    },
+    "lo": {
+      "source": "ifupdown",
+      "method": "unknown",
+      "file": "/etc/network/interfaces",
+      "addresses": [],
+      "dns": []
+    }
+  },
+  "networkd": {
+    "source": "networkd",
+    "method": "dhcp",
+    "file": "/etc/systemd/network/10-lan.network",
+    "addresses": [],
+    "dns": [
+      "192.168.1.1",
+      "1.1.1.1"
+    ]
+  },
+  "networkmanager": {
+    "source": "networkmanager",
+    "method": "static",
+    "file": "/etc/NetworkManager/system-connections/home.nmconnection",
+    "addresses": [
+      "192.168.50.9/24"
+    ],
+    "gateway": "192.168.50.1",
+    "dns": [
+      "1.1.1.1",
+      "9.9.9.9"
+    ]
+  },
+  "wifi": {
+    "source": "networkmanager",
+    "method": "dhcp",
+    "file": "wifi.nmconnection",
+    "addresses": [],
+    "dns": []
+  }
+}

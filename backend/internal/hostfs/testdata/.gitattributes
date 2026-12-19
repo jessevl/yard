@@ -1,0 +1,2 @@
+# Fixtures are compared byte for byte, CRLF files and missing final newlines included, so git must never convert them.
+* -text

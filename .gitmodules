@@ -1,0 +1,4 @@
+[submodule "frontend/frameer"]
+	path = frontend/frameer
+	url = https://github.com/jessevl/frameer.git
+	branch = main

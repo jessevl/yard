@@ -1,0 +1,31 @@
+Stat(<config/>) returned error, retrying after 812.872114ms: blob.GetProperties: HEAD https://yardtest.blob.localhost:17540/nonexist/config
+--------------------------------------------------------------------------------
+RESPONSE 404: 404 The specified container does not exist.
+ERROR CODE: ContainerNotFound
+--------------------------------------------------------------------------------
+Response contained no body
+--------------------------------------------------------------------------------
+Stat(<config/>) returned error, retrying after 2.178454118s: blob.GetProperties: HEAD https://yardtest.blob.localhost:17540/nonexist/config
+--------------------------------------------------------------------------------
+RESPONSE 404: 404 The specified container does not exist.
+ERROR CODE: ContainerNotFound
+--------------------------------------------------------------------------------
+Response contained no body
+--------------------------------------------------------------------------------
+Stat(<config/>) returned error, retrying after 5.639492898s: blob.GetProperties: HEAD https://yardtest.blob.localhost:17540/nonexist/config
+--------------------------------------------------------------------------------
+RESPONSE 404: 404 The specified container does not exist.
+ERROR CODE: ContainerNotFound
+--------------------------------------------------------------------------------
+Response contained no body
+--------------------------------------------------------------------------------
+Stat(<config/>) returned error, retrying after 11.916589011s: blob.GetProperties: HEAD https://yardtest.blob.localhost:17540/nonexist/config
+--------------------------------------------------------------------------------
+RESPONSE 404: 404 The specified container does not exist.
+ERROR CODE: ContainerNotFound
+--------------------------------------------------------------------------------
+Response contained no body
+--------------------------------------------------------------------------------
+signal terminated received, cleaning up 
+Fatal: unable to open config file: context canceled
+azure:nonexist:/

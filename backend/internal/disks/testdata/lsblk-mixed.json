@@ -1,0 +1,102 @@
+{
+  "blockdevices": [
+    {
+      "name": "nvme0n1",
+      "path": "/dev/nvme0n1",
+      "type": "disk",
+      "size": 500107862016,
+      "model": "Samsung SSD 980 500GB",
+      "serial": "S-MIXED-NVME",
+      "tran": "nvme",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "path": "/dev/nvme0n1p1",
+          "type": "part",
+          "size": 1127219200,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "vfat",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/boot/efi"
+          ]
+        },
+        {
+          "name": "nvme0n1p2",
+          "path": "/dev/nvme0n1p2",
+          "type": "part",
+          "size": 498978619392,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 1000204886016,
+      "model": "Samsung SSD 860 EVO 1TB",
+      "serial": "S-MIXED-SSD",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ]
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 8001563222016,
+      "model": "WDC WD80EFZZ-68BTXN0",
+      "serial": "S-MIXED-HDD",
+      "tran": "sata",
+      "rota": true,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ]
+    },
+    {
+      "name": "sdc",
+      "path": "/dev/sdc",
+      "type": "disk",
+      "size": 5000947302400,
+      "model": "Elements 25A3",
+      "serial": "S-MIXED-USB",
+      "tran": "usb",
+      "rota": true,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ]
+    }
+  ]
+}

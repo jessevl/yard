@@ -1,0 +1,10 @@
+{
+   "blockdevices": [
+      {"name": "sda", "path": "/dev/sda", "type": "disk", "size": "4000787030016", "model": "WDC WD40EFRX-68N", "serial": "WD-EXAMPLE0002", "tran": "sata", "rota": "1", "fstype": null, "uuid": null, "label": null, "mountpoints": [null],
+         "children": [
+            {"name": "sda1", "path": "/dev/sda1", "type": "part", "size": "4000785104896", "model": null, "serial": null, "tran": null, "rota": "1", "fstype": "ext4", "uuid": "11111111-2222-4333-8444-555555555555", "label": null, "mountpoints": ["/srv"]}
+         ]
+      },
+      {"name": "zram0", "path": "/dev/zram0", "type": "disk", "size": "4294967296", "model": null, "serial": null, "tran": null, "rota": "0", "fstype": null, "uuid": null, "label": null, "mountpoints": ["[SWAP]"]}
+   ]
+}

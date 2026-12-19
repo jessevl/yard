@@ -1,0 +1,28 @@
+/*
+ * @file yard-motion.css
+ * @description Motion Yard adds to Frameer's kit (frameer/src/styles/motion.css): the Yard mark (it lifts 1.5 px on hover and focus and its ribs rise 1.2 grid units (Frameer's suite-mark.css); while working they bob every 2.2 s, mark.md, phase-aligned to performance.now() through --beat-delay so the yard's crane moves with it), and the frosted phone tab bar from Drift's mobile.css. Reduced motion stops all of it through motion.css's switch.
+ * Used by: YardMark, PhoneTabBar (Frameer).
+ */
+.yard-mark { display: block; flex: none; }
+.yard-mark svg { display: block; transition: transform var(--dur-gentle) var(--spring); }
+:is(a, button, .icon-hv):is(:hover, :focus-visible) .yard-mark svg { transform: translateY(-1.5px); }
+:is(a, button, .icon-hv):active .yard-mark svg { transform: scale(0.94); }
+.yard-mark[data-working='true'] .m1 { animation: yard-bob 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite; animation-delay: var(--beat-delay, 0s); }
+@keyframes yard-bob {
+  0%, 100% { transform: translateY(0); }
+  45%, 60% { transform: translateY(-1.1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yard-mark svg { transform: none !important; }
+}
+
+/* The phone's floating tab bar (Drift's mobile.css). */
+.tab-bar {
+  background: color-mix(in oklab, var(--paper) 92%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+/* While the phone's large title shows, the pill's breadcrumb waits; it fades in as the title scrolls away (Drift's mobile.css). */
+main[data-large-title] [data-mobile-head] nav[aria-label='Breadcrumb'] {
+  opacity: var(--title-p, 0);
+}

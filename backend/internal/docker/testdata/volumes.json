@@ -1,0 +1,5 @@
+{"Volumes":[
+  {"CreatedAt":"2025-10-08T11:40:00+02:00","Driver":"local","Labels":{"com.docker.compose.project":"paperless","com.docker.compose.version":"2.39.2","com.docker.compose.volume":"data"},"Mountpoint":"/var/lib/docker/volumes/paperless_data/_data","Name":"paperless_data","Options":null,"Scope":"local"},
+  {"CreatedAt":"2023-12-15T14:20:00+01:00","Driver":"local","Labels":null,"Mountpoint":"/var/lib/docker/volumes/portainer_data/_data","Name":"portainer_data","Options":null,"Scope":"local"},
+  {"CreatedAt":"2024-03-02T09:12:44+01:00","Driver":"local","Labels":{"com.docker.volume.anonymous":""},"Mountpoint":"/var/lib/docker/volumes/3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e/_data","Name":"3f2e1d0c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a3f2e","Options":null,"Scope":"local"}
+],"Warnings":null}

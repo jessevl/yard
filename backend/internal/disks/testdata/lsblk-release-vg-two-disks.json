@@ -1,0 +1,192 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 549755813888,
+      "model": "QEMU HARDDISK",
+      "serial": "SYSEXAMPLE0001",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sda1",
+          "path": "/dev/sda1",
+          "type": "part",
+          "size": 1048576,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": null,
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "path": "/dev/sda2",
+          "type": "part",
+          "size": 2147483648,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": "7d0e1a52-93b4-4c2a-a1f0-6e2b8c4d9a33",
+          "label": null,
+          "mountpoints": [
+            "/boot"
+          ]
+        },
+        {
+          "name": "sda3",
+          "path": "/dev/sda3",
+          "type": "part",
+          "size": 547608330240,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "LVM2_member",
+          "uuid": "Xk3b2d-9sLm-QpWz-1aBc-7yUe-2nRt-5vHg0P",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "ubuntu--vg-ubuntu--lv",
+              "path": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+              "type": "lvm",
+              "size": 547608330240,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "ext4",
+              "uuid": "1b6c9c3e-5a8f-4f46-8b7f-3c0d6a1f2e11",
+              "label": null,
+              "mountpoints": [
+                "/"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 2199023255552,
+      "model": "Samsung SSD 870",
+      "serial": "VGA00000000001",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sdb1",
+          "path": "/dev/sdb1",
+          "type": "part",
+          "size": 2197949513728,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "LVM2_member",
+          "uuid": "Pv0aAa-1bBb-2cCc-3dDd-4eEe-5fFf-6gGgHh",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "pool-media",
+              "path": "/dev/mapper/pool-media",
+              "type": "lvm",
+              "size": 3298534883328,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "ext4",
+              "uuid": "3c4d5e6f-7081-4b92-a3c4-d5e6f7081b92",
+              "label": null,
+              "mountpoints": [
+                null
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sdc",
+      "path": "/dev/sdc",
+      "type": "disk",
+      "size": 2199023255552,
+      "model": "Samsung SSD 870",
+      "serial": "VGB00000000001",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sdc1",
+          "path": "/dev/sdc1",
+          "type": "part",
+          "size": 2197949513728,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "LVM2_member",
+          "uuid": "Pv0bBb-1cCc-2dDd-3eEe-4fFf-5gGg-6hHhIi",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "pool-media",
+              "path": "/dev/mapper/pool-media",
+              "type": "lvm",
+              "size": 3298534883328,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "ext4",
+              "uuid": "3c4d5e6f-7081-4b92-a3c4-d5e6f7081b92",
+              "label": null,
+              "mountpoints": [
+                null
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

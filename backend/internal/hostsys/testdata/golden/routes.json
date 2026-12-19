@@ -1,0 +1,17 @@
+[
+  {
+    "family": "ipv4",
+    "gateway": "192.168.1.1",
+    "interface": "eno1"
+  },
+  {
+    "family": "ipv6",
+    "gateway": "fe80::211:22ff:fe33:4455",
+    "interface": "eno1"
+  },
+  {
+    "family": "ipv4",
+    "gateway": "192.168.1.1",
+    "interface": "wlp2s0"
+  }
+]

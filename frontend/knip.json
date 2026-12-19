@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/routes/**/*.{ts,tsx}",
+    "src/**/*.{test,spec}.{ts,tsx}"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,css}",
+    "scripts/*.mjs",
+    "frameer/src/**/*.{ts,tsx,css}"
+  ],
+  "ignore": [
+    "frameer/**"
+  ],
+  "compilers": {
+    "css": true
+  },
+  "ignoreExportsUsedInFile": true
+}

@@ -1,0 +1,12 @@
+  {
+      "report": [
+          {
+              "pv": [
+                  {"pv_name":"/dev/loop10p1", "vg_name":"yardpvvg"},
+                  {"pv_name":"/dev/loop11p1", "vg_name":"yardpvvg"},
+                  {"pv_name":"/dev/loop8p1", "vg_name":""},
+                  {"pv_name":"/dev/loop9p1", "vg_name":""}
+              ]
+          }
+      ]
+  }

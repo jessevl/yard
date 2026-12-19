@@ -1,0 +1,15 @@
+[connection]
+id=Home Wi-Fi
+type=wifi
+interface-name=wlp2s0
+
+[wifi]
+ssid=Home
+mode=infrastructure
+
+[wifi-security]
+key-mgmt=wpa-psk
+psk=correct-horse-battery-staple
+
+[ipv4]
+method=auto

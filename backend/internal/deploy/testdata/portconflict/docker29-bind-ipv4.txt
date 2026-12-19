@@ -1,0 +1,4 @@
+ Container qbittorrent  Creating
+ Container qbittorrent  Created
+ Container qbittorrent  Starting
+Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint qbittorrent (3f1c9a7be2d04c5e8a6b1f0d2c7e9a4b5d6c8e0f1a2b3c4d5e6f708192a3b4c5): Bind for 0.0.0.0:8080 failed: port is already allocated

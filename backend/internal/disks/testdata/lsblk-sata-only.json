@@ -1,0 +1,70 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 500107862016,
+      "model": "Samsung SSD 860 EVO 500GB",
+      "serial": "S-SATA-SSD1",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sda1",
+          "path": "/dev/sda1",
+          "type": "part",
+          "size": 1127219200,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "vfat",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/boot/efi"
+          ]
+        },
+        {
+          "name": "sda2",
+          "path": "/dev/sda2",
+          "type": "part",
+          "size": 498978619392,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 2000398934016,
+      "model": "Crucial MX500 2TB",
+      "serial": "S-SATA-SSD2",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ]
+    }
+  ]
+}

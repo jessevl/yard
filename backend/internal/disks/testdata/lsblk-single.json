@@ -1,0 +1,54 @@
+{
+  "blockdevices": [
+    {
+      "name": "nvme0n1",
+      "path": "/dev/nvme0n1",
+      "type": "disk",
+      "size": 500107862016,
+      "model": "Samsung SSD 980 500GB",
+      "serial": "S-SINGLE-0001",
+      "tran": "nvme",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "path": "/dev/nvme0n1p1",
+          "type": "part",
+          "size": 1127219200,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "vfat",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/boot/efi"
+          ]
+        },
+        {
+          "name": "nvme0n1p2",
+          "path": "/dev/nvme0n1p2",
+          "type": "part",
+          "size": 498978619392,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            "/"
+          ]
+        }
+      ]
+    }
+  ]
+}

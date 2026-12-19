@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/jessevl/yard/security/advisories/new
+    about: Do not open a public issue. Read SECURITY.md and report it privately.
+  - name: Documentation
+    url: https://github.com/jessevl/yard/tree/main/docs
+    about: What Yard does, how it is built and how to recover a server.

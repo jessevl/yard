@@ -1,0 +1,70 @@
+/*
+ * @file index.css
+ * @description Global styles: Tailwind, the Geist fonts, Frameer's tokens, base styles and motion kit (the line icons' gestures), Frameer's density tokens (with the theme cards' swatches), the pinned shell fallbacks, and Yard's own motion. Tokens live in Frameer; nothing is defined here.
+ */
+@import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '../frameer/src/styles/tokens.css';
+@import '../frameer/src/styles/base.css';
+@import '../frameer/src/styles/motion.css';
+@import '../frameer/src/styles/suite-mark.css';
+@import '../frameer/src/styles/density.css';
+@import '../frameer/src/styles/shell.css';
+@import '../frameer/src/styles/phone.css';
+@import './styles/yard-motion.css';
+@import './styles/hues.css';
+@import '../frameer/src/styles/paper.css';
+@import './styles/charts.css';
+@import './styles/space.css';
+@import '../frameer/src/styles/empty.css';
+@import '../frameer/src/styles/signin.css';
+@import '../frameer/src/styles/parts.css';
+@source '../frameer/src';
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+/* The phone sheet draws its own title and close button; a panel heading with nothing to show (AppShell's SheetBack) leaves no empty row. */
+div:has(> [data-sheet-heading-empty]) {
+  display: none;
+}
+
+/* Radios are drawn with the app's tokens, not the browser's blue: a ring in the line colour, a coral dot when chosen. Checkboxes keep accent-color. */
+input[type='radio'] {
+  appearance: none;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 1.5px solid var(--line-2);
+  border-radius: 9999px;
+  background: var(--paper);
+  display: inline-grid;
+  place-content: center;
+}
+input[type='radio']::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--coral-strong);
+  transform: scale(0);
+}
+input[type='radio']:checked {
+  border-color: var(--coral-strong);
+}
+input[type='radio']:checked::before {
+  transform: scale(1);
+}
+input[type='radio']:focus-visible {
+  outline: 2px solid var(--coral-line);
+  outline-offset: 2px;
+}
+input[type='radio']:disabled {
+  opacity: 0.5;
+}

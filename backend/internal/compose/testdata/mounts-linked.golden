@@ -1,0 +1,42 @@
+# @file drift.yml
+# @description Drift as Yard installs it: copied from the app's deploy/yard.yml at release (docs/api/suite.md). The image tag is pinned to the version in versions.json.
+services:
+  drift:
+    image: ghcr.io/jessevl/drift:0.4.21
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    environment:
+      DRIFT_PUBLIC_URL: ${DRIFT_PUBLIC_URL}
+      DRIFT_SETUP_TOKEN: ${DRIFT_SETUP_TOKEN}
+      DRIFT_TRUSTED_PROXY_HEADERS: ${DRIFT_TRUSTED_PROXY_HEADERS}
+      # Yard only: a household server adds people through Yard, so signup stays closed after the setup claim is spent (the app leaves it open then).
+      DRIFT_REGISTRATION_CLOSED: "true"
+    volumes:
+      - ./data:/app/pb_data
+      - type: bind
+        source: /mnt/data1/Media
+        target: /linked/Media
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/data1/photos/2024
+        target: /linked/Photos
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      yard.name: Drift
+      yard.web-port: "8090"
+      yard.health-url: /api/health
+      yard.backup.mode: stop
+      yard.files: /app/pb_data/storage
+      yard.backup.index: /app/pb_data/storage/index
+      yard.backup.restore: /api/suite/restore

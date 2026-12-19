@@ -1,0 +1,58 @@
+Unix username:        jelle
+NT username:
+Account Flags:        [U          ]
+User SID:             S-1-5-21-1111111111-2222222222-3333333333-1000
+Primary Group SID:    S-1-5-21-1111111111-2222222222-3333333333-513
+Full Name:            Jelle
+Home Directory:       \\orchard\jelle
+HomeDir Drive:
+Logon Script:
+Profile Path:         \\orchard\jelle\profile
+Domain:               ORCHARD
+Account desc:
+Workstations:
+Munged dial:
+Logon time:           0
+Logoff time:          Wed, 06 Feb 2036 16:06:39 UTC
+Kickoff time:         Wed, 06 Feb 2036 16:06:39 UTC
+Password last set:    Thu, 22 Oct 2026 09:14:02 UTC
+Password can change:  Thu, 22 Oct 2026 09:14:02 UTC
+Password must change: never
+Last bad password   : 0
+Bad password count  : 0
+Logon hours         : FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+---------------
+Unix username:        sam
+NT username:
+Account Flags:        [U          ]
+User SID:             S-1-5-21-1111111111-2222222222-3333333333-1001
+Primary Group SID:    S-1-5-21-1111111111-2222222222-3333333333-513
+Full Name:            Sam
+Home Directory:       \\orchard\sam
+HomeDir Drive:
+Logon Script:
+Profile Path:         \\orchard\sam\profile
+Domain:               ORCHARD
+Account desc:
+Workstations:
+Munged dial:
+Logon time:           0
+Logoff time:          Wed, 06 Feb 2036 16:06:39 UTC
+Kickoff time:         Wed, 06 Feb 2036 16:06:39 UTC
+Password last set:    Fri, 23 Oct 2026 18:30:00 UTC
+Password can change:  Fri, 23 Oct 2026 18:30:00 UTC
+Password must change: never
+Last bad password   : 0
+Bad password count  : 0
+Logon hours         : FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+---------------
+Unix username:        nina
+NT username:
+Account Flags:        [DU         ]
+User SID:             S-1-5-21-1111111111-2222222222-3333333333-1002
+Primary Group SID:    S-1-5-21-1111111111-2222222222-3333333333-513
+Full Name:
+Home Directory:       \\orchard\nina
+Password last set:    Sat, 24 Oct 2026 07:00:00 UTC
+Password must change: never
+---------------

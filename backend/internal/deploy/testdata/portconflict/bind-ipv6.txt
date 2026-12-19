@@ -1,0 +1,2 @@
+ Container sabnzbd  Starting
+Error response from daemon: driver failed programming external connectivity on endpoint sabnzbd (b7e40d1c9f2a83650e4d7c1b2a9f8e6d5c4b3a2918070605f4e3d2c1b0a99887): Bind for [::]:8085 failed: port is already allocated

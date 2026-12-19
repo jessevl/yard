@@ -1,0 +1,23 @@
+[
+  {
+    "Name": "lo",
+    "RxBytes": 2874,
+    "RxPackets": 26,
+    "TxBytes": 2874,
+    "TxPackets": 26
+  },
+  {
+    "Name": "eth0",
+    "RxBytes": 157877,
+    "RxPackets": 34,
+    "TxBytes": 4746,
+    "TxPackets": 46
+  },
+  {
+    "Name": "docker0",
+    "RxBytes": 0,
+    "RxPackets": 0,
+    "TxBytes": 0,
+    "TxPackets": 0
+  }
+]

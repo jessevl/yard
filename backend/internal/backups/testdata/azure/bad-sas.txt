@@ -1,0 +1,16 @@
+Stat(<config/>) failed: blob.GetProperties: HEAD https://yardtest.blob.localhost:17540/c4abc/config
+--------------------------------------------------------------------------------
+RESPONSE 403: 403 Server failed to authenticate the request. Make sure the value of the Authorization header is formed correctly including the signature.
+ERROR CODE: AuthorizationFailure
+--------------------------------------------------------------------------------
+Response contained no body
+--------------------------------------------------------------------------------
+Fatal: unable to open config file: blob.GetProperties: HEAD https://yardtest.blob.localhost:17540/c4abc/config
+--------------------------------------------------------------------------------
+RESPONSE 403: 403 Server failed to authenticate the request. Make sure the value of the Authorization header is formed correctly including the signature.
+ERROR CODE: AuthorizationFailure
+--------------------------------------------------------------------------------
+Response contained no body
+--------------------------------------------------------------------------------
+
+azure:c4abc:/

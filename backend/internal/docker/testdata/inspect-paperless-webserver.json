@@ -1,0 +1,63 @@
+{
+  "Id": "4d2e7f1a0b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e",
+  "Created": "2025-10-08T09:40:00.381726354Z",
+  "Path": "/init",
+  "Args": [],
+  "State": {
+    "Status": "restarting", "Running": true, "Paused": false, "Restarting": true, "OOMKilled": true, "Dead": false,
+    "Pid": 0, "ExitCode": 137, "Error": "",
+    "StartedAt": "2026-10-22T13:39:12.554617283+02:00", "FinishedAt": "2026-10-22T13:57:52.019283746+02:00",
+    "Health": {
+      "Status": "unhealthy", "FailingStreak": 3,
+      "Log": [
+        {"Start": "2026-10-22T13:56:22.001928374+02:00", "End": "2026-10-22T13:56:32.002019283+02:00", "ExitCode": -1, "Output": "Health check exceeded timeout (10s)"},
+        {"Start": "2026-10-22T13:57:02.003918273+02:00", "End": "2026-10-22T13:57:07.112837465+02:00", "ExitCode": 1, "Output": "curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server\n"},
+        {"Start": "2026-10-22T13:57:37.113928374+02:00", "End": "2026-10-22T13:57:42.201827364+02:00", "ExitCode": 1, "Output": "curl: (7) Failed to connect to localhost port 8000 after 0 ms: Couldn't connect to server\n"}
+      ]
+    }
+  },
+  "Image": "sha256:9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8b",
+  "Name": "/paperless-webserver-1",
+  "RestartCount": 3,
+  "Driver": "overlay2",
+  "Platform": "linux",
+  "HostConfig": {
+    "Binds": null,
+    "NetworkMode": "paperless_default",
+    "PortBindings": {},
+    "RestartPolicy": {"Name": "unless-stopped", "MaximumRetryCount": 0},
+    "Privileged": false,
+    "Memory": 1073741824, "MemoryReservation": 0, "MemorySwap": 2147483648,
+    "NanoCpus": 2000000000, "CpuShares": 0, "CpuPeriod": 0, "CpuQuota": 0, "CpusetCpus": "",
+    "PidsLimit": 512,
+    "Devices": [], "DeviceRequests": null
+  },
+  "Mounts": [
+    {"Type": "volume", "Name": "paperless_data", "Source": "/var/lib/docker/volumes/paperless_data/_data", "Destination": "/usr/src/paperless/data", "Driver": "local", "Mode": "z", "RW": true, "Propagation": ""},
+    {"Type": "volume", "Name": "paperless_media", "Source": "/var/lib/docker/volumes/paperless_media/_data", "Destination": "/usr/src/paperless/media", "Driver": "local", "Mode": "z", "RW": true, "Propagation": ""}
+  ],
+  "Config": {
+    "Hostname": "4d2e7f1a0b9c", "User": "", "Tty": false,
+    "Env": ["PAPERLESS_SECRET_KEY=do-not-leak"],
+    "Cmd": null,
+    "Healthcheck": {"Test": ["CMD", "curl", "-fs", "-S", "--max-time", "2", "http://localhost:8000"], "Interval": 30000000000, "Timeout": 10000000000, "Retries": 5},
+    "Image": "ghcr.io/paperless-ngx/paperless-ngx:2.18.4",
+    "WorkingDir": "/usr/src/paperless/src",
+    "Entrypoint": ["/init"],
+    "Labels": {
+      "com.docker.compose.project": "paperless",
+      "com.docker.compose.project.working_dir": "/srv/yard/apps/paperless",
+      "com.docker.compose.service": "webserver"
+    }
+  },
+  "NetworkSettings": {
+    "Ports": {},
+    "Networks": {
+      "paperless_default": {
+        "Aliases": ["paperless-webserver-1", "webserver"], "DNSNames": null, "MacAddress": "",
+        "NetworkID": "c8b2d3e4f5061728394a5b6c7d8e9f0a1b2c3d4e5f60718293a4b5c6d7e8f9a0",
+        "EndpointID": "", "Gateway": "", "IPAddress": "", "IPPrefixLen": 0
+      }
+    }
+  }
+}

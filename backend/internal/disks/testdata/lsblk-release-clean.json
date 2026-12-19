@@ -1,0 +1,104 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 549755813888,
+      "model": "QEMU HARDDISK",
+      "serial": "SYSEXAMPLE0001",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ],
+      "children": [
+        {
+          "name": "sda1",
+          "path": "/dev/sda1",
+          "type": "part",
+          "size": 1048576,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": null,
+          "uuid": null,
+          "label": null,
+          "mountpoints": [
+            null
+          ]
+        },
+        {
+          "name": "sda2",
+          "path": "/dev/sda2",
+          "type": "part",
+          "size": 2147483648,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "ext4",
+          "uuid": "7d0e1a52-93b4-4c2a-a1f0-6e2b8c4d9a33",
+          "label": null,
+          "mountpoints": [
+            "/boot"
+          ]
+        },
+        {
+          "name": "sda3",
+          "path": "/dev/sda3",
+          "type": "part",
+          "size": 547608330240,
+          "model": null,
+          "serial": null,
+          "tran": null,
+          "rota": false,
+          "fstype": "LVM2_member",
+          "uuid": "Xk3b2d-9sLm-QpWz-1aBc-7yUe-2nRt-5vHg0P",
+          "label": null,
+          "mountpoints": [
+            null
+          ],
+          "children": [
+            {
+              "name": "ubuntu--vg-ubuntu--lv",
+              "path": "/dev/mapper/ubuntu--vg-ubuntu--lv",
+              "type": "lvm",
+              "size": 547608330240,
+              "model": null,
+              "serial": null,
+              "tran": null,
+              "rota": false,
+              "fstype": "ext4",
+              "uuid": "1b6c9c3e-5a8f-4f46-8b7f-3c0d6a1f2e11",
+              "label": null,
+              "mountpoints": [
+                "/"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 4398046511104,
+      "model": "Samsung SSD 870",
+      "serial": "BLANK0000000001",
+      "tran": "sata",
+      "rota": false,
+      "fstype": null,
+      "uuid": null,
+      "label": null,
+      "mountpoints": [
+        null
+      ]
+    }
+  ]
+}

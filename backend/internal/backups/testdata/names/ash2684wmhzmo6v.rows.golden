@@ -1,0 +1,245 @@
+[
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Bases",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Docs",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Docs/Café menu.txt",
+    "Blob": "blobs/f4/f4d505bf7a1ad4696471db78fa54fc05752b48b95e3b2e1e244727a4039cc4c2",
+    "Size": 11,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "Docs/Meeting notes.dpage",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Docs/Tax returns",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Docs/Tax returns/2024 return.pdf",
+    "Blob": "blobs/aa/aa46f1f3927ba7674bd0fd232c3c244db9e8db8ae3b2df80ab56162ea98081ff",
+    "Size": 482113,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Docs/budget.txt",
+    "Blob": "blobs/fa/faba9ab0aaa17a0382fdbb8b711a52242bbd43da9f31d00ed8e8cc274145d6fd",
+    "Size": 30,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Empty folder",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Holiday photos 2024",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Holiday photos 2024/Day 1",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Holiday photos 2024/Day 1/IMG_0001 copy.jpg",
+    "Blob": "blobs/51/515858408fc0a86bf708c0206cebeebd3cbd6882ddc8282f32e447e0e944942c",
+    "Size": 150000,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Holiday photos 2024/Day 1/IMG_0001.jpg",
+    "Blob": "blobs/51/515858408fc0a86bf708c0206cebeebd3cbd6882ddc8282f32e447e0e944942c",
+    "Size": 150000,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Holiday photos 2024/IMG_0002.jpg",
+    "Blob": "blobs/c1/c106cdf007fde7b91650fd5b1d02686185c248f32b0b134656b6e7c5be5e5814",
+    "Size": 30000,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Music",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Music/song one.mp3",
+    "Blob": "blobs/a2/a2d4c1b7da1907f9ce40607b45456bdfe138787f076c46ef0c00268f631e00cb",
+    "Size": 90000,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Pages",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "Pages/Getting started.dpages",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Pages/Journal",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "Pages/Welcome to Drift.dpage",
+    "Blob": "",
+    "Size": 2020,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Tasks",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "Tasks/Getting started.dtasks",
+    "Blob": "",
+    "Size": 134,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "Tasks/Inbox.dtasks",
+    "Blob": "",
+    "Size": 33,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Whiteboards",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "Whiteboards/First board.dboard",
+    "Blob": "",
+    "Size": 3740,
+    "Modified": "2026-12-08T10:48:07Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "readme.md",
+    "Blob": "blobs/58/5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03",
+    "Size": 6,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": ""
+  },
+  {
+    "State": "trash",
+    "Kind": "file",
+    "Path": "Docs/old notes.txt",
+    "Blob": "blobs/56/561aaca87a2bfa2c0708978d2e9d68f278756fdf93e2252ff4d9bfd46f8c430e",
+    "Size": 25,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": "2026-12-08T10:48:13Z"
+  },
+  {
+    "State": "version",
+    "Kind": "file",
+    "Path": "Docs/budget.txt",
+    "Blob": "blobs/fc/fca4961ef1744ec405d7644a03a170aad80c6b2710f5805ea4d42d30820a12ca",
+    "Size": 20,
+    "Modified": "2026-12-08T10:48:13Z",
+    "Note": "2026-12-08T10:48:13Z"
+  }
+]

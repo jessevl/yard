@@ -1,0 +1,14 @@
+Fatal: Fatal: create repository at azure:c6abc:/ failed: container.GetProperties: GET https://yardtest.blob.localhost:17540/c6abc
+--------------------------------------------------------------------------------
+RESPONSE 403: 403 This request is not authorized to perform this operation using this permission.
+ERROR CODE: AuthorizationPermissionMismatch
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Error>
+  <Code>AuthorizationPermissionMismatch</Code>
+  <Message>This request is not authorized to perform this operation using this permission.
+RequestId:ID
+Time:2026-12-08T17:02:37.081Z</Message>
+</Error>
+--------------------------------------------------------------------------------
+

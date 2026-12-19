@@ -1,0 +1,137 @@
+[
+  {
+    "State": "live",
+    "Kind": "dir",
+    "Path": "Tabs and slashes",
+    "Blob": "",
+    "Size": 0,
+    "Modified": "2026-01-01T00:00:00Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Tabs and slashes/a\tb.txt",
+    "Blob": "blobs/aa/aa01",
+    "Size": 3,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": "note with \\ and \n newline"
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Tabs and slashes/back\\slash.txt",
+    "Blob": "blobs/aa/aa02",
+    "Size": 4,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Tabs and slashes/unicode é中.txt",
+    "Blob": "blobs/aa/aa03",
+    "Size": 5,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "../../etc/escape.txt",
+    "Blob": "blobs/aa/aa04",
+    "Size": 6,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "Tabs and slashes/../../up.txt",
+    "Blob": "blobs/aa/aa05",
+    "Size": 7,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "/absolute.txt",
+    "Blob": "blobs/aa/aa06",
+    "Size": 8,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "badblob/dotdot.txt",
+    "Blob": "../../../etc/passwd",
+    "Size": 9,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "badblob/absolute.txt",
+    "Blob": "/etc/passwd",
+    "Size": 9,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "badblob/glob.txt",
+    "Blob": "blobs/a[a]/*",
+    "Size": 9,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "badblob/empty.txt",
+    "Blob": "",
+    "Size": 9,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "file",
+    "Path": "badblob/nul.txt",
+    "Blob": "blobs/aa/a\u0000a",
+    "Size": 9,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "live",
+    "Kind": "native",
+    "Path": "badblob/Page.dpage",
+    "Blob": "",
+    "Size": 120,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": ""
+  },
+  {
+    "State": "trash",
+    "Kind": "file",
+    "Path": "Tabs and slashes/gone.txt",
+    "Blob": "blobs/aa/aa08",
+    "Size": 10,
+    "Modified": "2026-01-02T03:04:05Z",
+    "Note": "2026-02-02T00:00:00Z"
+  },
+  {
+    "State": "version",
+    "Kind": "file",
+    "Path": "Tabs and slashes/a\tb.txt",
+    "Blob": "blobs/aa/aa09",
+    "Size": 2,
+    "Modified": "2025-01-02T03:04:05Z",
+    "Note": "2025-01-02T03:04:05Z first"
+  }
+]

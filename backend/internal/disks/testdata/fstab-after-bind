@@ -1,0 +1,12 @@
+# /etc/fstab: static file system information.
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+UUID=11111111-2222-3333-4444-555555555555 /               ext4    errors=remount-ro 0       1
+UUID=AAAA-BBBB  /boot/efi       vfat    umask=0077      0       1
+/swap.img	none	swap	sw	0	0
+# a disk the person added by hand
+UUID=99999999-8888-7777-6666-555555555555 /mnt/photos ext4 defaults 0 2
+# BEGIN yard
+UUID=3f6b2c1e-8a4d-4c1b-9e2f-0a1b2c3d4e5f /mnt/data1 xfs defaults,noatime,nofail,x-systemd.device-timeout=10s 0 0
+UUID=9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d /mnt/data2 ext4 defaults,noatime,nofail,x-systemd.device-timeout=10s 0 2
+/mnt/data1/yard-apps /srv/yard/apps none bind,nofail,x-systemd.requires-mounts-for=/mnt/data1 0 0
+# END yard

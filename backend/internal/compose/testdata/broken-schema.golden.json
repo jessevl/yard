@@ -1,0 +1,17 @@
+{
+  "valid": false,
+  "services": [],
+  "ports": [],
+  "folders": [],
+  "volumes": [],
+  "variables": [],
+  "labels": {},
+  "warnings": [],
+  "errors": [
+    {
+      "code": "invalid",
+      "message": "services.web.prots is not a setting compose knows.",
+      "line": 4
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+   "blockdevices": [
+      {
+         "name": "fd0",
+         "path": "/dev/fd0",
+         "type": "disk",
+         "size": 4096,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ]
+      },{
+         "name": "loop0",
+         "path": "/dev/loop0",
+         "type": "loop",
+         "size": 4294967296,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ]
+      },{
+         "name": "loop1",
+         "path": "/dev/loop1",
+         "type": "loop",
+         "size": 4294967296,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ]
+      },{
+         "name": "loop2",
+         "path": "/dev/loop2",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "loop2p1",
+               "path": "/dev/loop2p1",
+               "type": "part",
+               "size": 1071644672,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "ext4",
+               "uuid": "84c86061-265b-42e1-85d4-d6cb3725e3e6",
+               "label": "vmdata1",
+               "mountpoints": [
+                   "/mnt/vmdata1"
+               ]
+            }
+         ]
+      },{
+         "name": "loop3",
+         "path": "/dev/loop3",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": "ext4",
+         "uuid": "7dee8d64-53b8-4920-bfb9-3069fc375c54",
+         "label": "preexisting",
+         "mountpoints": [
+             "/mnt/vmdata2"
+         ]
+      },{
+         "name": "loop4",
+         "path": "/dev/loop4",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "loop4p1",
+               "path": "/dev/loop4p1",
+               "type": "part",
+               "size": 1071644672,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "xfs",
+               "uuid": "057cc801-c1dc-46b3-bebd-b5c5aeba27f3",
+               "label": "vmbackup",
+               "mountpoints": [
+                   "/mnt/vmbackup"
+               ]
+            }
+         ]
+      },{
+         "name": "loop5",
+         "path": "/dev/loop5",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "loop5p1",
+               "path": "/dev/loop5p1",
+               "type": "part",
+               "size": 1071644672,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "ext4",
+               "uuid": "e87953d6-4727-4998-b590-efe2f90da839",
+               "label": "vmwiz",
+               "mountpoints": [
+                   "/mnt/vmwiz"
+               ]
+            }
+         ]
+      },{
+         "name": "loop6",
+         "path": "/dev/loop6",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": "ext4",
+         "uuid": "086c5207-cce4-41e1-8023-be47f1ac6822",
+         "label": "photos",
+         "mountpoints": [
+             "/mnt/vmkeep"
+         ]
+      },{
+         "name": "loop7",
+         "path": "/dev/loop7",
+         "type": "loop",
+         "size": 3221225472,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "loop7p1",
+               "path": "/dev/loop7p1",
+               "type": "part",
+               "size": 2146435072,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "linux_raid_member",
+               "uuid": "b3f054f5-daad-cd54-6979-f758ba8567cf",
+               "label": "yardvm:120",
+               "mountpoints": [
+                   null
+               ],
+               "children": [
+                  {
+                     "name": "md120",
+                     "path": "/dev/md120",
+                     "type": "raid1",
+                     "size": 2144337920,
+                     "model": null,
+                     "serial": null,
+                     "tran": null,
+                     "rota": true,
+                     "fstype": "LVM2_member",
+                     "uuid": "0UoD7n-KRS2-KFZL-eBbs-2RST-RAdG-1MXKhV",
+                     "label": null,
+                     "mountpoints": [
+                         null
+                     ],
+                     "children": [
+                        {
+                           "name": "yardvmvg-lv_data",
+                           "path": "/dev/mapper/yardvmvg-lv_data",
+                           "type": "lvm",
+                           "size": 209715200,
+                           "model": null,
+                           "serial": null,
+                           "tran": null,
+                           "rota": true,
+                           "fstype": "ext4",
+                           "uuid": "a10f8ebf-a323-4809-80a2-773bedc9b588",
+                           "label": null,
+                           "mountpoints": [
+                               null
+                           ]
+                        }
+                     ]
+                  }
+               ]
+            },{
+               "name": "loop7p2",
+               "path": "/dev/loop7p2",
+               "type": "part",
+               "size": 1072693248,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "linux_raid_member",
+               "uuid": "2d10fa1d-91e4-ff70-c55c-975bc7722821",
+               "label": "yardvm:121",
+               "mountpoints": [
+                   null
+               ],
+               "children": [
+                  {
+                     "name": "md121",
+                     "path": "/dev/md121",
+                     "type": "raid1",
+                     "size": 1071644672,
+                     "model": null,
+                     "serial": null,
+                     "tran": null,
+                     "rota": true,
+                     "fstype": "swap",
+                     "uuid": "f59ab8ff-0e47-4ad8-bc2b-8c769a1e9e79",
+                     "label": null,
+                     "mountpoints": [
+                         null
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "loop8",
+         "path": "/dev/loop8",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "loop8p1",
+               "path": "/dev/loop8p1",
+               "type": "part",
+               "size": 1071644672,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "LVM2_member",
+               "uuid": "S93k2R-lUa7-X5Y1-RPbK-IraV-B3TY-i7tclS",
+               "label": null,
+               "mountpoints": [
+                   null
+               ]
+            }
+         ]
+      },{
+         "name": "loop9",
+         "path": "/dev/loop9",
+         "type": "loop",
+         "size": 1073741824,
+         "model": null,
+         "serial": null,
+         "tran": null,
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "loop9p1",
+               "path": "/dev/loop9p1",
+               "type": "part",
+               "size": 1071644672,
+               "model": null,
+               "serial": null,
+               "tran": null,
+               "rota": true,
+               "fstype": "LVM2_member",
+               "uuid": "a2PH6a-kt4t-iFLF-HFLn-7087-Tpjg-yFZluZ",
+               "label": null,
+               "mountpoints": [
+                   null
+               ]
+            }
+         ]
+      },{
+         "name": "sr0",
+         "path": "/dev/sr0",
+         "type": "rom",
+         "size": 1073741312,
+         "model": "QEMU DVD-ROM",
+         "serial": "QM00003",
+         "tran": "ata",
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ]
+      },{
+         "name": "vda",
+         "path": "/dev/vda",
+         "type": "disk",
+         "size": 32212254720,
+         "model": null,
+         "serial": null,
+         "tran": "virtio",
+         "rota": true,
+         "fstype": null,
+         "uuid": null,
+         "label": null,
+         "mountpoints": [
+             null
+         ],
+         "children": [
+            {
+               "name": "vda1",
+               "path": "/dev/vda1",
+               "type": "part",
+               "size": 31137447424,
+               "model": null,
+               "serial": null,
+               "tran": "virtio",
+               "rota": true,
+               "fstype": "ext4",
+               "uuid": "59134bd0-a76f-4ea0-8e4a-770b2e1eafc2",
+               "label": "cloudimg-rootfs",
+               "mountpoints": [
+                   "/"
+               ]
+            },{
+               "name": "vda14",
+               "path": "/dev/vda14",
+               "type": "part",
+               "size": 4194304,
+               "model": null,
+               "serial": null,
+               "tran": "virtio",
+               "rota": true,
+               "fstype": null,
+               "uuid": null,
+               "label": null,
+               "mountpoints": [
+                   null
+               ]
+            },{
+               "name": "vda15",
+               "path": "/dev/vda15",
+               "type": "part",
+               "size": 111149056,
+               "model": null,
+               "serial": null,
+               "tran": "virtio",
+               "rota": true,
+               "fstype": "vfat",
+               "uuid": "0E9D-3FD8",
+               "label": "UEFI",
+               "mountpoints": [
+                   "/boot/efi"
+               ]
+            },{
+               "name": "vda16",
+               "path": "/dev/vda16",
+               "type": "part",
+               "size": 957350400,
+               "model": null,
+               "serial": null,
+               "tran": "virtio",
+               "rota": true,
+               "fstype": "ext4",
+               "uuid": "b4f0deba-ce7d-45dc-9999-0427f2720320",
+               "label": "BOOT",
+               "mountpoints": [
+                   "/boot"
+               ]
+            }
+         ]
+      },{
+         "name": "vdb",
+         "path": "/dev/vdb",
+         "type": "disk",
+         "size": 378880,
+         "model": null,
+         "serial": null,
+         "tran": "virtio",
+         "rota": true,
+         "fstype": "iso9660",
+         "uuid": "2026-12-08-10-44-47-00",
+         "label": "cidata",
+         "mountpoints": [
+             null
+         ]
+      }
+   ]
+}

@@ -1,0 +1,2 @@
+ Container dns  Starting
+Error response from daemon: ports are not available: exposing port UDP 0.0.0.0:5353 -> 127.0.0.1:0: listen udp4 0.0.0.0:5353: bind: address already in use

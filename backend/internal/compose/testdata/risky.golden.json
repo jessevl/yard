@@ -1,0 +1,201 @@
+{
+  "valid": true,
+  "services": [
+    {
+      "name": "proxy",
+      "image": "nginx",
+      "tag": "latest",
+      "role": "web",
+      "healthcheck": false,
+      "privileged": true,
+      "hostNetwork": true,
+      "line": 2
+    },
+    {
+      "name": "app",
+      "image": "example/app:latest",
+      "tag": "latest",
+      "role": "web",
+      "healthcheck": false,
+      "line": 11
+    },
+    {
+      "name": "other",
+      "image": "example/other:2",
+      "tag": "2",
+      "role": "web",
+      "healthcheck": false,
+      "line": 20
+    }
+  ],
+  "ports": [
+    {
+      "service": "proxy",
+      "container": 80,
+      "published": 80,
+      "proto": "tcp",
+      "line": 7
+    },
+    {
+      "service": "proxy",
+      "container": 443,
+      "published": 443,
+      "proto": "tcp",
+      "line": 7
+    },
+    {
+      "service": "app",
+      "container": 80,
+      "published": 8080,
+      "proto": "tcp",
+      "line": 14
+    },
+    {
+      "service": "app",
+      "container": 81,
+      "published": 8080,
+      "proto": "tcp",
+      "line": 14
+    },
+    {
+      "service": "app",
+      "container": 9000,
+      "published": 9000,
+      "proto": "udp",
+      "line": 14
+    },
+    {
+      "service": "other",
+      "container": 8123,
+      "published": 8123,
+      "proto": "tcp",
+      "line": 23
+    }
+  ],
+  "webPort": {
+    "service": "proxy",
+    "container": 80,
+    "published": 80,
+    "source": "guess"
+  },
+  "folders": [
+    {
+      "path": "/var/run/docker.sock",
+      "services": [
+        "proxy"
+      ],
+      "targets": [
+        "/var/run/docker.sock"
+      ],
+      "kind": "system",
+      "exists": false,
+      "create": false,
+      "line": 10
+    },
+    {
+      "path": "/mnt/data/app",
+      "services": [
+        "app"
+      ],
+      "targets": [
+        "/data"
+      ],
+      "kind": "folder",
+      "exists": false,
+      "create": true,
+      "line": 18
+    },
+    {
+      "path": "/srv/yard/apps/risky/config.yml",
+      "services": [
+        "app"
+      ],
+      "targets": [
+        "/app/config.yml"
+      ],
+      "kind": "file",
+      "exists": false,
+      "create": false,
+      "inApp": true,
+      "line": 19
+    }
+  ],
+  "volumes": [],
+  "variables": [],
+  "labels": {},
+  "warnings": [
+    {
+      "code": "latest-tag",
+      "service": "proxy",
+      "message": "proxy uses the latest tag, so a redeploy can change its version without you asking. Pin a version.",
+      "line": 3
+    },
+    {
+      "code": "privileged",
+      "service": "proxy",
+      "message": "proxy runs privileged: it has full access to this machine.",
+      "line": 4
+    },
+    {
+      "code": "host-network",
+      "service": "proxy",
+      "message": "proxy uses the host network: its ports are open on this machine and cannot be routed or renamed by Yard.",
+      "line": 5
+    },
+    {
+      "code": "no-healthcheck",
+      "service": "proxy",
+      "message": "proxy has no health check in this file, so Yard may report it ready before it is (the image can have its own).",
+      "line": 2
+    },
+    {
+      "code": "latest-tag",
+      "service": "app",
+      "message": "app uses the latest tag, so a redeploy can change its version without you asking. Pin a version.",
+      "line": 12
+    },
+    {
+      "code": "no-healthcheck",
+      "service": "app",
+      "message": "app has no health check in this file, so Yard may report it ready before it is (the image can have its own).",
+      "line": 11
+    },
+    {
+      "code": "no-healthcheck",
+      "service": "other",
+      "message": "other has no health check in this file, so Yard may report it ready before it is (the image can have its own).",
+      "line": 20
+    },
+    {
+      "code": "docker-socket",
+      "service": "proxy",
+      "message": "proxy mounts the Docker socket: it can control every container and, through them, this machine.",
+      "line": 10
+    },
+    {
+      "code": "port-reserved",
+      "service": "proxy",
+      "message": "proxy publishes port 80, which Yard's proxy (HTTP) uses.",
+      "line": 7
+    },
+    {
+      "code": "port-reserved",
+      "service": "proxy",
+      "message": "proxy publishes port 443, which Yard's proxy (HTTPS) uses.",
+      "line": 7
+    },
+    {
+      "code": "port-duplicate",
+      "service": "app",
+      "message": "app publishes port 8080 more than once.",
+      "line": 14
+    },
+    {
+      "code": "port-in-use",
+      "service": "other",
+      "message": "other publishes port 8123, which Home Assistant already uses.",
+      "line": 23
+    }
+  ],
+  "errors": []
+}

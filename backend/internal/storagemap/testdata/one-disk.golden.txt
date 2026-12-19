@@ -1,0 +1,2 @@
+system: Harbour's files and Drift's files come back from last night's backup.
+summary (covered): Everything that matters is backed up.

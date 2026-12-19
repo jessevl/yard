@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Yard does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security problem, do not open an issue: use the Security tab (see SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Storage
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Yard version
+      description: Shown under Host > Yard, or `docker inspect yard --format '{{ index .Config.Labels "org.opencontainers.image.version" }}'`.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Host system
+      description: For example Ubuntu 24.04 amd64, Debian 12 arm64, and whether it is a virtual machine.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and screenshots
+      description: The output of `docker logs yard` or the job log, with passwords and tokens removed.

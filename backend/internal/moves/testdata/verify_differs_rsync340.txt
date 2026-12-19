@@ -1,0 +1,21 @@
+.f..t...... big.bin
+>f+++++++++ newer.txt
+>fcst...... sub/b.txt
+hf+++++++++ a.txt => sub/hard.txt
+
+Number of files: 8 (reg: 5, dir: 3)
+Number of created files: 2 (reg: 2)
+Number of deleted files: 0
+Number of regular files transferred: 2
+Total file size: 3,000,012 bytes
+Total transferred file size: 6 bytes
+Literal data: 0 bytes
+Matched data: 0 bytes
+File list size: 0
+File list generation time: 0.001 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 334
+Total bytes received: 43
+
+sent 334 bytes  received 43 bytes  754.00 bytes/sec
+total size is 3,000,012  speedup is 7,957.59 (DRY RUN)

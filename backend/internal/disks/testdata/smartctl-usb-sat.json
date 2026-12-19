@@ -1,0 +1,27 @@
+{
+  "json_format_version": [1, 0],
+  "smartctl": {"version": [7, 4], "argv": ["smartctl", "-j", "-a", "-d", "sat", "/dev/sdd"], "exit_status": 0},
+  "device": {"name": "/dev/sdd", "info_name": "/dev/sdd [SAT]", "type": "sat", "protocol": "ATA"},
+  "model_family": "Western Digital Elements / My Passport (USB, AF)",
+  "model_name": "WDC WD50NDZW-11BCSS1",
+  "serial_number": "WX12EXAMPLE",
+  "user_capacity": {"blocks": 9767541167, "bytes": 5000981077504},
+  "rotation_rate": 5400,
+  "smart_support": {"available": true, "enabled": true},
+  "smart_status": {"passed": true},
+  "ata_smart_data": {"self_test": {"status": {"value": 249, "string": "in progress, 90% remaining", "remaining_percent": 90}}},
+  "ata_smart_attributes": {
+    "revision": 16,
+    "table": [
+      {"id": 5, "name": "Reallocated_Sector_Ct", "value": 200, "worst": 200, "thresh": 140, "when_failed": "", "raw": {"value": 0, "string": "0"}},
+      {"id": 9, "name": "Power_On_Hours", "value": 98, "worst": 98, "thresh": 0, "when_failed": "", "raw": {"value": 1530, "string": "1530"}},
+      {"id": 194, "name": "Temperature_Celsius", "value": 112, "worst": 103, "thresh": 0, "when_failed": "", "raw": {"value": 31, "string": "31"}},
+      {"id": 197, "name": "Current_Pending_Sector", "value": 200, "worst": 200, "thresh": 0, "when_failed": "", "raw": {"value": 0, "string": "0"}},
+      {"id": 198, "name": "Offline_Uncorrectable", "value": 200, "worst": 200, "thresh": 0, "when_failed": "", "raw": {"value": 0, "string": "0"}},
+      {"id": 199, "name": "UDMA_CRC_Error_Count", "value": 200, "worst": 200, "thresh": 0, "when_failed": "", "raw": {"value": 0, "string": "0"}}
+    ]
+  },
+  "power_on_time": {"hours": 1530},
+  "temperature": {"current": 31},
+  "ata_smart_self_test_log": {"standard": {"revision": 1, "table": [], "count": 0}}
+}

@@ -1,0 +1,3 @@
+{"message_type":"status","seconds_elapsed":1,"percent_done":0.31,"total_files":412,"files_restored":128,"total_bytes":913433600,"bytes_restored":283164416}
+{"message_type":"status","seconds_elapsed":3,"percent_done":0.97,"total_files":412,"files_restored":400,"total_bytes":913433600,"bytes_restored":886000000}
+{"message_type":"summary","seconds_elapsed":3,"total_files":412,"files_restored":412,"files_skipped":0,"total_bytes":913433600,"bytes_restored":913433600,"bytes_skipped":0}

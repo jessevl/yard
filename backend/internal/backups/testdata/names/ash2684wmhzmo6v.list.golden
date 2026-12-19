@@ -1,0 +1,193 @@
+[
+  {
+    "Dir": "",
+    "Trash": false,
+    "Entries": [
+      {
+        "name": "Bases",
+        "kind": "dir",
+        "path": "Bases",
+        "size": 0,
+        "modified": "2026-12-08T10:48:07Z",
+        "restorable": true
+      },
+      {
+        "name": "Docs",
+        "kind": "dir",
+        "path": "Docs",
+        "size": 482154,
+        "files": 3,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "Empty folder",
+        "kind": "dir",
+        "path": "Empty folder",
+        "size": 0,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "Holiday photos 2024",
+        "kind": "dir",
+        "path": "Holiday photos 2024",
+        "size": 330000,
+        "files": 3,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "Music",
+        "kind": "dir",
+        "path": "Music",
+        "size": 90000,
+        "files": 1,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "Pages",
+        "kind": "dir",
+        "path": "Pages",
+        "size": 0,
+        "modified": "2026-12-08T10:48:07Z",
+        "restorable": true
+      },
+      {
+        "name": "Tasks",
+        "kind": "dir",
+        "path": "Tasks",
+        "size": 0,
+        "modified": "2026-12-08T10:48:07Z",
+        "restorable": true
+      },
+      {
+        "name": "Whiteboards",
+        "kind": "dir",
+        "path": "Whiteboards",
+        "size": 0,
+        "modified": "2026-12-08T10:48:07Z",
+        "restorable": true
+      },
+      {
+        "name": "readme.md",
+        "kind": "file",
+        "path": "readme.md",
+        "size": 6,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      }
+    ]
+  },
+  {
+    "Dir": "Docs",
+    "Trash": false,
+    "Entries": [
+      {
+        "name": "Tax returns",
+        "kind": "dir",
+        "path": "Docs/Tax returns",
+        "size": 482113,
+        "files": 1,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "budget.txt",
+        "kind": "file",
+        "path": "Docs/budget.txt",
+        "size": 30,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "Café menu.txt",
+        "kind": "file",
+        "path": "Docs/Café menu.txt",
+        "size": 11,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "Meeting notes.dpage",
+        "kind": "native",
+        "path": "Docs/Meeting notes.dpage",
+        "size": 0,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": false
+      }
+    ]
+  },
+  {
+    "Dir": "Docs/Tax returns",
+    "Trash": false,
+    "Entries": [
+      {
+        "name": "2024 return.pdf",
+        "kind": "file",
+        "path": "Docs/Tax returns/2024 return.pdf",
+        "size": 482113,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      }
+    ]
+  },
+  {
+    "Dir": "Holiday photos 2024",
+    "Trash": false,
+    "Entries": [
+      {
+        "name": "Day 1",
+        "kind": "dir",
+        "path": "Holiday photos 2024/Day 1",
+        "size": 300000,
+        "files": 2,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      },
+      {
+        "name": "IMG_0002.jpg",
+        "kind": "file",
+        "path": "Holiday photos 2024/IMG_0002.jpg",
+        "size": 30000,
+        "modified": "2026-12-08T10:48:13Z",
+        "restorable": true
+      }
+    ]
+  },
+  {
+    "Dir": "Empty folder",
+    "Trash": false,
+    "Entries": []
+  },
+  {
+    "Dir": "",
+    "Trash": true,
+    "Entries": [
+      {
+        "name": "Docs",
+        "kind": "dir",
+        "path": "Docs",
+        "size": 25,
+        "files": 1,
+        "restorable": true
+      }
+    ]
+  },
+  {
+    "Dir": "Docs",
+    "Trash": true,
+    "Entries": [
+      {
+        "name": "old notes.txt",
+        "kind": "file",
+        "path": "Docs/old notes.txt",
+        "size": 25,
+        "modified": "2026-12-08T10:48:13Z",
+        "note": "2026-12-08T10:48:13Z",
+        "restorable": true
+      }
+    ]
+  }
+]

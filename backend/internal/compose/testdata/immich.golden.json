@@ -1,0 +1,169 @@
+{
+  "valid": true,
+  "services": [
+    {
+      "name": "immich-server",
+      "image": "ghcr.io/immich-app/immich-server:release",
+      "tag": "release",
+      "role": "web",
+      "healthcheck": false,
+      "restart": "always",
+      "line": 13
+    },
+    {
+      "name": "immich-machine-learning",
+      "image": "ghcr.io/immich-app/immich-machine-learning:release",
+      "tag": "release",
+      "role": "worker",
+      "healthcheck": false,
+      "restart": "always",
+      "line": 34
+    },
+    {
+      "name": "redis",
+      "image": "docker.io/valkey/valkey:9@sha256:3b55fbaa0cd93cf0d9d961f405e4dfcc70efe35e1b0e7e3ae62d5d4fd9ab3b8d",
+      "role": "database",
+      "database": "redis",
+      "healthcheck": true,
+      "restart": "always",
+      "line": 47
+    },
+    {
+      "name": "database",
+      "image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23",
+      "role": "database",
+      "database": "postgres",
+      "healthcheck": false,
+      "restart": "always",
+      "line": 54
+    }
+  ],
+  "ports": [
+    {
+      "service": "immich-server",
+      "container": 2283,
+      "published": 2283,
+      "proto": "tcp",
+      "line": 26
+    }
+  ],
+  "webPort": {
+    "service": "immich-server",
+    "container": 2283,
+    "published": 2283,
+    "source": "guess"
+  },
+  "folders": [
+    {
+      "path": "/mnt/data/immich/library",
+      "services": [
+        "immich-server"
+      ],
+      "targets": [
+        "/data"
+      ],
+      "kind": "folder",
+      "exists": false,
+      "create": true,
+      "line": 21
+    },
+    {
+      "path": "/etc/localtime",
+      "services": [
+        "immich-server"
+      ],
+      "targets": [
+        "/etc/localtime"
+      ],
+      "readOnly": true,
+      "kind": "system",
+      "exists": false,
+      "create": false,
+      "line": 22
+    },
+    {
+      "path": "/srv/yard/apps/photos/postgres",
+      "services": [
+        "database"
+      ],
+      "targets": [
+        "/var/lib/postgresql/data"
+      ],
+      "kind": "folder",
+      "exists": false,
+      "create": true,
+      "inApp": true,
+      "line": 64
+    }
+  ],
+  "volumes": [
+    "model-cache"
+  ],
+  "variables": [
+    {
+      "name": "DB_DATABASE_NAME",
+      "services": [
+        "database"
+      ],
+      "status": "set",
+      "value": "immich",
+      "secret": false
+    },
+    {
+      "name": "DB_DATA_LOCATION",
+      "services": [
+        "database"
+      ],
+      "status": "set",
+      "value": "./postgres",
+      "secret": false
+    },
+    {
+      "name": "DB_PASSWORD",
+      "services": [
+        "database"
+      ],
+      "status": "set",
+      "secret": true,
+      "generate": true
+    },
+    {
+      "name": "DB_USERNAME",
+      "services": [
+        "database"
+      ],
+      "status": "set",
+      "value": "postgres",
+      "secret": false
+    },
+    {
+      "name": "IMMICH_VERSION",
+      "services": [
+        "immich-server",
+        "immich-machine-learning"
+      ],
+      "status": "default",
+      "default": "release",
+      "secret": false
+    },
+    {
+      "name": "UPLOAD_LOCATION",
+      "services": [
+        "immich-server"
+      ],
+      "status": "set",
+      "value": "/mnt/data/immich/library",
+      "secret": false
+    }
+  ],
+  "labels": {},
+  "warnings": [
+    {
+      "code": "no-healthcheck",
+      "service": "immich-server",
+      "message": "immich-server has no health check in this file, so Yard may report it ready before it is (the image can have its own).",
+      "line": 13
+    }
+  ],
+  "errors": []
+}

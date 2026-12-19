@@ -1,0 +1,27 @@
+[
+  {
+    "Device": "/dev/nvme0n1p2",
+    "Point": "/",
+    "FSType": "ext4"
+  },
+  {
+    "Device": "/dev/sdd1",
+    "Point": "/media/jelle/My Passport",
+    "FSType": "exfat"
+  },
+  {
+    "Device": "/dev/sda1",
+    "Point": "/mnt/data1",
+    "FSType": "ext4"
+  },
+  {
+    "Device": "/dev/sdb1",
+    "Point": "/mnt/data2",
+    "FSType": "ext4"
+  },
+  {
+    "Device": "tank",
+    "Point": "/tank",
+    "FSType": "zfs"
+  }
+]

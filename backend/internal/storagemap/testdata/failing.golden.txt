@@ -1,0 +1,4 @@
+system: Lighthouse's files, Harbour's files and Drift's files come back from yesterday's backup.
+data: Drift's files and the Family share come back from yesterday's backup. Media is lost by your choice.
+usb1: Nothing Yard manages is on this disk.
+summary (failing): The Daily backup is failing.

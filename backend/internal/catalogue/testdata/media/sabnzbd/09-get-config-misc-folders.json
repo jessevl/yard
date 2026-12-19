@@ -1,0 +1,20 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api?mode=get_config&section=misc&keyword=complete_dir&output=json&apikey=<SAB_API_KEY>",
+    "headers": {
+      "Host": "sabnzbd:8080"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "config": {
+        "misc": {
+          "complete_dir": "/data/usenet/complete"
+        }
+      }
+    }
+  }
+}

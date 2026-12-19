@@ -1,0 +1,28 @@
+[
+  {
+    "tags": ["yard", "job:j1", "app:immich"],
+    "host": "yard",
+    "paths": ["/srv/yard/apps/immich", "/srv/yard/backup-cache/staging/immich"],
+    "keep": [
+      {"time": "2026-10-30T02:00:07Z", "paths": ["/srv/yard/apps/immich"], "hostname": "yard", "tags": ["yard", "job:j1", "app:immich"], "id": "aaaa111122223333444455556666777788889999aaaabbbbccccddddeeeeffff", "short_id": "aaaa1111"},
+      {"time": "2026-10-29T02:00:07Z", "paths": ["/srv/yard/apps/immich"], "hostname": "yard", "tags": ["yard", "job:j1", "app:immich"], "id": "bbbb111122223333444455556666777788889999aaaabbbbccccddddeeeeffff", "short_id": "bbbb1111"}
+    ],
+    "remove": [
+      {"time": "2026-09-01T02:00:07Z", "paths": ["/srv/yard/apps/immich"], "hostname": "yard", "tags": ["yard", "job:j1", "app:immich"], "id": "cccc111122223333444455556666777788889999aaaabbbbccccddddeeeeffff", "short_id": "cccc1111"}
+    ],
+    "reasons": [
+      {"snapshot": {"short_id": "aaaa1111"}, "matches": ["last snapshot", "daily snapshot"], "counters": {"daily": 6}}
+    ]
+  },
+  {
+    "tags": ["yard", "job:j1", "folder:photos"],
+    "host": "yard",
+    "paths": ["/host/mnt/data/photos"],
+    "keep": [
+      {"time": "2026-10-30T02:00:09Z", "paths": ["/host/mnt/data/photos"], "hostname": "yard", "tags": ["yard", "job:j1", "folder:photos"], "id": "dddd111122223333444455556666777788889999aaaabbbbccccddddeeeeffff", "short_id": "dddd1111"}
+    ],
+    "remove": null,
+    "reasons": []
+  }
+]
+{"message_type":"summary","bytes_freed":52428800,"packs_deleted":3}

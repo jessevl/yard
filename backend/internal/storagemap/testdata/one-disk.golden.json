@@ -1,0 +1,72 @@
+{
+  "disks": [
+    {
+      "serial": "vda",
+      "name": "system",
+      "role": "system",
+      "use": [
+        "apps"
+      ],
+      "bytes": 64000000000,
+      "free": 44000000000,
+      "attached": true,
+      "mounted": true,
+      "parts": [
+        {
+          "kind": "app",
+          "role": "data",
+          "ref": "harbour",
+          "label": "Harbour",
+          "apps": [
+            "Harbour"
+          ],
+          "path": "/srv/yard/apps/harbour/mail",
+          "bytes": 2000000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        },
+        {
+          "kind": "app",
+          "role": "data",
+          "ref": "drift",
+          "label": "Drift",
+          "apps": [
+            "Drift"
+          ],
+          "path": "/srv/yard/apps/drift/config",
+          "bytes": 211000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        },
+        {
+          "kind": "other",
+          "ref": "vda",
+          "label": "Ubuntu, Docker and other files",
+          "apps": [],
+          "path": "/",
+          "bytes": 17789000000,
+          "backup": {
+            "state": "none",
+            "jobs": [],
+            "last": null
+          }
+        }
+      ],
+      "ifLost": "Harbour's files and Drift's files come back from last night's backup."
+    }
+  ],
+  "summary": {
+    "sentence": "Everything that matters is backed up.",
+    "worst": "covered"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "valid": false,
+  "services": [],
+  "ports": [],
+  "folders": [],
+  "volumes": [],
+  "variables": [],
+  "labels": {},
+  "warnings": [],
+  "errors": [
+    {
+      "code": "invalid",
+      "message": "line 3: found a tab character that violates indentation",
+      "line": 3
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "Total": 8099635200,
+  "Free": 6533181440,
+  "Available": 7462211584,
+  "Buffers": 316866560,
+  "Cached": 744308736,
+  "SReclaimable": 31719424,
+  "Shmem": 3780608,
+  "SwapTotal": 2147483648,
+  "SwapFree": 2147483648
+}

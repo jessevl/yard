@@ -1,0 +1,7 @@
+[
+  {
+    "Device": "/dev/sdd",
+    "Point": "/",
+    "FSType": "ext4"
+  }
+]

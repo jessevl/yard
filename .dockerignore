@@ -1,0 +1,15 @@
+# Keep the build context small: dependencies are installed in the image, data never goes in.
+.git
+.github
+**/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+backend/yard
+backend/pb_data
+backend/internal/web/dist/*
+!backend/internal/web/dist/.gitkeep
+pb_data
+secret.key
+docs
+README.md

@@ -1,0 +1,7 @@
+# /etc/fstab: static file system information.
+# <file system> <mount point>   <type>  <options>       <dump>  <pass>
+UUID=11111111-2222-3333-4444-555555555555 /               ext4    errors=remount-ro 0       1
+UUID=AAAA-BBBB  /boot/efi       vfat    umask=0077      0       1
+/swap.img	none	swap	sw	0	0
+# a disk the person added by hand
+UUID=99999999-8888-7777-6666-555555555555 /mnt/photos ext4 defaults 0 2

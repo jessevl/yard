@@ -1,0 +1,164 @@
+# @file ci.yml
+# @description scripts/check.sh (what `make check` runs) as a backend and a frontend job, then the amd64 image and a
+# smoke test of it against the fake host. Pull requests run it directly; a release
+# (release.yml, workflow_call) runs it first and publishes only when it passes; a push to main runs only the quick
+# check.yml. On a pull request a `changes` job reads the files it touches and each job below runs only when its part
+# changed; a release's call or a run by hand skips `changes` and runs every check (the release's call leaves out the
+# image, which the release builds itself right after).
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+    inputs:
+      release:
+        description: Called by release.yml, which builds the image itself
+        type: boolean
+        default: false
+  workflow_dispatch:
+
+# A newer push to the same pull request cancels the older run; a release's call and a manual run are never cancelled.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  # Pull requests only: what to check, from the files the pull request changes. Docs-only changes run nothing heavy; a
+  # change under .github/workflows runs everything. Skipped jobs report as skipped, which counts as passed for a
+  # required check.
+  changes:
+    name: Changes
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.scope.outputs.backend }}
+      frontend: ${{ steps.scope.outputs.frontend }}
+      docker: ${{ steps.scope.outputs.docker }}
+      workflows: ${{ steps.scope.outputs.workflows }}
+    steps:
+      # The full history, only for a pull request: the diff needs the merge base. No submodules: a moved pointer
+      # shows up as a changed path.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - id: scope
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          backend=false; frontend=false; docker=false; workflows=false
+          files=$(git diff --name-only "origin/$BASE_REF...HEAD")
+          echo "$files"
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            case "$f" in
+              .github/workflows/*) workflows=true ;;
+              frontend/e2e/__screenshots__/*) ;;
+              backend/go.mod|backend/go.sum) backend=true; docker=true ;;
+              frontend/frameer) backend=true; frontend=true; docker=true ;; # the Frameer pointer moves the UI and the Go kit
+              backend/*) backend=true ;;
+              frontend/package.json|frontend/package-lock.json|frontend/.npmrc) frontend=true; docker=true ;;
+              frontend/*) frontend=true ;;
+              *.md|docs/*|LICENSE|.gitignore|.github/ISSUE_TEMPLATE/*) ;;
+              scripts/vm*.sh|install/*) ;; # run in the VM suite, not in CI
+              Dockerfile|.dockerignore|deploy/*|scripts/container-entrypoint.sh) docker=true ;;
+              *) backend=true; frontend=true ;; # Makefile, scripts and anything not known
+            esac
+          done <<< "$files"
+          if [ "$workflows" = true ]; then backend=true; frontend=true; docker=true; fi
+          {
+            echo "backend=$backend"
+            echo "frontend=$frontend"
+            echo "docker=$docker"
+            echo "workflows=$workflows"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  backend:
+    name: Go (gofmt, vet, staticcheck, test, build)
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.backend == 'true') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - run: ./scripts/check.sh backend
+
+  frontend:
+    name: Typecheck, lint, knip, test, build
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+        working-directory: frontend
+
+      - run: ./scripts/check.sh frontend
+
+  image:
+    name: Image (amd64) and smoke test
+    needs: [changes, backend, frontend]
+    # Skipped checks do not hold the image back; a failed one does.
+    if: ${{ !cancelled() && !failure() && ((needs.changes.result == 'skipped' && !inputs.release) || needs.changes.outputs.docker == 'true') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          tags: yard:ci
+          build-args: |
+            VERSION=${{ github.sha }}
+            REVISION=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Bundled tools run
+        run: |
+          docker run --rm --entrypoint docker yard:ci --version
+          docker run --rm --entrypoint docker yard:ci compose version
+          docker run --rm --entrypoint restic yard:ci version
+          docker run --rm --entrypoint nsenter yard:ci --version
+
+      # The fake host needs none of the host mounts; an empty YARD_HTTPS_ADDR turns :7443 off.
+      - name: Smoke test
+        run: |
+          docker run -d --name yard --network=host -e YARD_HOST=fake -e YARD_HTTPS_ADDR= yard:ci
+          for _ in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' yard)
+            [ "$status" = "running healthy" ] && break
+            case "$status" in running*) sleep 2 ;; *) break ;; esac
+          done
+          docker logs yard
+          [ "$status" = "running healthy" ] || { echo "yard is not healthy: $status"; exit 1; }
+          curl -fsS http://127.0.0.1:7080/api/health
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:7080/_/)
+          [ "$code" = 404 ] || { echo "/_/ answered $code, want 404"; exit 1; }
+          docker logs yard 2>&1 | grep -q 'setupCode=' || { echo "no setupCode= line in docker logs"; exit 1; }

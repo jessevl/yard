@@ -1,0 +1,28 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api?mode=set_config&section=categories&keyword=movies&name=movies&dir=movies&pp=&script=Default&priority=-100&output=json&apikey=<SAB_API_KEY>",
+    "headers": {
+      "Host": "sabnzbd:8080"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "config": {
+        "categories": [
+          {
+            "name": "movies",
+            "order": 0,
+            "pp": "",
+            "script": "Default",
+            "dir": "movies",
+            "newzbin": "",
+            "priority": -100
+          }
+        ]
+      }
+    }
+  }
+}

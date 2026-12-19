@@ -1,0 +1,29 @@
+{
+  "request": {
+    "method": "POST",
+    "path": "/api",
+    "headers": {
+      "Host": "sabnzbd:8080",
+      "Content-Type": "application/x-www-form-urlencoded"
+    },
+    "body": "mode=set_config&section=categories&keyword=tv&name=tv&dir=tv&output=json&apikey=<SAB_API_KEY>"
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "config": {
+        "categories": [
+          {
+            "name": "tv",
+            "order": 2,
+            "pp": "",
+            "script": "Default",
+            "dir": "tv",
+            "newzbin": "",
+            "priority": -100
+          }
+        ]
+      }
+    }
+  }
+}

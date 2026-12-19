@@ -1,0 +1,30 @@
+[
+  {
+    "name": "2025",
+    "type": "dir",
+    "path": "/host/mnt/data/photos/2025",
+    "size": 0,
+    "mtime": "2026-10-12T18:22:04.5Z"
+  },
+  {
+    "name": "albums",
+    "type": "dir",
+    "path": "/host/mnt/data/photos/albums",
+    "size": 0,
+    "mtime": "2026-09-30T08:00:00Z"
+  },
+  {
+    "name": "holiday.mp4",
+    "type": "file",
+    "path": "/host/mnt/data/photos/holiday.mp4",
+    "size": 812334101,
+    "mtime": "2026-08-19T20:01:12Z"
+  },
+  {
+    "name": "IMG_0001.jpg",
+    "type": "file",
+    "path": "/host/mnt/data/photos/IMG_0001.jpg",
+    "size": 4120931,
+    "mtime": "2026-03-02T09:14:55Z"
+  }
+]

@@ -1,0 +1,55 @@
+[
+  {
+    "cursor": "s=3c1f0a8e9b6d4b1e8d7a2f5c0e9b3a11;i=4a2c1;b=6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11;m=2b9c4f1a2;t=64d1a8b3c1f4a;x=8a1b2c3d4e5f6a7b",
+    "time": "2026-10-30T09:12:01.114532Z",
+    "unit": "docker.service",
+    "identifier": "dockerd",
+    "pid": 912,
+    "priority": 6,
+    "level": "info",
+    "message": "time=\"2026-10-30T09:12:01.114Z\" level=info msg=\"ignoring event\" container=abc",
+    "boot": "6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11"
+  },
+  {
+    "cursor": "s=3c1f0a8e9b6d4b1e8d7a2f5c0e9b3a11;i=4a2c2;b=6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11;m=2b9c4f1b3;t=64d1a8b3c20aa;x=8a1b2c3d4e5f6a7c",
+    "time": "2026-10-30T09:12:10Z",
+    "unit": "ssh.service",
+    "identifier": "sshd",
+    "pid": 20311,
+    "priority": 5,
+    "level": "notice",
+    "message": "Accepted publickey for jelle from 192.168.1.50 port 51514 ssh2",
+    "boot": "6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11"
+  },
+  {
+    "cursor": "s=3c1f0a8e9b6d4b1e8d7a2f5c0e9b3a11;i=4a2c3;b=6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11;m=2b9c4f1c4;t=64d1a8b3c3000;x=8a1b2c3d4e5f6a7d",
+    "time": "2026-10-30T09:12:20.5Z",
+    "unit": "",
+    "identifier": "kernel",
+    "priority": 4,
+    "level": "warning",
+    "message": "EXT4-fs (sdb1): warning: mounting fs with errors, running e2fsck is recommended",
+    "boot": "6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11"
+  },
+  {
+    "cursor": "s=3c1f0a8e9b6d4b1e8d7a2f5c0e9b3a11;i=4a2c4;b=6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11;m=2b9c4f1d5;t=64d1a8b3c4000;x=8a1b2c3d4e5f6a7e",
+    "time": "2026-10-30T09:12:30.000001Z",
+    "unit": "smbd.service",
+    "identifier": "smbd",
+    "pid": 1450,
+    "priority": 3,
+    "level": "error",
+    "message": "panic �!",
+    "boot": "6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11"
+  },
+  {
+    "cursor": "s=3c1f0a8e9b6d4b1e8d7a2f5c0e9b3a11;i=4a2c5;b=6f1d5a0e0f3a4a0c9c4b7b2a8c1d9e11;m=2b9c4f1e6;t=64d1a8b3c5000;x=8a1b2c3d4e5f6a7f",
+    "time": "2026-10-30T09:12:40Z",
+    "unit": "cron.service",
+    "identifier": "CRON",
+    "pid": 21000,
+    "priority": 6,
+    "level": "info",
+    "message": ""
+  }
+]

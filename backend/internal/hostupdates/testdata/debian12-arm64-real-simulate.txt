@@ -1,0 +1,17 @@
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  libbrotli1 libssl3 openssl tzdata unzip
+5 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Inst tzdata [2026c-0+deb12u1] (2026f-0+deb12u1 Debian-Security:12/oldstable-security [all])
+Inst libbrotli1 [1.0.9-2+b6] (1.0.9-2+deb12u1 Debian-Security:12/oldstable-security [arm64])
+Inst libssl3 [3.0.22-1~deb12u1] (3.0.22-1~deb12u2 Debian-Security:12/oldstable-security [arm64])
+Inst openssl [3.0.22-1~deb12u1] (3.0.22-1~deb12u2 Debian-Security:12/oldstable-security [arm64])
+Inst unzip [6.0-28] (6.0-28+deb12u1 Debian-Security:12/oldstable-security [arm64])
+Conf tzdata (2026f-0+deb12u1 Debian-Security:12/oldstable-security [all])
+Conf libbrotli1 (1.0.9-2+deb12u1 Debian-Security:12/oldstable-security [arm64])
+Conf libssl3 (3.0.22-1~deb12u2 Debian-Security:12/oldstable-security [arm64])
+Conf openssl (3.0.22-1~deb12u2 Debian-Security:12/oldstable-security [arm64])
+Conf unzip (6.0-28+deb12u1 Debian-Security:12/oldstable-security [arm64])

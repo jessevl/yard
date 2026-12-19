@@ -1,0 +1,33 @@
+# A file with comments, odd spacing and a service that already has a files mount.
+services:
+  app:
+    image: x:1   # pinned
+    volumes:
+      # state
+      - ./data:/app/pb_data   # keep
+      - cache:/cache
+
+      # blobs, moved by Yard earlier
+      - type: bind
+        source: /mnt/data/apps/app/storage
+        target: /app/pb_data/storage
+        bind:
+          create_host_path: false
+      - type: bind
+        source: /mnt/data/apps/app/mail
+        target: /app/pb_data/mail
+        bind:
+          create_host_path: false
+    labels:
+      yard.files: /app/pb_data/storage, /app/pb_data/mail
+  worker:
+    image: y:1
+    command: ["run"]
+    volumes:
+      - type: bind
+        source: /mnt/data/apps/app/w
+        target: /w
+        bind:
+          create_host_path: false
+volumes:
+  cache:

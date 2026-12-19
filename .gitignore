@@ -1,0 +1,43 @@
+# Go
+/backend/yard
+/backend/internal/web/dist/*
+!/backend/internal/web/dist/.gitkeep
+/backend/.bench/
+*.test
+*.out
+
+# Runtime data (never commit)
+/srv/
+pb_data/
+/backend/compass/
+*.db
+*.db-shm
+*.db-wal
+secret.key
+
+# Frontend
+node_modules
+/frontend/dist/
+/frontend/test-results/
+/frontend/playwright-report/
+/frontend/.tanstack/
+
+# Tooling
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Made by running Yard in fake mode or by tests on a dev machine
+backend/fakehost-root/
+backend/jobs/
+debug.log
+*.tsbuildinfo
+
+# Local agent state
+.claude/
+.shots/

@@ -1,0 +1,11 @@
+{
+  "cpuPercent": 12.8,
+  "sharePercent": 3.2,
+  "memoryUsed": 536870912,
+  "memoryLimit": 16404975616,
+  "blockRead": 105906176,
+  "blockWrite": 20971520,
+  "netRx": 1234567900,
+  "netTx": 98765452,
+  "pids": 42
+}

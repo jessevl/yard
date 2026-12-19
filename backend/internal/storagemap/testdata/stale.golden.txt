@@ -1,0 +1,4 @@
+system: Lighthouse's files, Harbour's files and Drift's files come back from the backup from 3 days ago.
+data: Drift's files and the Family share come back from the backup from 3 days ago. Media is lost by your choice.
+usb1: Nothing Yard manages is on this disk.
+summary (stale): The Family share, Lighthouse's files and 2 more have not been backed up for 3 days.

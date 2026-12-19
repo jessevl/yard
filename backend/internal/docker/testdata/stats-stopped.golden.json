@@ -1,0 +1,11 @@
+{
+  "cpuPercent": 0,
+  "sharePercent": 0,
+  "memoryUsed": 0,
+  "memoryLimit": 0,
+  "blockRead": 0,
+  "blockWrite": 0,
+  "netRx": 0,
+  "netTx": 0,
+  "pids": 0
+}

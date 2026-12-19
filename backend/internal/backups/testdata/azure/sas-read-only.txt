@@ -1,0 +1,27 @@
+Save(<lock/3b342b7ac3>) failed: Upload: PUT https://yardtest.blob.localhost:17540/c5abc/locks%2F3b342b7ac3d26c00356d0444643a92781efdf24e624d6fa071d8a3fd33682939
+--------------------------------------------------------------------------------
+RESPONSE 403: 403 This request is not authorized to perform this operation using this permission.
+ERROR CODE: AuthorizationPermissionMismatch
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Error>
+  <Code>AuthorizationPermissionMismatch</Code>
+  <Message>This request is not authorized to perform this operation using this permission.
+RequestId:ID
+Time:2026-12-08T17:02:37.595Z</Message>
+</Error>
+--------------------------------------------------------------------------------
+unable to create lock in backend: Upload: PUT https://yardtest.blob.localhost:17540/c5abc/locks%2F3b342b7ac3d26c00356d0444643a92781efdf24e624d6fa071d8a3fd33682939
+--------------------------------------------------------------------------------
+RESPONSE 403: 403 This request is not authorized to perform this operation using this permission.
+ERROR CODE: AuthorizationPermissionMismatch
+--------------------------------------------------------------------------------
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Error>
+  <Code>AuthorizationPermissionMismatch</Code>
+  <Message>This request is not authorized to perform this operation using this permission.
+RequestId:ID
+Time:2026-12-08T17:02:37.595Z</Message>
+</Error>
+--------------------------------------------------------------------------------
+

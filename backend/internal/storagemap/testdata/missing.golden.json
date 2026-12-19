@@ -1,0 +1,167 @@
+{
+  "disks": [
+    {
+      "serial": "vda",
+      "name": "system",
+      "role": "system",
+      "use": [
+        "apps"
+      ],
+      "bytes": 64000000000,
+      "free": 46000000000,
+      "attached": true,
+      "mounted": true,
+      "parts": [
+        {
+          "kind": "app",
+          "role": "data",
+          "ref": "lighthouse",
+          "label": "Lighthouse",
+          "apps": [
+            "Lighthouse"
+          ],
+          "path": "/srv/yard/apps/lighthouse",
+          "bytes": 3000000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        },
+        {
+          "kind": "app",
+          "role": "data",
+          "ref": "harbour",
+          "label": "Harbour",
+          "apps": [
+            "Harbour"
+          ],
+          "path": "/srv/yard/apps/harbour",
+          "bytes": 2000000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        },
+        {
+          "kind": "app",
+          "role": "data",
+          "ref": "drift",
+          "label": "Drift",
+          "apps": [
+            "Drift"
+          ],
+          "path": "/srv/yard/apps/drift/data",
+          "bytes": 210000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        },
+        {
+          "kind": "other",
+          "ref": "vda",
+          "label": "Ubuntu, Docker and other files",
+          "apps": [],
+          "path": "/",
+          "bytes": 12790000000,
+          "backup": {
+            "state": "none",
+            "jobs": [],
+            "last": null
+          }
+        }
+      ],
+      "ifLost": "Lighthouse's files, Harbour's files and Drift's files come back from last night's backup."
+    },
+    {
+      "serial": "sda",
+      "name": "data",
+      "role": "data",
+      "use": [
+        "files"
+      ],
+      "bytes": 8000000000000,
+      "free": 0,
+      "attached": false,
+      "mounted": false,
+      "parts": [
+        {
+          "kind": "folder",
+          "ref": "f2",
+          "label": "Media",
+          "apps": [
+            "Lighthouse"
+          ],
+          "path": "/mnt/data/Media",
+          "bytes": 2400000000000,
+          "backup": {
+            "state": "skipped",
+            "jobs": [],
+            "last": null
+          }
+        },
+        {
+          "kind": "app",
+          "role": "data",
+          "ref": "drift",
+          "label": "Drift",
+          "apps": [
+            "Drift"
+          ],
+          "path": "/mnt/data/apps/drift/storage",
+          "bytes": 910000000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        },
+        {
+          "kind": "share",
+          "ref": "f1",
+          "label": "Family",
+          "apps": [],
+          "path": "/mnt/data/Family",
+          "bytes": 900000000000,
+          "backup": {
+            "state": "covered",
+            "jobs": [
+              "Daily"
+            ],
+            "last": "2026-11-08T03:00:00Z"
+          }
+        }
+      ],
+      "ifLost": "Drift's files and the Family share come back from last night's backup. Media is lost by your choice."
+    },
+    {
+      "serial": "usb1",
+      "name": "usb1",
+      "role": "backup",
+      "use": [
+        "backup"
+      ],
+      "bytes": 4000000000000,
+      "free": 0,
+      "attached": false,
+      "mounted": false,
+      "parts": [],
+      "ifLost": "Nothing Yard manages is on this disk."
+    }
+  ],
+  "summary": {
+    "sentence": "Everything that matters is backed up. Media is not, by your choice.",
+    "worst": "covered"
+  }
+}

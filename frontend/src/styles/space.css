@@ -1,0 +1,107 @@
+/*
+ * @file space.css
+ * @description Yard's own space look: kind colours and the level colour, the legend, the kind tag and the jar's glass. The generic parts (bar, dots, pill, facts, steps...) are Frameer's parts.css. Frameer tokens only; shades are mixed with color-mix. Dark mode is the `dark` class on <html>, as in tokens.css.
+ * Used by: ui/space and pictures/jars.
+ */
+
+/* The level colour: coral under 80% used, orange from 80%, red over 90% (ui/meterLevel). Any ancestor's data-level sets it. */
+:root {
+  --lv: var(--coral);
+  --sp-other: color-mix(in srgb, var(--hue-gray-stroke) 42%, var(--paper-3));
+  --jar-lid: var(--line-2);
+  --jar-lid-2: color-mix(in srgb, var(--line-2) 88%, var(--ink));
+  --jar-lid-sleep: color-mix(in srgb, var(--ink) 62%, var(--paper-3));
+  --jar-lid-sleep-2: color-mix(in srgb, var(--ink) 50%, var(--paper-3));
+  --jar-glass: color-mix(in srgb, var(--paper) 72%, transparent);
+  --jar-edge: color-mix(in srgb, var(--ink) 16%, transparent);
+  --jar-shine: color-mix(in srgb, var(--paper) 70%, transparent);
+  --jar-shadow: color-mix(in srgb, var(--ink) 13%, transparent);
+  --jar-mix: var(--paper);
+  --jar-seam: color-mix(in srgb, var(--paper) 55%, transparent);
+  --jar-gloss: white;
+  --jar-gloss-edge: black;
+}
+.dark {
+  --sp-other: color-mix(in srgb, var(--hue-gray-stroke) 62%, var(--paper-3));
+  --jar-lid-2: color-mix(in srgb, var(--line-2) 75%, black);
+  --jar-lid-sleep: color-mix(in srgb, var(--paper) 70%, black);
+  --jar-lid-sleep-2: color-mix(in srgb, var(--paper) 45%, black);
+  --jar-glass: color-mix(in srgb, var(--ink) 4%, transparent);
+  --jar-edge: color-mix(in srgb, var(--ink) 14%, transparent);
+  --jar-shine: color-mix(in srgb, var(--ink) 10%, transparent);
+  --jar-shadow: color-mix(in srgb, black 50%, transparent);
+  --jar-mix: var(--paper-2);
+  --jar-seam: color-mix(in srgb, black 35%, transparent);
+}
+[data-level='watch'] {
+  --lv: var(--hue-orange-stroke);
+}
+[data-level='critical'] {
+  --lv: var(--hue-red-stroke);
+}
+
+/* Kinds: files in the level colour, app data a deeper shade of it, grays for backups and the rest. */
+.sp-k-files {
+  --k: var(--lv);
+}
+.sp-k-appData {
+  --k: color-mix(in srgb, var(--lv) 70%, var(--ink));
+}
+.sp-k-backups {
+  --k: var(--hue-gray-stroke);
+}
+.sp-k-other {
+  --k: var(--sp-other);
+}
+
+.sp-sq {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--k);
+}
+.sp-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.sp-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.sp-legend b {
+  color: var(--ink);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px 0 9px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* The jar (pictures/jars/JarSvg). */
+.sp-jar-liq {
+  fill: color-mix(in srgb, var(--k) 84%, var(--jar-mix));
+}
+.sp-jar-top {
+  fill: color-mix(in srgb, var(--k) 48%, var(--jar-mix));
+}

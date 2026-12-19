@@ -1,0 +1,57 @@
+# @file check.yml
+# @description A push to main runs only this quick check, in one job: gofmt, go vet, the frontend typecheck and lint.
+# No tests, no image, no release: those run in release.yml (CI first), which releases when a pushed commit's subject
+# says [release], [minor] or [major], when started by hand, or nightly when main has changed since the last release.
+name: Check
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - LICENSE
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - .gitignore
+
+# A newer push cancels the check of the older one.
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Quick check (gofmt, vet, typecheck, lint)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: gofmt
+        run: |
+          out=$(cd backend && gofmt -l .)
+          [ -z "$out" ] || { echo "gofmt needed:"; echo "$out"; exit 1; }
+
+      - run: cd backend && go vet ./...
+
+      - run: cd frontend && npm ci
+
+      - run: cd frontend && npm run typecheck
+
+      - run: cd frontend && npm run lint

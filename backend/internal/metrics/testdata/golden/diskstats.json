@@ -1,0 +1,98 @@
+[
+  {
+    "Name": "loop0",
+    "Reads": 51,
+    "ReadSectors": 2112,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 4
+  },
+  {
+    "Name": "loop1",
+    "Reads": 102,
+    "ReadSectors": 4224,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 8
+  },
+  {
+    "Name": "loop2",
+    "Reads": 0,
+    "ReadSectors": 0,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 0
+  },
+  {
+    "Name": "loop3",
+    "Reads": 0,
+    "ReadSectors": 0,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 0
+  },
+  {
+    "Name": "loop4",
+    "Reads": 0,
+    "ReadSectors": 0,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 0
+  },
+  {
+    "Name": "loop5",
+    "Reads": 0,
+    "ReadSectors": 0,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 0
+  },
+  {
+    "Name": "loop6",
+    "Reads": 0,
+    "ReadSectors": 0,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 0
+  },
+  {
+    "Name": "loop7",
+    "Reads": 0,
+    "ReadSectors": 0,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 0
+  },
+  {
+    "Name": "sda",
+    "Reads": 715,
+    "ReadSectors": 327034,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 284
+  },
+  {
+    "Name": "sdb",
+    "Reads": 141,
+    "ReadSectors": 11770,
+    "Writes": 0,
+    "WriteSectors": 0,
+    "IOMs": 48
+  },
+  {
+    "Name": "sdc",
+    "Reads": 101,
+    "ReadSectors": 4736,
+    "Writes": 2,
+    "WriteSectors": 8,
+    "IOMs": 8
+  },
+  {
+    "Name": "sdd",
+    "Reads": 57339,
+    "ReadSectors": 1235466,
+    "Writes": 1007,
+    "WriteSectors": 114464,
+    "IOMs": 2196
+  }
+]

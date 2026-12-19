@@ -1,0 +1,6 @@
+[printers]
+   path = /var/tmp
+
+[global]
+   workgroup = WORKGROUP
+include = /etc/samba/yard.conf

@@ -1,0 +1,1 @@
+Fatal: Fatal: create key in repository at azure:c4abc:/ failed: repository master key and config already initialized

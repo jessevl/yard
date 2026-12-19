@@ -1,0 +1,32 @@
+# @file harbour.yml
+# @description Harbour as Yard installs it: copied from the app's deploy/yard.yml at release (docs/api/suite.md). The image tag is pinned to the version in versions.json.
+services:
+  harbour:
+    image: ghcr.io/jessevl/harbour:0.3.13
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8070:8070"
+    environment:
+      HARBOUR_PUBLIC_URL: ${HARBOUR_PUBLIC_URL}
+      HARBOUR_SETUP_TOKEN: ${HARBOUR_SETUP_TOKEN}
+      HARBOUR_TRUSTED_PROXY_HEADERS: ${HARBOUR_TRUSTED_PROXY_HEADERS}
+    volumes:
+      - ./data:/app/pb_data
+      - type: bind
+        source: /mnt/data/apps/harbour/mailcache
+        target: /app/pb_data/mailcache
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8070/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      yard.name: Harbour
+      yard.web-port: "8070"
+      yard.health-url: /api/health
+      yard.backup.mode: stop
+      yard.backup.exclude: /app/pb_data/mailcache
+      yard.files: /app/pb_data/mailcache

@@ -1,0 +1,541 @@
+{
+  "admin": {
+    "listen": "127.0.0.1:2019"
+  },
+  "apps": {
+    "http": {
+      "servers": {
+        "yard": {
+          "automatic_https": {
+            "disable_redirects": true
+          },
+          "listen": [
+            ":443"
+          ],
+          "routes": [
+            {
+              "handle": [
+                {
+                  "handler": "subroute",
+                  "routes": [
+                    {
+                      "handle": [
+                        {
+                          "handler": "headers",
+                          "request": {
+                            "delete": [
+                              "X-Yard-User"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "body": "Forbidden\n",
+                          "handler": "static_response",
+                          "status_code": 403
+                        }
+                      ],
+                      "match": [
+                        {
+                          "not": [
+                            {
+                              "remote_ip": {
+                                "ranges": [
+                                  "127.0.0.0/8",
+                                  "::1/128",
+                                  "10.0.0.0/8",
+                                  "172.16.0.0/12",
+                                  "192.168.0.0/16",
+                                  "169.254.0.0/16",
+                                  "fe80::/10",
+                                  "fc00::/7",
+                                  "100.64.0.0/10",
+                                  "fd7a:115c:a1e0::/48"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "handler": "reverse_proxy",
+                          "upstreams": [
+                            {
+                              "dial": "127.0.0.1:7080"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "match": [
+                {
+                  "host": [
+                    "orchard.local"
+                  ]
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "handle": [
+                {
+                  "handler": "subroute",
+                  "routes": [
+                    {
+                      "handle": [
+                        {
+                          "handler": "headers",
+                          "request": {
+                            "delete": [
+                              "X-Yard-User"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "body": "Not found\n",
+                          "handler": "static_response",
+                          "status_code": 404
+                        }
+                      ],
+                      "match": [
+                        {
+                          "path": [
+                            "/_",
+                            "/_/*",
+                            "/api/admins",
+                            "/api/admins/*",
+                            "/api/collections",
+                            "/api/collections/_superusers",
+                            "/api/collections/_superusers/*",
+                            "/api/collections/import",
+                            "/api/collections/meta/*",
+                            "/api/settings",
+                            "/api/settings/*",
+                            "/api/logs",
+                            "/api/logs/*",
+                            "/api/backups",
+                            "/api/backups/*",
+                            "/api/crons",
+                            "/api/crons/*"
+                          ]
+                        },
+                        {
+                          "path_regexp": {
+                            "pattern": "^/api/collections/[^/]+/?$"
+                          }
+                        },
+                        {
+                          "path_regexp": {
+                            "pattern": "^/api/collections/[^/]+/truncate/?$"
+                          }
+                        },
+                        {
+                          "path_regexp": {
+                            "pattern": "^/api/collections/[^/]+/impersonate/.*$"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "body": "Not found\n",
+                          "handler": "static_response",
+                          "status_code": 404
+                        }
+                      ],
+                      "match": [
+                        {
+                          "path": [
+                            "/api/suite/people*",
+                            "/api/suite/roles",
+                            "/api/suite/dbadmin",
+                            "/api/suite/config",
+                            "/api/suite/restore/*"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "handler": "reverse_proxy",
+                          "rewrite": {
+                            "uri": "/api/yard/auth/forward/callback?{http.request.uri.query}"
+                          },
+                          "upstreams": [
+                            {
+                              "dial": "127.0.0.1:7080"
+                            }
+                          ]
+                        }
+                      ],
+                      "match": [
+                        {
+                          "path": [
+                            "/.yard/auth/callback"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "handler": "reverse_proxy",
+                          "upstreams": [
+                            {
+                              "dial": "172.20.0.2:8070"
+                            }
+                          ]
+                        }
+                      ],
+                      "match": [
+                        {
+                          "path": [
+                            "/s/*",
+                            "/dav/*",
+                            "/.well-known/caldav",
+                            "/.well-known/carddav",
+                            "/api/feed/*"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "handle_response": [
+                            {
+                              "match": {
+                                "status_code": [
+                                  2
+                                ]
+                              },
+                              "routes": [
+                                {
+                                  "handle": [
+                                    {
+                                      "handler": "headers",
+                                      "request": {
+                                        "set": {
+                                          "X-Yard-User": [
+                                            "{http.reverse_proxy.header.X-Yard-User}"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ],
+                          "handler": "reverse_proxy",
+                          "headers": {
+                            "request": {
+                              "set": {
+                                "X-Forwarded-Method": [
+                                  "{http.request.method}"
+                                ],
+                                "X-Forwarded-Uri": [
+                                  "{http.request.uri}"
+                                ]
+                              }
+                            }
+                          },
+                          "rewrite": {
+                            "method": "GET",
+                            "uri": "/api/yard/auth/verify"
+                          },
+                          "upstreams": [
+                            {
+                              "dial": "127.0.0.1:7080"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "handler": "reverse_proxy",
+                          "upstreams": [
+                            {
+                              "dial": "172.20.0.2:8070"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "match": [
+                {
+                  "host": [
+                    "mail.example.net"
+                  ]
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "handle": [
+                {
+                  "handler": "subroute",
+                  "routes": [
+                    {
+                      "handle": [
+                        {
+                          "handler": "reverse_proxy",
+                          "upstreams": [
+                            {
+                              "dial": "127.0.0.1:7080"
+                            }
+                          ]
+                        }
+                      ],
+                      "match": [
+                        {
+                          "method": [
+                            "GET",
+                            "HEAD"
+                          ],
+                          "path": [
+                            "/",
+                            "/forward-auth",
+                            "/authorize",
+                            "/assets/*",
+                            "/icons/*",
+                            "/api/yard/setup",
+                            "/api/yard/me"
+                          ]
+                        },
+                        {
+                          "method": [
+                            "POST"
+                          ],
+                          "path": [
+                            "/api/yard/auth/login",
+                            "/api/yard/auth/logout",
+                            "/api/yard/auth/forward/grant",
+                            "/api/yard/oidc/authorize"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "body": "Not found\n",
+                          "handler": "static_response",
+                          "status_code": 404
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "match": [
+                {
+                  "host": [
+                    "signin.example.net"
+                  ]
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "handle": [
+                {
+                  "handler": "subroute",
+                  "routes": [
+                    {
+                      "handle": [
+                        {
+                          "body": "Forbidden\n",
+                          "handler": "static_response",
+                          "status_code": 403
+                        }
+                      ],
+                      "match": [
+                        {
+                          "not": [
+                            {
+                              "remote_ip": {
+                                "ranges": [
+                                  "127.0.0.0/8",
+                                  "::1/128",
+                                  "10.0.0.0/8",
+                                  "172.16.0.0/12",
+                                  "192.168.0.0/16",
+                                  "169.254.0.0/16",
+                                  "fe80::/10",
+                                  "fc00::/7",
+                                  "100.64.0.0/10",
+                                  "fd7a:115c:a1e0::/48"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "body": "No route for this name.\n",
+                          "handler": "static_response",
+                          "status_code": 404
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "yard-http": {
+          "automatic_https": {
+            "disable_redirects": true
+          },
+          "listen": [
+            ":80"
+          ],
+          "routes": [
+            {
+              "handle": [
+                {
+                  "handler": "subroute",
+                  "routes": [
+                    {
+                      "handle": [
+                        {
+                          "body": "Forbidden\n",
+                          "handler": "static_response",
+                          "status_code": 403
+                        }
+                      ],
+                      "match": [
+                        {
+                          "not": [
+                            {
+                              "remote_ip": {
+                                "ranges": [
+                                  "127.0.0.0/8",
+                                  "::1/128",
+                                  "10.0.0.0/8",
+                                  "172.16.0.0/12",
+                                  "192.168.0.0/16",
+                                  "169.254.0.0/16",
+                                  "fe80::/10",
+                                  "fc00::/7",
+                                  "100.64.0.0/10",
+                                  "fd7a:115c:a1e0::/48"
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "handle": [
+                        {
+                          "handler": "reverse_proxy",
+                          "rewrite": {
+                            "uri": "/api/yard/network/ca/root.crt"
+                          },
+                          "upstreams": [
+                            {
+                              "dial": "127.0.0.1:7080"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "match": [
+                {
+                  "host": [
+                    "orchard.local"
+                  ],
+                  "path": [
+                    "/ca"
+                  ]
+                }
+              ],
+              "terminal": true
+            },
+            {
+              "handle": [
+                {
+                  "handler": "static_response",
+                  "headers": {
+                    "Location": [
+                      "https://{http.request.host}{http.request.uri}"
+                    ]
+                  },
+                  "status_code": 308
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "pki": {
+      "certificate_authorities": {
+        "local": {
+          "intermediate_common_name": "Yard local CA intermediate",
+          "name": "Yard local CA",
+          "root_common_name": "Yard local CA"
+        }
+      }
+    },
+    "tls": {
+      "automation": {
+        "policies": [
+          {
+            "issuers": [
+              {
+                "ca": "local",
+                "module": "internal"
+              }
+            ],
+            "subjects": [
+              "orchard.local"
+            ]
+          },
+          {
+            "issuers": [
+              {
+                "ca": "https://acme.example.test/directory",
+                "module": "acme"
+              }
+            ],
+            "subjects": [
+              "mail.example.net",
+              "signin.example.net"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

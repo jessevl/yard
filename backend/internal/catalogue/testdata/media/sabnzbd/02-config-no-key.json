@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api?mode=get_config&section=categories&output=json",
+    "headers": {
+      "Host": "sabnzbd:8080"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 403,
+    "body": "API Key Required"
+  }
+}

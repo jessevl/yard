@@ -1,0 +1,13 @@
+{
+  "json_format_version": [1, 0],
+  "smartctl": {
+    "version": [7, 4],
+    "argv": ["smartctl", "-j", "-a", "/dev/sdd"],
+    "messages": [
+      {"string": "/dev/sdd: Unknown USB bridge [0x1058:0x25a3 (0x1030)]", "severity": "error"},
+      {"string": "Please specify device type with the -d option.", "severity": "information"}
+    ],
+    "exit_status": 1
+  },
+  "device": {"name": "/dev/sdd", "info_name": "/dev/sdd", "type": "scsi", "protocol": "SCSI"}
+}

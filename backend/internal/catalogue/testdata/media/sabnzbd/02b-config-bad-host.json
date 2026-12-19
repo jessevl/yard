@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api?mode=get_config&section=categories&output=json&apikey=<SAB_API_KEY>",
+    "headers": {
+      "Host": "evil.example:8080"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "config": {}
+    }
+  }
+}

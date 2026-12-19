@@ -1,0 +1,275 @@
+# @file release.yml
+# @description Releases in batches (a push to main runs only check.yml): CI (ci.yml), then yard-proxy (proxy/Dockerfile,
+# under the tag in proxy/VERSION, only when that tag is new), the multi-arch Yard image (amd64, arm64) on
+# ghcr.io/<owner>/yard, cosign keyless signatures (GitHub's OIDC token), the VERSION bump and a GitHub release.
+# How a release starts and how the bump is chosen:
+#   - a pushed commit's subject (not its body) says [release], [minor] or [major];
+#   - someone runs it by hand (Actions > Release > Run workflow; the bump defaults to auto);
+#   - the nightly schedule finds commits on main since the last release tag that change more than docs.
+# The bump counts every commit subject since the last release tag: [major] over [minor] over patch. A VERSION edited by
+# hand since the last release is released as is (how 1.0.0 gets cut).
+name: Release
+
+on:
+  push:
+    branches: [main]
+    # A push that only touches these paths never releases; the nightly run skips them too.
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - LICENSE
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - .gitignore
+  schedule:
+    - cron: '30 1 * * *' # UTC
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: Version bump (auto reads [minor] and [major] in the subjects since the last release)
+        required: true
+        default: auto
+        type: choice
+        options: [auto, patch, minor, major]
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write # keyless signing
+
+# Releases run one at a time and never cancel one that is publishing. While one runs, only the newest waiting run is
+# kept (GitHub cancels an older waiting one), and the plan job skips a run whose commits are released already. A push
+# without a marker in any commit message gets a group of its own, so its skipped run never displaces a waiting release.
+concurrency:
+  group: ${{ (github.event_name != 'push' || contains(toJSON(github.event.commits.*.message), '[release]') || contains(toJSON(github.event.commits.*.message), '[minor]') || contains(toJSON(github.event.commits.*.message), '[major]')) && 'release' || format('release-none-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/yard
+  PROXY_IMAGE_NAME: ${{ github.repository_owner }}/yard-proxy
+
+jobs:
+  # Whether to release and the bump. A push with no marker in any commit message runs no job at all (no minutes).
+  plan:
+    name: Plan
+    if: github.event_name != 'push' || contains(toJSON(github.event.commits.*.message), '[release]') || contains(toJSON(github.event.commits.*.message), '[minor]') || contains(toJSON(github.event.commits.*.message), '[major]')
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.plan.outputs.release }}
+      bump: ${{ steps.plan.outputs.bump }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BUMP_INPUT: ${{ inputs.version_bump }}
+        run: |
+          no() { echo "$1"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0; }
+          # A push releases only when a pushed commit's subject (its first line) carries a marker, not its body.
+          if [ "$EVENT" = push ]; then
+            jq -r '[.commits[]?.message, .head_commit.message?] | .[] | select(. != null) | split("\n")[0]' "$GITHUB_EVENT_PATH" \
+              | grep -qiE '\[(release|minor|major)\]' || no "No [release], [minor] or [major] in a pushed commit's subject."
+          fi
+          LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
+          RANGE=${LAST:+$LAST..}HEAD
+          # Commits since the last release that change more than docs (version bump commits carry [skip ci]).
+          CHANGED=$(git log --format=%h --invert-grep --grep='\[skip ci\]' "$RANGE" -- . \
+            ':(exclude,glob)**/*.md' ':(exclude)docs' ':(exclude)LICENSE' ':(exclude).github/ISSUE_TEMPLATE' \
+            ':(exclude).github/PULL_REQUEST_TEMPLATE.md' ':(exclude).gitignore')
+          # A run by hand always releases; a push or the nightly run only when there is something new.
+          if [ "$EVENT" != workflow_dispatch ] && [ -z "$CHANGED" ]; then no "Nothing but docs since ${LAST:-the start}."; fi
+          SUBJECTS=$(git log --format=%s --invert-grep --grep='\[skip ci\]' "$RANGE")
+          BUMP="patch"
+          if echo "$SUBJECTS" | grep -qi '\[major\]'; then BUMP=major
+          elif echo "$SUBJECTS" | grep -qi '\[minor\]'; then BUMP=minor; fi
+          if [ "$EVENT" = workflow_dispatch ] && [ "$BUMP_INPUT" != auto ]; then BUMP="$BUMP_INPUT"; fi
+          echo "Releasing a $BUMP bump of $(echo "$CHANGED" | grep -c .) commits since ${LAST:-the start}."
+          { echo "release=true"; echo "bump=$BUMP"; } >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true # CI skips its own image build; the release job builds it
+    secrets: inherit
+
+  release:
+    name: Bump, publish and release
+    needs: [plan, ci]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Determine version
+        id: versioning
+        env:
+          BUMP: ${{ needs.plan.outputs.bump }}
+        run: |
+          # Earlier releases may have pushed bump commits after this run's commit; the latest number is on main.
+          git fetch origin main
+          LATEST=$(git show origin/main:VERSION)
+          FILE=$(cat VERSION)
+          LAST=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || echo "")
+          # VERSION edited by hand since the last release (by a commit that is not a bump) and not tagged yet: release
+          # that version as is.
+          if [ -z "$(git tag -l "v$FILE")" ] && \
+             [ -n "$(git log --format=%h --invert-grep --grep='\[skip ci\]' "${LAST:+$LAST..}HEAD" -- VERSION)" ]; then
+            NEW="$FILE"
+          else
+            # The plan job chose the bump from every commit subject since the last release tag.
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$LATEST"
+            case "$BUMP" in
+              major) NEW="$((MAJOR + 1)).0.0" ;;
+              minor) NEW="$MAJOR.$((MINOR + 1)).0" ;;
+              *)     NEW="$MAJOR.$MINOR.$((PATCH + 1))" ;;
+            esac
+          fi
+          # Never reuse a tag: keep bumping the patch until the version is free.
+          while [ -n "$(git tag -l "v$NEW")" ]; do
+            IFS='.' read -r MAJOR MINOR PATCH <<< "$NEW"
+            NEW="$MAJOR.$MINOR.$((PATCH + 1))"
+          done
+          echo "Releasing $NEW (main has $LATEST)"
+          {
+            echo "version=$NEW"
+            echo "latest=$LATEST"
+            echo "previous_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo "")"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Changelog
+        id: changelog
+        env:
+          VERSION: ${{ steps.versioning.outputs.version }}
+          PREVIOUS_TAG: ${{ steps.versioning.outputs.previous_tag }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          DELIM="CHANGELOG_$(openssl rand -hex 8)"
+          {
+            echo "body<<$DELIM"
+            if [ -z "$PREVIOUS_TAG" ]; then
+              echo "The first tagged release of Yard."
+            else
+              echo "## What's changed"
+              echo ""
+              git log --pretty=format:"* %s (%h)" --no-merges --invert-grep --grep='\[skip ci\]' "$PREVIOUS_TAG..HEAD" \
+                | sed -E "s|#([0-9]+)|[#\1]($REPO_URL/issues/\1)|g"
+              echo ""
+              echo ""
+              echo "**Full changelog**: $REPO_URL/compare/$PREVIOUS_TAG...v$VERSION"
+            fi
+            echo "$DELIM"
+          } >> "$GITHUB_OUTPUT"
+
+      # The frontend and Go stages cross-build on amd64; only the runtime stage's apt-get runs under emulation.
+      - uses: docker/setup-qemu-action@v4
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # sigstore publishes exact tags only, no moving major tag.
+      - uses: sigstore/cosign-installer@v4.1.2
+
+      # yard-proxy: Caddy with the DNS-provider modules, before the Yard image that pins it. Published under the
+      # tag in proxy/VERSION, once: a tag that exists is never rebuilt or overwritten, so Yard's pinned CaddyImage always
+      # names the same bytes. Steps of this job rather than a job of its own, so it is not rounded up to a minute apart.
+      - name: Is this yard-proxy tag published already?
+        id: proxytag
+        run: |
+          TAG=$(tr -d '[:space:]' < proxy/VERSION)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if docker buildx imagetools inspect "${REGISTRY}/${PROXY_IMAGE_NAME}:${TAG}" >/dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - id: proxybuild
+        if: steps.proxytag.outputs.published != 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: proxy
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.PROXY_IMAGE_NAME }}:${{ steps.proxytag.outputs.tag }}
+          cache-from: type=gha,scope=proxy
+          cache-to: type=gha,mode=max,scope=proxy
+
+      - name: Sign yard-proxy
+        if: steps.proxytag.outputs.published != 'true'
+        run: cosign sign --yes "${REGISTRY}/${PROXY_IMAGE_NAME}@${DIGEST}"
+        env:
+          DIGEST: ${{ steps.proxybuild.outputs.digest }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ steps.versioning.outputs.version }}
+            type=raw,value=v${{ steps.versioning.outputs.version }}
+            type=sha,format=long,prefix=
+
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.versioning.outputs.version }}
+            REVISION=${{ github.sha }}
+            CREATED=${{ fromJSON(steps.meta.outputs.json).labels['org.opencontainers.image.created'] }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Signing the digest covers every tag that points at it.
+      - name: Sign
+        run: cosign sign --yes "${REGISTRY}/${IMAGE_NAME}@${DIGEST}"
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+
+      # The image is out; record the number on main. The bump goes on top of main as it is now (in a worktree, so
+      # nothing above is rebuilt), and the tag goes on the bump only when main had not moved past this push.
+      - name: Commit version bump
+        id: commit
+        if: steps.versioning.outputs.version != steps.versioning.outputs.latest
+        env:
+          VERSION: ${{ steps.versioning.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          MOVED=$( [ "$(git rev-parse origin/main)" = "$GITHUB_SHA" ] && echo false || echo true )
+          git worktree add --detach "$RUNNER_TEMP/bump" origin/main
+          cd "$RUNNER_TEMP/bump"
+          echo "$VERSION" > VERSION
+          git commit -am "chore: bump version to $VERSION [skip ci]"
+          git push origin HEAD:main
+          if [ "$MOVED" = false ]; then echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; fi
+
+      # GitHub refuses the default token a tag on a commit whose workflow files differ from main's, which happens
+      # when main moved past this push with a workflow change. A RELEASE_TOKEN secret (a token with the workflow
+      # scope) covers that case; without one the step fails and the release is created by hand.
+      - uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+          tag_name: v${{ steps.versioning.outputs.version }}
+          name: v${{ steps.versioning.outputs.version }}
+          body: ${{ steps.changelog.outputs.body }}
+          target_commitish: ${{ steps.commit.outputs.sha || github.sha }}

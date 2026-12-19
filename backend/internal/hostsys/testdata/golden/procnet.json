@@ -1,0 +1,53 @@
+{
+  "tcp": [
+    {
+      "protocol": "tcp",
+      "address": "0.0.0.0",
+      "port": 22
+    },
+    {
+      "protocol": "tcp",
+      "address": "127.0.0.1",
+      "port": 5432
+    },
+    {
+      "protocol": "tcp",
+      "address": "0.0.0.0",
+      "port": 445
+    },
+    {
+      "protocol": "tcp",
+      "address": "0.0.0.0",
+      "port": 9000
+    }
+  ],
+  "tcp6": [
+    {
+      "protocol": "tcp6",
+      "address": "::",
+      "port": 22
+    },
+    {
+      "protocol": "tcp6",
+      "address": "::1",
+      "port": 8080
+    },
+    {
+      "protocol": "tcp6",
+      "address": "::",
+      "port": 9000
+    }
+  ],
+  "udp": [
+    {
+      "protocol": "udp",
+      "address": "0.0.0.0",
+      "port": 5353
+    },
+    {
+      "protocol": "udp",
+      "address": "192.168.1.20",
+      "port": 137
+    }
+  ]
+}

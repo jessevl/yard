@@ -1,0 +1,16 @@
+{
+  "request": {
+    "method": "GET",
+    "path": "/api?mode=version&output=json",
+    "headers": {
+      "Host": "sabnzbd:8080"
+    },
+    "body": null
+  },
+  "response": {
+    "status": 200,
+    "body": {
+      "version": "5.1.3"
+    }
+  }
+}

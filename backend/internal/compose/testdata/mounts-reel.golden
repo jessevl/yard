@@ -1,0 +1,44 @@
+# @file reel.yml
+# @description Reel as Yard installs it: copied from the app's deploy/yard.yml at release (docs/api/suite.md). The image tag is pinned to the version in versions.json. Reel joins the media stack: at install Yard rewrites the ${MEDIA_ROOT}:/data line into a guarded long-syntax bind of the media-stack folder, fills PUID and PGID with yardshare's ids, and fills the two SABnzbd variables when Yard installed SABnzbd (or takes their lines out when it did not).
+services:
+  reel:
+    image: ghcr.io/jessevl/reel:0.1.11
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3014:3014"
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      REEL_PUBLIC_URL: ${REEL_PUBLIC_URL}
+      REEL_SETUP_TOKEN: ${REEL_SETUP_TOKEN}
+      REEL_TRUSTED_PROXY_HEADERS: ${REEL_TRUSTED_PROXY_HEADERS}
+      REEL_SABNZBD_URL: ${REEL_SABNZBD_URL}
+      REEL_SABNZBD_API_KEY: ${REEL_SABNZBD_API_KEY}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      UMASK: "002"
+    volumes:
+      - ./data:/config
+      - type: bind
+        source: /mnt/data/media-stack
+        target: /data
+        bind:
+          create_host_path: false
+    networks:
+      - yard-media
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3014/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    labels:
+      yard.name: Reel
+      yard.web-port: "3014"
+      yard.health-url: /health
+      yard.backup.mode: stop
+      # Yard only: the media tree is files, as it is for the media apps, so Storage never counts it as Reel's app data.
+      yard.files: /data
+      yard.files.owned: /data/media
+networks:
+  yard-media:
+    external: true

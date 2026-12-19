@@ -1,0 +1,33 @@
+# drift index v1
+# workspace: Personal
+# id: ash2684wmhzmo6v
+# written: 2026-12-08T10:48:24Z
+# columns: state kind path blob size modified note
+# change-mark: b8b44e483c7e4504820d72a1
+live	dir	Bases		0	2026-12-08T10:48:07Z	
+live	dir	Docs		0	2026-12-08T10:48:13Z	
+live	file	Docs/Café menu.txt	blobs/f4/f4d505bf7a1ad4696471db78fa54fc05752b48b95e3b2e1e244727a4039cc4c2	11	2026-12-08T10:48:13Z	
+live	native	Docs/Meeting notes.dpage		0	2026-12-08T10:48:13Z	
+live	dir	Docs/Tax returns		0	2026-12-08T10:48:13Z	
+live	file	Docs/Tax returns/2024 return.pdf	blobs/aa/aa46f1f3927ba7674bd0fd232c3c244db9e8db8ae3b2df80ab56162ea98081ff	482113	2026-12-08T10:48:13Z	
+live	file	Docs/budget.txt	blobs/fa/faba9ab0aaa17a0382fdbb8b711a52242bbd43da9f31d00ed8e8cc274145d6fd	30	2026-12-08T10:48:13Z	
+live	dir	Empty folder		0	2026-12-08T10:48:13Z	
+live	dir	Holiday photos 2024		0	2026-12-08T10:48:13Z	
+live	dir	Holiday photos 2024/Day 1		0	2026-12-08T10:48:13Z	
+live	file	Holiday photos 2024/Day 1/IMG_0001 copy.jpg	blobs/51/515858408fc0a86bf708c0206cebeebd3cbd6882ddc8282f32e447e0e944942c	150000	2026-12-08T10:48:13Z	
+live	file	Holiday photos 2024/Day 1/IMG_0001.jpg	blobs/51/515858408fc0a86bf708c0206cebeebd3cbd6882ddc8282f32e447e0e944942c	150000	2026-12-08T10:48:13Z	
+live	file	Holiday photos 2024/IMG_0002.jpg	blobs/c1/c106cdf007fde7b91650fd5b1d02686185c248f32b0b134656b6e7c5be5e5814	30000	2026-12-08T10:48:13Z	
+live	dir	Music		0	2026-12-08T10:48:13Z	
+live	file	Music/song one.mp3	blobs/a2/a2d4c1b7da1907f9ce40607b45456bdfe138787f076c46ef0c00268f631e00cb	90000	2026-12-08T10:48:13Z	
+live	dir	Pages		0	2026-12-08T10:48:07Z	
+live	native	Pages/Getting started.dpages		0	2026-12-08T10:48:07Z	
+live	dir	Pages/Journal		0	2026-12-08T10:48:07Z	
+live	native	Pages/Welcome to Drift.dpage		2020	2026-12-08T10:48:07Z	
+live	dir	Tasks		0	2026-12-08T10:48:07Z	
+live	native	Tasks/Getting started.dtasks		134	2026-12-08T10:48:07Z	
+live	native	Tasks/Inbox.dtasks		33	2026-12-08T10:48:07Z	
+live	dir	Whiteboards		0	2026-12-08T10:48:07Z	
+live	native	Whiteboards/First board.dboard		3740	2026-12-08T10:48:07Z	
+live	file	readme.md	blobs/58/5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03	6	2026-12-08T10:48:13Z	
+trash	file	Docs/old notes.txt	blobs/56/561aaca87a2bfa2c0708978d2e9d68f278756fdf93e2252ff4d9bfd46f8c430e	25	2026-12-08T10:48:13Z	2026-12-08T10:48:13Z
+version	file	Docs/budget.txt	blobs/fc/fca4961ef1744ec405d7644a03a170aad80c6b2710f5805ea4d42d30820a12ca	20	2026-12-08T10:48:13Z	2026-12-08T10:48:13Z

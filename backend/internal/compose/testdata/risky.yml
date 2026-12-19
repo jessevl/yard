@@ -1,0 +1,23 @@
+services:
+  proxy:
+    image: nginx
+    privileged: true
+    network_mode: host
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  app:
+    image: example/app:latest
+    ports:
+      - "8080:80"
+      - "8080:81"
+      - "9000:9000/udp"
+    volumes:
+      - /mnt/data/app:/data
+      - ./config.yml:/app/config.yml
+  other:
+    image: example/other:2
+    ports:
+      - "8123:8123"

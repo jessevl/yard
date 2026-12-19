@@ -1,0 +1,5 @@
+[global]
+   workgroup = WORKGROUP
+
+[printers]
+   path = /var/tmp

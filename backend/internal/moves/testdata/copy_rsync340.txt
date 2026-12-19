@@ -1,0 +1,18 @@
+              3   0%    0.00kB/s    0:00:00                3   0%    0.00kB/s    0:00:00 (xfr#1, to-chk=5/7)      3,000,003  99%  572.20MB/s    0:00:00 (xfr#2, to-chk=4/7)      3,000,009  99%  572.21MB/s    0:00:00 (xfr#3, to-chk=1/7)      3,000,009  99%  572.21MB/s    0:00:00 (xfr#3, to-chk=0/7)      3,000,009  99%  476.84MB/s    0:00:00 (xfr#3, to-chk=0/7)      3,000,009  99%  476.84MB/s    0:00:00 (xfr#3, to-chk=0/7)
+
+Number of files: 7 (reg: 4, dir: 3)
+Number of created files: 3 (reg: 2, dir: 1)
+Number of deleted files: 0
+Number of regular files transferred: 3
+Total file size: 3,000,012 bytes
+Total transferred file size: 3,000,009 bytes
+Literal data: 3,000,009 bytes
+Matched data: 0 bytes
+File list size: 0
+File list generation time: 0.001 seconds
+File list transfer time: 0.000 seconds
+Total bytes sent: 3,001,049
+Total bytes received: 95
+
+sent 3,001,049 bytes  received 95 bytes  6,002,288.00 bytes/sec
+total size is 3,000,012  speedup is 1.00
