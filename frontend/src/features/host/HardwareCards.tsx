@@ -1,9 +1,9 @@
 /**
  * @file HardwareCards.tsx
- * @description The cards at the top of Hardware: the processor (model, cores and threads, current use, temperature with a tick gauge, load), the memory (the Apps, System and Cache split from the host's readings, swap, the app using most) and a graphics card (driver, slot, device nodes and the apps that use it). A part the readings do not give is left out rather than guessed.
+ * @description The cards at the top of Hardware: the processor (model, cores and threads, current use, temperature with a tick gauge, load), the memory (the Apps, System and Cache split from the host's readings, swap, the app using most) and a graphics card (driver, slot, device nodes, the apps that use it and, for an NVIDIA card, whether apps can use it and what to do about it). A part the readings do not give is left out rather than guessed.
  * Used by: HardwarePage.
  */
-import type { App, HostHardware, HostSample } from '@/api';
+import type { App, GraphicsStatus, HostHardware, HostSample } from '@/api';
 import { formatBytes } from '@/lib/format';
 import { Activity, Database, Monitor } from '@/icons/chrome';
 import { AppIcon } from '@/ui/controls';
@@ -13,6 +13,7 @@ import { SegmentBar } from '@frameer/components/ui/SegmentBar';
 import { TickGauge } from '@frameer/components/ui/TickGauge';
 import type { ReactNode } from 'react';
 import { cpuTemperature } from './cpuTemperature';
+import { GraphicsFoot } from './graphics/GraphicsParts';
 import type { CSSProperties } from 'react';
 
 const CARD = 'flex min-w-0 flex-col gap-3 rounded-[var(--radius-list)] border border-[var(--line)] bg-[var(--paper)] p-4';
@@ -114,12 +115,15 @@ export function MemoryCard({ hardware, sample, apps }: { hardware: HostHardware;
   );
 }
 
-export function GraphicsCard({ gpu, apps }: { gpu: HostHardware['gpus'][number]; apps: readonly App[] }) {
+/** `nvidia` is the status of the NVIDIA card Yard looks after; only the card in its slot shows it. */
+export function GraphicsCard({ gpu, apps, nvidia }: { gpu: HostHardware['gpus'][number]; apps: readonly App[]; nvidia?: GraphicsStatus | null }) {
   // The apps' compose files carry no list of devices; `gpu` says the app asks for one.
   const users = apps.filter((a) => a.gpu);
+  const own = nvidia?.card?.slot === gpu.slot ? nvidia : null;
+  const driver = own?.driver.running ? `NVIDIA driver ${own.driver.running}` : gpu.driver ? `Driver ${gpu.driver}` : 'No driver';
   return (
     <section aria-label="Graphics" className={CARD}>
-      <CardHead icon={<Monitor className="h-5 w-5" />} title={`${gpu.vendor || gpu.vendorId} graphics`} sub={`${gpu.driver ? `Driver ${gpu.driver}` : 'No driver'} · ${gpu.slot}`} />
+      <CardHead icon={<Monitor className="h-5 w-5" />} title={own?.card?.name ?? `${gpu.vendor || gpu.vendorId} graphics`} sub={`${driver} · ${gpu.slot}`} />
       <Facts>
         <Fact label="For apps">{gpu.nodes.length > 0 ? <span className="font-mono text-[12.5px]">{gpu.nodes.join(', ')}</span> : 'None, no driver is bound'}</Fact>
         {users.length > 0 ? (
@@ -135,6 +139,7 @@ export function GraphicsCard({ gpu, apps }: { gpu: HostHardware['gpus'][number];
           </Fact>
         ) : null}
       </Facts>
+      {own ? <GraphicsFoot status={own} /> : null}
     </section>
   );
 }

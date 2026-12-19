@@ -32,8 +32,8 @@ export interface CompassApp {
 interface CompassGpu {
   present: boolean;
   name?: string;
-  /** Docker can hand the card to a container. */
-  runtime: boolean;
+  /** The card is set up, so Compass is started on it. */
+  usable: boolean;
 }
 
 export interface CompassStatus {

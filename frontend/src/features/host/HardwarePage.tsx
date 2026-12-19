@@ -1,6 +1,6 @@
 /**
  * @file HardwarePage.tsx
- * @description Hardware, in Frameer's settings kit's page frame (the stage's width): the processor, memory, disks and graphics as statistics tiles, then cards for the processor, memory and graphics, the disks as rows with their jar and state, and the sensors with a tick gauge each, read only. The current use, load and memory split come from the host's readings, the jars from the storage map, the apps that use the graphics card from the apps' own `gpu` flag. A graphics card lists its /dev/dri nodes, which is what an app needs under `devices:` in its compose file.
+ * @description Hardware, in Frameer's settings kit's page frame (the stage's width): the processor, memory, disks and graphics as statistics tiles, then cards for the processor, memory and graphics, the disks as rows with their jar and state, and the sensors with a tick gauge each, read only. The current use, load and memory split come from the host's readings, the jars from the storage map, the apps that use the graphics card from the apps' own `gpu` flag. A graphics card lists its /dev/dri nodes, which is what an app needs under `devices:` in its compose file; an NVIDIA card also says whether it is set up for apps, with the same action as Host › Compass.
  * Used by: the /host/hardware route.
  */
 import { useEffect } from 'react';
@@ -16,6 +16,8 @@ import { ErrorLine } from '@/ui/Page';
 import { SettingsPage } from '@/ui/settings/SettingsPage';
 import { GraphicsCard, MemoryCard, ProcessorCard } from './HardwareCards';
 import { DisksSection, SensorsCard } from './HardwareDisks';
+import { GraphicsDialogs } from './graphics/GraphicsParts';
+import { useGraphics } from './graphics/useGraphics';
 
 export function HardwarePage() {
   const { hardware, error, loadHardware } = useHostSystemStore();
@@ -23,6 +25,7 @@ export function HardwarePage() {
   const apps = useAppsStore((s) => s.list?.apps);
   const disks = useDisksStore((s) => s.list?.disks);
   const { map } = useStorageMap();
+  const graphics = useGraphics();
   useEffect(() => {
     void loadHardware();
     void useHostStore.getState().load();
@@ -54,13 +57,14 @@ export function HardwarePage() {
                 <p className="text-[12.5px] text-[var(--ink-2)]">No graphics card was found.</p>
               </section>
             ) : (
-              hardware.gpus.map((gpu) => <GraphicsCard key={gpu.slot} gpu={gpu} apps={apps ?? []} />)
+              hardware.gpus.map((gpu) => <GraphicsCard key={gpu.slot} gpu={gpu} apps={apps ?? []} nvidia={graphics} />)
             )}
           </div>
           <DisksSection hardware={hardware} disks={disks ?? []} map={map} />
           <SensorsCard sensors={hardware.sensors} />
         </>
       )}
+      <GraphicsDialogs />
     </SettingsPage>
   );
 }

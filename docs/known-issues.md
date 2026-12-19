@@ -31,6 +31,8 @@ Faults a user can run into. Remove an entry when it is fixed. What Yard does not
 
 ## Compass
 
+- Yard sets up a graphics card on Ubuntu only, and does not replace an NVIDIA driver that was installed another way. Host > Compass says what to do by hand.
+- With a driver that was installed for a self-built kernel, or without Ubuntu's "restricted" package source, the setup finds no driver and says so.
 - The models are stored on the system disk. You cannot choose another disk.
 - An app that was stopped while Compass or its switch changed is brought up to date up to ten minutes after it starts again.
 - An app whose compose file writes its networks in flow style or with anchors, or sets `network_mode`, cannot be connected. Host > Compass says so under the app.

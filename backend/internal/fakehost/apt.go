@@ -42,6 +42,10 @@ Package: linux-image-6.8.0-85-generic
 Status: install ok installed
 Version: 6.8.0-85.85
 
+Package: linux-image-generic
+Status: install ok installed
+Version: 6.8.0-85.85
+
 Package: unattended-upgrades
 Status: install ok installed
 Version: 2.9.1+nmu4ubuntu1

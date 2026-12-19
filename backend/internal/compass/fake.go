@@ -1,5 +1,5 @@
 // @file fake.go
-// @description Compass on the example box (YARD_HOST=fake): a pretend container that `docker compose up` starts and `down` stops, an admin token made by "exec", and an API whose models download and load over about two minutes the first time (seconds after that), so Settings, Compass can be seen off, loading and ready. It keeps the app networks made and the ones Compass joined, and lists each token's fingerprint as the proposed GET /v1/tokens does. The box has an NVIDIA card that Docker cannot use yet, as the owner's server will at first.
+// @description Compass on the example box (YARD_HOST=fake): a pretend container that `docker compose up` starts and `down` stops, an admin token made by "exec", and an API whose models download and load over about two minutes the first time (seconds after that), so Settings, Compass can be seen off, loading and ready. It keeps the app networks made and the ones Compass joined, and lists each token's fingerprint as the proposed GET /v1/tokens does.
 // Used by: internal/server (wiring on the example box).
 package compass
 
@@ -8,6 +8,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -28,8 +29,8 @@ type FakeBox struct {
 	// networks are the app networks made; joined those Compass's container is on.
 	networks map[string]bool
 	joined   map[string]bool
-	// origin is when the example's Compass has been counting since (days before Yard started); cardReady gives the
-	// card the toolkit; realBase and realAdmin point at a real Compass (fake_metrics.go).
+	// origin is when the example's Compass has been counting since (days before Yard started); cardReady says it
+	// runs on the card; realBase and realAdmin point at a real Compass (fake_metrics.go).
 	origin              time.Time
 	cardReady           bool
 	realBase, realAdmin string
@@ -68,7 +69,14 @@ func (r fakeRunner) Run(_ context.Context, c hostexec.Cmd) (hostexec.Result, err
 	case len(c.Args) == 4 && c.Args[0] == "network" && c.Args[1] == "disconnect":
 		delete(f.joined, c.Args[2])
 	case slices.Contains(c.Args, "up"):
-		if !f.running {
+		onCard := f.cardReady
+		if i := slices.Index(c.Args, "-f"); i >= 0 && i+1 < len(c.Args) {
+			if b, err := os.ReadFile(c.Args[i+1]); err == nil {
+				onCard = strings.Contains(string(b), "driver: nvidia")
+			}
+		}
+		if !f.running || onCard != f.cardReady {
+			f.cardReady = onCard
 			// A new container: only its own network.
 			f.running, f.started, f.joined = true, f.now(), map[string]bool{}
 		}
@@ -81,11 +89,11 @@ func (r fakeRunner) Run(_ context.Context, c hostexec.Cmd) (hostexec.Result, err
 	return hostexec.Result{}, nil
 }
 
-// GPU is the card the example box has, without the toolkit unless CardReady was called.
+// GPU is a card that is usable once CardReady was called (tests; the example box has its own, fakehost.Graphics).
 func (f *FakeBox) GPU(context.Context) GPU {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return GPU{Present: true, Name: "NVIDIA RTX A2000 12GB", Runtime: f.cardReady}
+	return GPU{Present: true, Name: "NVIDIA RTX A2000 12GB", Usable: f.cardReady}
 }
 
 // Usage grows with the downloads.
@@ -110,7 +118,7 @@ func (f *FakeBox) Usage(string) (int64, int64) {
 
 // Info implements Engine.
 func (f *FakeBox) Info(context.Context) (docker.Info, error) {
-	return docker.Info{Runtimes: map[string]struct{}{"runc": {}}}, nil
+	return docker.Info{}, nil
 }
 
 // Inspect implements Engine.

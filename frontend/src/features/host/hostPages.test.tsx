@@ -18,6 +18,7 @@ import { TimePage } from './TimePage';
 import { YardTile } from './YardTile';
 
 const api = vi.hoisted(() => ({
+  getGraphics: vi.fn(() => Promise.resolve({ state: 'none', message: '', card: null, driver: { running: '', installed: '' }, toolkit: false, canSetUp: false, job: null })),
   getHostSystem: vi.fn(),
   saveHostSystem: vi.fn(),
   getHostHardware: vi.fn(),

@@ -148,16 +148,16 @@ func TestParseCompassImage(t *testing.T) {
 
 // The example box may borrow a real Compass on this machine, never one elsewhere, and only on the fake host.
 func TestFakeCompass(t *testing.T) {
-	cfg := Load(env(map[string]string{"YARD_HOST": "fake", "YARD_FAKE_COMPASS_URL": "http://127.0.0.1:18044/", "YARD_FAKE_COMPASS_TOKEN": "t", "YARD_FAKE_COMPASS_GPU": "1"}))
-	if cfg.FakeCompassURL != "http://127.0.0.1:18044" || cfg.FakeCompassToken != "t" || !cfg.FakeCompassGPU {
+	cfg := Load(env(map[string]string{"YARD_HOST": "fake", "YARD_FAKE_COMPASS_URL": "http://127.0.0.1:18044/", "YARD_FAKE_COMPASS_TOKEN": "t", "YARD_FAKE_GRAPHICS": "Ready"}))
+	if cfg.FakeCompassURL != "http://127.0.0.1:18044" || cfg.FakeCompassToken != "t" || cfg.FakeGraphics != "ready" {
 		t.Fatalf("%+v", cfg)
 	}
 	for _, v := range map[string]map[string]string{
-		"real host": {"YARD_FAKE_COMPASS_URL": "http://127.0.0.1:18044", "YARD_FAKE_COMPASS_GPU": "1"},
+		"real host": {"YARD_FAKE_COMPASS_URL": "http://127.0.0.1:18044", "YARD_FAKE_GRAPHICS": "ready"},
 		"elsewhere": {"YARD_HOST": "fake", "YARD_FAKE_COMPASS_URL": "http://192.168.1.5:8040"},
 		"https":     {"YARD_HOST": "fake", "YARD_FAKE_COMPASS_URL": "https://localhost:8040"},
 	} {
-		if cfg := Load(env(v)); cfg.FakeCompassURL != "" || (v["YARD_HOST"] == "" && cfg.FakeCompassGPU) {
+		if cfg := Load(env(v)); cfg.FakeCompassURL != "" || (v["YARD_HOST"] == "" && cfg.FakeGraphics != "") {
 			t.Fatalf("%v: %+v", v, cfg)
 		}
 	}

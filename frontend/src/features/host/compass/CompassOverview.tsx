@@ -31,9 +31,11 @@ interface Props {
   insight: CompassInsight;
   history: History | null;
   compact: boolean;
+  /** The server has a graphics card, whether Compass uses it or not. */
+  card?: boolean;
 }
 
-export function CompassTiles({ insight, history, compact }: Props) {
+export function CompassTiles({ insight, history, compact, card = false }: Props) {
   const get = (name: string): Point[] => history?.series[name] ?? [];
   const span = { step: history?.step ?? 10, from: history?.from, to: history?.to };
   const gpu = insight.gpu.devices[0];
@@ -79,7 +81,7 @@ export function CompassTiles({ insight, history, compact }: Props) {
           {compact ? null : <Sparkline points={get('gpu_util')} label="Graphics card use over the range" format={(v) => formatPercent(v, 0)} {...span} tone="chart" />}
         </StatTile>
       ) : (
-        <StatTile compact={compact} kicker="Graphics card" value={<Big value="None" />} note={compact ? undefined : 'Compass runs on the processor'} testId="compass-no-gpu" />
+        <StatTile compact={compact} kicker="Graphics card" value={<Big value={card ? 'Not used' : 'None'} />} note={compact ? undefined : 'Compass runs on the processor'} testId="compass-no-gpu" />
       )}
       <StatTile
         compact={compact}
@@ -94,7 +96,7 @@ export function CompassTiles({ insight, history, compact }: Props) {
   );
 }
 
-export function CompassCharts({ insight, history }: Omit<Props, 'compact'>) {
+export function CompassCharts({ insight, history }: Omit<Props, 'compact' | 'card'>) {
   const get = (name: string): Point[] => history?.series[name] ?? [];
   const span = { step: history?.step ?? 10, from: history?.from ?? 0, to: history?.to ?? 1, dayLabels: history ? history.range !== '1h' && history.range !== '24h' : false };
   const perProcess = (prefix: string) => PROCESSES.map((p) => ({ name: componentInfo(p).label, points: get(`${prefix}.${p}`) }));

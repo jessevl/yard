@@ -65,6 +65,7 @@ func TestSystemReads(t *testing.T) {
 		"/org/freedesktop/systemd1/unit/ssh_2eservice org.freedesktop.DBus.Properties.GetAll [org.freedesktop.systemd1.Unit]", []any{map[string]dbus.Variant{
 			"Description": dbus.MakeVariant("OpenBSD Secure Shell server"), "LoadState": dbus.MakeVariant("loaded"),
 			"ActiveState": dbus.MakeVariant("active"), "SubState": dbus.MakeVariant("running"), "UnitFileState": dbus.MakeVariant("enabled"),
+			"ActiveEnterTimestamp": dbus.MakeVariant(uint64(1_790_838_740_123_456)),
 		}},
 	)
 	s := newSystem(rec, Options{}, nil)
@@ -83,7 +84,7 @@ func TestSystemReads(t *testing.T) {
 		t.Fatalf("zones %v, %v", zones, err)
 	}
 	u, err := s.UnitStatus(ctx, "ssh.service")
-	if err != nil || u != (UnitStatus{Name: "ssh.service", Description: "OpenBSD Secure Shell server", LoadState: "loaded", ActiveState: "active", SubState: "running", UnitFileState: "enabled"}) {
+	if err != nil || u != (UnitStatus{Name: "ssh.service", Description: "OpenBSD Secure Shell server", LoadState: "loaded", ActiveState: "active", SubState: "running", UnitFileState: "enabled", Since: time.UnixMicro(1_790_838_740_123_456).UTC()}) {
 		t.Fatalf("unit %+v, %v", u, err)
 	}
 	if _, err := s.UnitStatus(ctx, "ssh"); !errors.Is(err, ErrInvalidName) {

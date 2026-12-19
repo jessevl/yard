@@ -73,6 +73,8 @@ type Options struct {
 	API  API
 	// GPU detects the card; nil means none.
 	GPU func(ctx context.Context) GPU
+	// CardRefused hears that Docker did not hand over a card that looked usable; nil means nobody asks.
+	CardRefused func()
 	// Image replaces the published image (YARD_COMPASS_IMAGE, e.g. compass:dev built on this box, or one in a registry
 	// on this machine): used as is, with no update check and never removed by Yard. A name without a registry is never
 	// pulled (it would come from Docker Hub).

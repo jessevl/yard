@@ -526,6 +526,8 @@ func TestSimulatedBootStartsAppsAgain(t *testing.T) {
 	h := newHarness(t, nil)
 	h.svc.opts.SimulateBoot = true
 	h.svc.opts.BootDelay = time.Millisecond
+	booted := make(chan int, 1)
+	h.svc.opts.OnBoot = func() { booted <- strings.Count(strings.Join(h.docker.log(), "\n"), "start ") }
 	if err := h.svc.RestartCleanly(context.Background(), "system", "test"); err != nil {
 		t.Fatal(err)
 	}
@@ -539,6 +541,9 @@ func TestSimulatedBootStartsAppsAgain(t *testing.T) {
 			}
 		}
 		if slices.Equal(starts, want) {
+			if n := <-booted; n != 0 {
+				t.Errorf("the box booted after %d starts", n)
+			}
 			return
 		}
 		time.Sleep(5 * time.Millisecond)

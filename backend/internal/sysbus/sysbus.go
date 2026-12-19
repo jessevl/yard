@@ -79,6 +79,8 @@ type UnitStatus struct {
 	SubState string `json:"subState"`
 	// UnitFileState is "enabled", "disabled", "static"… or "" for a unit without a file.
 	UnitFileState string `json:"unitFileState"`
+	// Since is when the unit last became active; a reload does not move it. Zero when it never ran or systemd does not say.
+	Since time.Time `json:"since,omitzero"`
 }
 
 // SystemInfo is what the Overview shows about the box itself.

@@ -21,7 +21,8 @@ import (
 )
 
 // wireHostSys registers /api/yard/host/{system,hardware,services,logs,network,ports}. The identity code is the wizard's.
-func wireHostSys(se *core.ServeEvent, app core.App, cfg config.Config, h *host.Host, identity *firstrun.Identifier, runner *jobs.Runner) *power.Service {
+// onBoot is what the example box does when its restart is over.
+func wireHostSys(se *core.ServeEvent, app core.App, cfg config.Config, h *host.Host, identity *firstrun.Identifier, runner *jobs.Runner, onBoot func()) *power.Service {
 	opts := hostsys.Options{
 		Bus: h.Bus, Exec: h.Exec, Identity: identity, Docker: h.Docker,
 		Devices: func(ctx context.Context) ([]disks.Device, error) { return disks.Inventory(ctx, h.Exec, "system") },
@@ -30,14 +31,14 @@ func wireHostSys(se *core.ServeEvent, app core.App, cfg config.Config, h *host.H
 	if h.Fake {
 		var root, proc, sys, dev fs.FS
 		root, proc, sys, dev = fakehost.Tree()
-		opts.Root, opts.Proc, opts.Sys, opts.Dev = root, proc, sys, dev
+		opts.Root, opts.Proc, opts.Sys, opts.Dev = root, proc, h.FakeGraphics.Sys(sys), dev
 		opts.Net = fakeNet
 	} else {
 		opts.Root, opts.Proc, opts.Sys, opts.Dev = os.DirFS(cfg.HostRoot), os.DirFS("/proc"), os.DirFS("/sys"), os.DirFS("/dev")
 	}
 	hostsys.New(app, opts).Routes(se.Router)
 	// Restart and shut down, stopping apps first and starting them again after boot.
-	pw := power.New(app, power.Options{Docker: h.Docker, Bus: h.Bus, Confirm: h.Confirm, Jobs: runner, Proc: opts.Proc, SimulateBoot: h.Fake})
+	pw := power.New(app, power.Options{Docker: h.Docker, Bus: h.Bus, Confirm: h.Confirm, Jobs: runner, Proc: opts.Proc, SimulateBoot: h.Fake, OnBoot: onBoot})
 	pw.Routes(se.Router)
 	return pw
 }

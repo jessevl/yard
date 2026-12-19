@@ -1,5 +1,5 @@
 // @file compass_test.go
-// @description Compass under Yard: the compose file on the processor, the card and a local image, card detection, and the lifecycle end to end on the example box's Compass behind the fake command runner (exact argv): switching on (file, up, Compass joined to the app's own network, admin token made by exec and sealed, apps connected), a failed start kept for the page and not retried until Start again, an app's switch (token revoked, app synced), a token Compass forgot or an old one (renewed from the token list alone, without moving last asked), an update saved only when it answers, a local image never pulled, the app networks left and swept, the off tick, off (tokens revoked, apps disconnected, down), remove (files, models on request) and the endpoints (admins only, no token in any answer, log or audit record).
+// @description Compass under Yard: the compose file on the processor, the card and a local image, and the lifecycle end to end on the example box's Compass behind the fake command runner (exact argv): switching on (file, up, Compass joined to the app's own network, admin token made by exec and sealed, apps connected), the move to a card that became usable, a card Docker refuses (back on the processor), a failed start kept for the page and not retried until Start again, an app's switch (token revoked, app synced), a token Compass forgot or an old one (renewed from the token list alone, without moving last asked), an update saved only when it answers, a local image never pulled, the app networks left and swept, the off tick, off (tokens revoked, apps disconnected, down), remove (files, models on request) and the endpoints (admins only, no token in any answer, log or audit record).
 package compass
 
 import (
@@ -16,7 +16,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-	"testing/fstest"
 	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
@@ -48,27 +47,6 @@ func TestComposeFileProcessorAndCard(t *testing.T) {
 	gpu := ComposeFile(Spec{Image: "ghcr.io/jessevl/compass:0.1.0-cuda", DataDir: "/d", GPU: true})
 	if !strings.Contains(gpu, "    deploy:\n      resources:\n        reservations:\n          devices:\n            - driver: nvidia\n              count: 1\n              capabilities: [gpu]\n") || !strings.Contains(gpu, "COMPASS_DEVICE: auto") {
 		t.Errorf("gpu file:\n%s", gpu)
-	}
-}
-
-func TestDetectGPU(t *testing.T) {
-	sys := fstest.MapFS{
-		"bus/pci/devices/0000:00:02.0/class":  {Data: []byte("0x030000\n")},
-		"bus/pci/devices/0000:00:02.0/vendor": {Data: []byte("0x8086\n")},
-		"bus/pci/devices/0000:01:00.0/class":  {Data: []byte("0x030200\n")},
-		"bus/pci/devices/0000:01:00.0/vendor": {Data: []byte("0x10de\n")},
-	}
-	proc := fstest.MapFS{"driver/nvidia/gpus/0000:01:00.0/information": {Data: []byte("Model: \t\t NVIDIA RTX A2000 12GB\nIRQ:   16\n")}}
-	nvidia := map[string]struct{}{"runc": {}, "nvidia": {}}
-	if g := DetectGPU(sys, proc, nvidia); !g.Present || g.Name != "NVIDIA RTX A2000 12GB" || !g.Runtime || !g.Usable() {
-		t.Errorf("card with toolkit: %+v", g)
-	}
-	if g := DetectGPU(sys, nil, map[string]struct{}{"runc": {}}); !g.Present || g.Name != "NVIDIA graphics card" || g.Runtime || g.Usable() {
-		t.Errorf("card without driver files or toolkit: %+v", g)
-	}
-	intel := fstest.MapFS{"bus/pci/devices/0000:00:02.0/class": sys["bus/pci/devices/0000:00:02.0/class"], "bus/pci/devices/0000:00:02.0/vendor": sys["bus/pci/devices/0000:00:02.0/vendor"]}
-	if g := DetectGPU(intel, proc, nvidia); g.Present || g.Usable() {
-		t.Errorf("intel only: %+v", g)
 	}
 }
 
@@ -262,7 +240,7 @@ func TestOffByDefault(t *testing.T) {
 	if st.On || st.State != StateOff || st.Installed || st.Version != Version {
 		t.Errorf("status: %+v", st)
 	}
-	if !st.GPU.Present || st.GPU.Runtime {
+	if !st.GPU.Present || st.GPU.Usable {
 		t.Errorf("gpu: %+v", st.GPU)
 	}
 	if url, on := h.svc.Want("lighthouse"); on || url != URL {
@@ -666,5 +644,72 @@ func TestOffTickCatchesUpOnlyWhereCompassWas(t *testing.T) {
 	h.svc.tick(context.Background())
 	if got := h.suite.took(); !slices.Equal(got, []string{""}) {
 		t.Fatalf("syncs %q", got)
+	}
+}
+
+// The card became usable while Yard was away (its driver came with a restart): Yard's check at start writes the file
+// with the card and starts Compass again on it.
+func TestReconcileMovesCompassToACardThatBecameUsable(t *testing.T) {
+	h := newHarness(t)
+	card := GPU{Present: true, Name: "NVIDIA RTX A2000"}
+	h.svc.opts.GPU = func(context.Context) GPU { return card }
+	h.job(t, h.do("PUT", "/api/yard/compass", h.admin, map[string]bool{"on": true}))
+	file := filepath.Join(h.dir, "compose.yml")
+	if b, _ := os.ReadFile(file); strings.Contains(string(b), "nvidia") {
+		t.Fatalf("a card that is not usable:\n%s", b)
+	}
+	calls := len(h.exec.Calls())
+	card.Usable = true
+	h.svc.Reconcile(context.Background())
+	recs, err := h.srv.App.FindRecordsByFilter("jobs", "kind = 'compass.on' && actor = 'system'", "-created", 1, 0)
+	if err != nil || len(recs) != 1 {
+		t.Fatalf("no job: %v", err)
+	}
+	<-h.run.Done(recs[0].Id)
+	if got := h.argv()[calls:]; len(got) == 0 || got[0] != "docker compose -p yard-compass -f "+file+" up -d --remove-orphans" {
+		t.Errorf("argv %q", got)
+	}
+	b, _ := os.ReadFile(file)
+	if !strings.Contains(string(b), "driver: nvidia") || !strings.Contains(string(b), "-cuda") {
+		t.Errorf("file:\n%s", b)
+	}
+	if st := h.status(t); st.State != StateLoading || st.Device != "cuda" {
+		t.Errorf("status: %+v", st)
+	}
+}
+
+func TestACardDockerRefusesLeavesCompassOnTheProcessor(t *testing.T) {
+	h := newHarness(t)
+	usable, refused := true, 0
+	h.svc.opts.GPU = func(context.Context) GPU { return GPU{Present: true, Name: "NVIDIA RTX A2000", Usable: usable} }
+	h.svc.opts.CardRefused = func() { refused++; usable = false }
+	file := filepath.Join(h.dir, "compose.yml")
+	h.fail = func(c hostexec.Cmd) string {
+		if b, _ := os.ReadFile(file); slices.Contains(c.Args, "up") && strings.Contains(string(b), "driver: nvidia") {
+			// What Compose prints before the reason is longer than a short error line.
+			return strings.Repeat(" Container yard-compass  Recreate \n", 20) + `Error response from daemon: could not select device driver "nvidia" with capabilities: [[gpu]]`
+		}
+		return ""
+	}
+	h.job(t, h.do("PUT", "/api/yard/compass", h.admin, map[string]bool{"on": true}))
+	if b, _ := os.ReadFile(file); refused != 1 || strings.Contains(string(b), "nvidia") || strings.Contains(string(b), "-cuda") {
+		t.Errorf("refused %d times, file:\n%s", refused, b)
+	}
+	if st := h.status(t); st.State != StateLoading || st.Device != "cpu" || st.Error != "" {
+		t.Errorf("status: %+v", st)
+	}
+}
+
+func TestCardRefused(t *testing.T) {
+	for msg, want := range map[string]bool{
+		`Error response from daemon: could not select device driver "nvidia" with capabilities: [[gpu]]`: true,
+		"nvidia-container-cli: initialization error: nvml error: driver not loaded":                      true,
+		"CDI device injection failed: unresolvable CDI devices nvidia.com/gpu=0":                         true,
+		"pull access denied for ghcr.io/jessevl/compass":                                                 false,
+		"Bind for 127.0.0.1:8095 failed: port is already allocated":                                      false,
+	} {
+		if cardRefused(&hostexec.ExitError{Code: 1, Stderr: msg}) != want || cardRefused(errors.New(msg)) != want {
+			t.Errorf("%s: want %v", msg, want)
+		}
 	}
 }

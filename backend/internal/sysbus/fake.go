@@ -20,13 +20,18 @@ type Call struct {
 	Actor string
 }
 
+// fakeBoot is when the orchard box started.
+var fakeBoot = time.Date(2026, 10, 1, 7, 12, 4, 0, time.UTC)
+
 // FakeUnits are the services the orchard box runs, as `systemctl status` would report them.
 func FakeUnits() map[string]UnitStatus {
 	unit := func(name, desc, active, sub, file string) UnitStatus {
 		return UnitStatus{Name: name, Description: desc, LoadState: "loaded", ActiveState: active, SubState: sub, UnitFileState: file}
 	}
+	docker := unit("docker.service", "Docker Application Container Engine", "active", "running", "enabled")
+	docker.Since = fakeBoot.Add(16 * time.Second)
 	return map[string]UnitStatus{
-		"docker.service":              unit("docker.service", "Docker Application Container Engine", "active", "running", "enabled"),
+		"docker.service":              docker,
 		"ssh.service":                 unit("ssh.service", "OpenBSD Secure Shell server", "active", "running", "enabled"),
 		"smbd.service":                unit("smbd.service", "Samba SMB Daemon", "active", "running", "enabled"),
 		"nmbd.service":                unit("nmbd.service", "Samba NMB Daemon", "active", "running", "enabled"),
@@ -82,7 +87,7 @@ func NewFake(opts Options) *Fake {
 		info: SystemInfo{
 			OSPrettyName: "Ubuntu 24.04.3 LTS",
 			Kernel:       "6.8.0-85-generic",
-			BootTime:     time.Date(2026, 10, 1, 7, 12, 4, 0, time.UTC),
+			BootTime:     fakeBoot,
 		},
 	}
 }
@@ -106,6 +111,16 @@ func (f *Fake) SetUnit(u UnitStatus) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.units[u.Name] = u
+}
+
+// Boot makes the box look freshly started at the given time: the boot time, Docker's start and the power state.
+func (f *Fake) Boot(at time.Time) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.power, f.info.BootTime = "", at
+	d := f.units["docker.service"]
+	d.Since = at
+	f.units[d.Name] = d
 }
 
 func (f *Fake) record(method, actor string, args ...string) {

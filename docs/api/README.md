@@ -26,6 +26,7 @@ Yard's REST API lives under `/api/yard/...`, registered on PocketBase's router. 
 - [backups.md](backups.md): backup destinations (local, USB, S3-compatible, SFTP, Azure Blob Storage), jobs and their status, consistent app backups, coverage, integrity checks, restore points and restore, the settings backup, the recovery key and restoring onto a new box, and the `backups` topic.
 - [terminal.md](terminal.md): the container shell and the admin host shell: the ticket endpoints and the WebSocket protocol.
 - [host.md](host.md): host care: system settings (name, time zone, NTP, language), hardware, services, the journal, power (restart, shut down, schedule) and the read-only network and ports.
+- [graphics.md](graphics.md): the NVIDIA graphics card: its state, what a setup would install, and the job that installs the driver and the container toolkit.
 - [host-updates.md](host-updates.md): pending apt updates, install now or scheduled, restart handling, automatic security updates (52yard), and the resumable Docker engine update.
 - [selfupdate.md](selfupdate.md): Yard's own update: the daily and on-demand release check (with a "can't check" state when GitHub refuses), the sealed GitHub token, update now with health wait and rollback, and the last outcome.
 - [media.md](media.md): the media stack: setup, passwords and keys of SABnzbd.

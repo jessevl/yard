@@ -62,6 +62,7 @@ Read only, from `/proc`, `/sys`, `/dev` and the disks inventory.
 
 `gpus` are PCI devices of display class (`0x03xxxx`). `nodes` are the `/dev/dri` entries to give an app with
 `devices:` in its compose file (render node first); a GPU without nodes (no driver bound) has an empty list.
+Whether apps can use an NVIDIA card is in [graphics.md](graphics.md).
 
 ## Services
 

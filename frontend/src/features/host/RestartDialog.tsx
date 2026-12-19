@@ -1,7 +1,7 @@
 /**
  * @file RestartDialog.tsx
  * @description Restart the server: says what happens (apps stop in order, the server restarts, the apps start again), offers the 10-minute warning to share users, and keeps the button off until the word `restart` is typed, as AGENTS.md asks for anything that takes the server down. The request carries the typed word; the server checks it again.
- * Used by: the Host updates page.
+ * Used by: the Host updates page, the graphics card's dialogs.
  */
 import { useState } from 'react';
 import { useHostUpdatesStore } from '@/stores/hostUpdatesStore';

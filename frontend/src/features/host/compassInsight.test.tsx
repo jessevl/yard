@@ -11,6 +11,7 @@ import { CompassPage } from './CompassPage';
 import { binned } from './compass/compassText';
 
 const api = vi.hoisted(() => ({
+  getGraphics: vi.fn(() => Promise.resolve({ state: 'none', message: '', card: null, driver: { running: '', installed: '' }, toolkit: false, canSetUp: false, job: null })),
   getCompass: vi.fn(),
   setCompassOn: vi.fn(),
   setCompassApp: vi.fn(),
@@ -24,7 +25,7 @@ vi.mock('@/api', async (importOriginal) => ({ ...(await importOriginal<typeof im
 const GB = 1_000_000_000;
 
 const ready: CompassStatus = {
-  on: true, installed: true, state: 'ready', version: '0.2.0', device: 'cpu', gpu: { present: false, runtime: false }, models: {}, tasks: 0, loading: [],
+  on: true, installed: true, state: 'ready', version: '0.2.0', device: 'cpu', gpu: { present: false, usable: false }, models: {}, tasks: 0, loading: [],
   apps: [{ id: 'lighthouse', name: 'Lighthouse', on: true, connected: true }], disk: { models: 4 * GB, cache: 20_000_000 }, update: '0.3.0',
 };
 
@@ -124,7 +125,7 @@ describe('Compass insight', () => {
   });
 
   it('shows the card when Compass has one', async () => {
-    api.getCompass.mockResolvedValue({ ...ready, gpu: { present: true, runtime: true, name: 'NVIDIA RTX A2000 12GB' } });
+    api.getCompass.mockResolvedValue({ ...ready, gpu: { present: true, usable: true, name: 'NVIDIA RTX A2000 12GB' } });
     api.getCompassInsight.mockResolvedValue(
       insight({
         gpu: {

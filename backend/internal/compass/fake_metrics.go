@@ -1,5 +1,5 @@
 // @file fake_metrics.go
-// @description The example box's Compass metrics (YARD_HOST=fake): a Compass that has been running for days, serving Lighthouse, Drift and Harbour with a daily rhythm, so Host › Compass has a table, apps and charts to show. Every counter is a closed-form function of time (monotonic), so the live answer and the backfilled history agree. With YARD_FAKE_COMPASS_GPU the card is usable and Compass runs on it (an RTX A2000 drawing power with the load); with YARD_FAKE_COMPASS_URL the example box asks a real Compass for its health, capabilities and metrics instead (development: a real Compass under load, behind the pretend lifecycle).
+// @description The example box's Compass metrics (YARD_HOST=fake): a Compass that has been running for days, serving Lighthouse, Drift and Harbour with a daily rhythm, so Host › Compass has a table, apps and charts to show. Every counter is a closed-form function of time (monotonic), so the live answer and the backfilled history agree. With YARD_FAKE_GRAPHICS=ready Compass has run on the card from the start (an RTX A2000 drawing power with the load); with YARD_FAKE_COMPASS_URL the example box asks a real Compass for its health, capabilities and metrics instead (development: a real Compass under load, behind the pretend lifecycle).
 // Used by: fake.go, internal/server (wiring on the example box).
 package compass
 
@@ -243,7 +243,7 @@ func (f *FakeBox) UseCompass(base, admin string) {
 	f.realBase, f.realAdmin = base, admin
 }
 
-// CardReady gives the example box's card the NVIDIA toolkit, so Compass runs on it (YARD_FAKE_COMPASS_GPU).
+// CardReady makes the example's Compass one that has run on the card from the start.
 func (f *FakeBox) CardReady() {
 	f.mu.Lock()
 	defer f.mu.Unlock()

@@ -48,7 +48,7 @@ Compass's folder is `<DataRoot>/compass` (`compose.yml`, and `data/` mounted as 
 
 ## GPU
 
-Yard looks for an NVIDIA card (a display-class PCI device of vendor `0x10de`, named from `/proc/driver/nvidia/gpus/<slot>/information` when the driver is loaded) and for an `nvidia` runtime in the engine's `GET /info` (the NVIDIA container toolkit adds it). With both, Compass runs from the `-cuda` image with the card reserved:
+When the server's NVIDIA card is `ready` ([graphics.md](graphics.md) says when, and how Yard sets a card up), Compass runs from the `-cuda` image with the card reserved:
 
 ```yaml
 deploy:
@@ -60,7 +60,7 @@ deploy:
           capabilities: [gpu]
 ```
 
-and `COMPASS_DEVICE: auto`. Otherwise it runs on the processor (`COMPASS_DEVICE: cpu`). A card without the runtime is shown in one line. Yard looks again at every start: a card or toolkit added later rewrites the compose file and recreates Compass. Nothing is required. The card path is tested with recorded and fake readings only, not on a real NVIDIA card.
+and `COMPASS_DEVICE: auto`. Otherwise it runs on the processor (`COMPASS_DEVICE: cpu`). Yard looks again at every start: a card that became usable rewrites the compose file and recreates Compass. When Docker refuses the card at a start, Compass starts on the processor in the same job. A card is never required.
 
 ## Image and version
 
@@ -75,7 +75,7 @@ All admin only (`auth.RequireAdmin`), audited (target `compass`), and without an
 ```json
 {
   "on": true, "installed": true, "state": "loading", "version": "0.2.0", "device": "cpu",
-  "gpu": {"present": true, "name": "NVIDIA RTX A2000 12GB", "runtime": false},
+  "gpu": {"present": true, "name": "NVIDIA RTX A2000 12GB", "usable": false},
   "models": {"faces": "YuNet-2023mar+SFace-2021dec", "embed_text": "multilingual-e5-small"},
   "tasks": 0,
   "loading": [{"name": "text", "model": "Qwen3.5-4B", "stage": "download", "progress": 0.42}],
@@ -175,6 +175,6 @@ Compass's sampled history, read like the host's (`GET /api/yard/metrics/history`
 
 ## Testing
 
-`go test ./internal/compass/ ./internal/suite/ ./internal/compose/ ./internal/hostexec/ ./internal/config/` covers the compose file, card detection, the lifecycle on the example box's Compass behind the fake runner (exact argv: up, network connect and disconnect, pull and the update's way back), a failed start and Start again, the token check that reads only the list, the network sweep, the endpoints, the apps' variables and network (a refused file, a stopped app, the network made before a start), the allowlist's pinned network argv and the image rule. `YARD_COMPASS_REAL=compass:dev go test -run TestRealDocker ./internal/compass/` runs the lifecycle against the machine's Docker, including a real `docker network connect` to an app network (it creates and removes `yard-compass` and `yard-compass-lighthouse`; never where a Yard runs Compass).
+`go test ./internal/compass/ ./internal/suite/ ./internal/compose/ ./internal/hostexec/ ./internal/config/` covers the compose file, the lifecycle on the example box's Compass behind the fake runner (exact argv: up, network connect and disconnect, pull and the update's way back), a failed start and Start again, the move to a card that became usable, a card Docker refuses, the token check that reads only the list, the network sweep, the endpoints, the apps' variables and network (a refused file, a stopped app, the network made before a start), the allowlist's pinned network argv and the image rule. `YARD_COMPASS_REAL=compass:dev go test -run TestRealDocker ./internal/compass/` runs the lifecycle against the machine's Docker, including a real `docker network connect` to an app network (it creates and removes `yard-compass` and `yard-compass-lighthouse`; never where a Yard runs Compass).
 
-`TestPoints`, `TestSamplerAndEndpoints` and `TestFakeCardAndBackfill` cover the series from two reads (rates, interval percentiles, a restart, a gap), the insight and history endpoints (admin only, windows, no token in the answer) and the example box. On the example box (`YARD_HOST=fake`) Compass is a fake on the processor with a year of backfilled history; `YARD_FAKE_COMPASS_GPU=1` gives the example box's RTX A2000 the NVIDIA toolkit, so the fake runs on the card and reports its readings, and `YARD_FAKE_COMPASS_URL=http://127.0.0.1:<port>` with `YARD_FAKE_COMPASS_TOKEN=<admin token>` makes the example box read a real Compass on this machine instead (loopback `http` only; the history is then sampled, not backfilled).
+`TestPoints`, `TestSamplerAndEndpoints` and `TestFakeCardAndBackfill` cover the series from two reads (rates, interval percentiles, a restart, a gap), the insight and history endpoints (admin only, windows, no token in the answer) and the example box. On the example box (`YARD_HOST=fake`) Compass is a fake on the processor with a year of backfilled history; `YARD_FAKE_GRAPHICS=ready` makes the example box's RTX A2000 usable ([graphics.md](graphics.md#on-the-example-box)), so the fake runs on the card and reports its readings, and `YARD_FAKE_COMPASS_URL=http://127.0.0.1:<port>` with `YARD_FAKE_COMPASS_TOKEN=<admin token>` makes the example box read a real Compass on this machine instead (loopback `http` only; the history is then sampled, not backfilled).

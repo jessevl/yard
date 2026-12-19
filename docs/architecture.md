@@ -88,7 +88,7 @@ Packages live in `backend/internal/<area>/`. Each file starts with a header that
 | Network | `network` (routes, proxy, home domain, forward auth), `mdns`, `remote` (Tailscale, public routes) |
 | Storage and people | `disks`, `diskguard`, `folders`, `moves`, `storagemap`, `shares`, `accounts`, `firstrun`, `yearly` |
 | Backups | `backups` |
-| Host care | `hostupdates`, `hostsys`, `power`, `terminal`, `selfupdate` |
+| Host care | `hostupdates`, `hostsys`, `graphics` (the NVIDIA card's state and setup), `power`, `terminal`, `selfupdate` |
 | Testing | `testutil`, `fakehost` |
 
 **Frameer's Go kit.** `backend/go.mod` replaces `github.com/jessevl/frameer/go` with the submodule's copy, so the kit is the version the Frameer pointer pins. Yard uses its sign-in token package (the same one the apps verify with), the static cache policy, parts of the middleware, the test router and the Compass client transport.

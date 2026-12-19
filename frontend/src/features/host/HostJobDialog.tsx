@@ -1,18 +1,19 @@
 /**
  * @file HostJobDialog.tsx
- * @description The live log of one host job (check, install, restart, shut down, Docker update or Yard's own update): the outcome in words (spinner, check or warning, never colour alone) and the streamed log lines. For a restart and a Docker update it says that Yard may go away and that the page reconnects by itself.
- * Used by: the Host updates page and its Yard tile.
+ * @description The live log of one host job (check, install, restart, shut down, Docker update, Yard's own update or the graphics card's setup): the outcome in words (spinner, check or warning, never colour alone) and the streamed log lines. For a restart and a Docker update it says that Yard may go away and that the page reconnects by itself.
+ `next` is the step that follows a job that succeeded (the restart after the graphics card's setup).
+ * Used by: the Host updates page and its Yard tile, Power, the graphics card's dialogs.
  */
 import { useState } from 'react';
 import { AlertTriangle, Check, Loader2 } from '@/icons/chrome';
 import { plainLog, useJob } from '@/lib/useJob';
 import type { HostRun } from '@/stores/hostUpdatesStore';
-import { OUTLINE_BUTTON } from '@/ui/controls';
+import { CORAL_BUTTON, OUTLINE_BUTTON } from '@/ui/controls';
 import { Dialog } from '@/ui/Dialog';
 
-/** What the dialog follows: a host update job, a power action or Yard's own update. */
+/** What the dialog follows: a host update job, a power action, Yard's own update or the graphics card's setup. */
 export interface DialogRun {
-  kind: HostRun['kind'] | 'shutdown' | 'yard';
+  kind: HostRun['kind'] | 'shutdown' | 'yard' | 'graphics';
   jobId: string;
 }
 
@@ -37,6 +38,12 @@ const TEXT: Record<DialogRun['kind'], { title: string; doing: string; done: stri
     done: 'The update job finished.',
     note: 'Yard is replaced by the new version and unreachable for a moment. If the new version does not start, the old one comes back. This page reconnects by itself.',
   },
+  graphics: {
+    title: 'Setting up the graphics card',
+    doing: 'Setting up',
+    done: 'The graphics card is set up. Restart the server to start using it.',
+    doneTitle: 'Restart needed',
+  },
   docker: {
     title: 'Updating Docker',
     doing: 'Updating Docker',
@@ -48,7 +55,7 @@ const TEXT: Record<DialogRun['kind'], { title: string; doing: string; done: stri
 /** Kinds whose job message is a tool's own words ("apt"), not for people: those show plain steps and keep the log behind Show details. */
 const PLAIN: ReadonlySet<DialogRun['kind']> = new Set(['check', 'install']);
 
-export function HostJobDialog({ run, offline, restartNeeded = false, onClose }: { run: DialogRun; offline: boolean; restartNeeded?: boolean; onClose: () => void }) {
+export function HostJobDialog({ run, offline, restartNeeded = false, next, onClose }: { run: DialogRun; offline: boolean; restartNeeded?: boolean; next?: { label: string; onClick: () => void }; onClose: () => void }) {
   const [details, setDetails] = useState(false);
   const { job, lines } = useJob(run.jobId, { log: true });
   const text = TEXT[run.kind];
@@ -65,9 +72,16 @@ export function HostJobDialog({ run, offline, restartNeeded = false, onClose }: 
       onClose={onClose}
       size="2xl"
       footer={
-        <button type="button" className={OUTLINE_BUTTON} onClick={onClose} data-autofocus>
-          {running ? 'Hide' : finished && text.doneTitle ? 'Done' : 'Close'}
-        </button>
+        <>
+          <button type="button" className={OUTLINE_BUTTON} onClick={onClose} data-autofocus>
+            {running ? 'Hide' : next && finished ? 'Later' : finished && text.doneTitle ? 'Done' : 'Close'}
+          </button>
+          {next && finished ? (
+            <button type="button" className={CORAL_BUTTON} onClick={next.onClick}>
+              {next.label}
+            </button>
+          ) : null}
+        </>
       }
     >
       <div className="flex flex-col gap-3">

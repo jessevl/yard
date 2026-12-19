@@ -173,7 +173,8 @@ func Setup(app core.App, cfg config.Config, version string, frontend fs.FS) {
 		var deployRepaired func(string, bool)
 		suiteSvc := wireDeploy(se, app, runner, h, box, dockerRun, regClient, netw.Routes, cfg.SuiteRegistry, store, appsSvc, intents, &deployRepaired)
 		// Compass, the suite's AI companion: off until the owner switches it on.
-		compassSvc := wireCompass(se, app, cfg, h, runner, box, dockerRun, regClient, suiteSvc, collector.Store())
+		card := wireGraphics(se, app, h, runner)
+		compassSvc := wireCompass(se, app, cfg, h, runner, box, dockerRun, regClient, suiteSvc, collector.Store(), card)
 		// People reach the suite apps: a changed name or e-mail and a removed person are pushed.
 		if suiteSvc != nil {
 			// The gate: forward auth asks the Access matrix, and a changed sign-in name or public route is pushed to the apps.
@@ -231,7 +232,11 @@ func Setup(app core.App, cfg config.Config, version string, frontend fs.FS) {
 		})
 		firstrun.New(app, identity).Routes(se.Router)
 		// Host care: settings, hardware, services, journal, interfaces and ports.
-		pw := wireHostSys(se, app, cfg, h, identity, runner)
+		pw := wireHostSys(se, app, cfg, h, identity, runner, func() {
+			h.FakeBoot()
+			// A real restart starts Yard again, and with it Compass's check of the card.
+			compassSvc.Reconcile(context.Background())
+		})
 		// Host updates restart through power: one clean-restart and resume path.
 		hostUpd.Service.SetRestarter(pw)
 		powerAlerts.set(pw)

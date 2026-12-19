@@ -71,6 +71,8 @@ type Options struct {
 	// service waits BootDelay (zero means 6 seconds) and starts the saved apps again, in order, as the real boot would.
 	SimulateBoot bool
 	BootDelay    time.Duration
+	// OnBoot runs at that moment, before the apps start again: what else a boot changes on the example box.
+	OnBoot func()
 }
 
 // Service is the power service.
@@ -334,6 +336,9 @@ func (s *Service) powerCycle(ctx context.Context, actor, reason, action string, 
 		}
 		go func() {
 			time.Sleep(delay)
+			if s.opts.OnBoot != nil {
+				s.opts.OnBoot()
+			}
 			s.resumeNow(context.Background(), "system", func(f string, a ...any) { s.app.Logger().Info(fmt.Sprintf(f, a...)) })
 		}()
 	}

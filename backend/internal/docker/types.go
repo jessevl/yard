@@ -46,9 +46,6 @@ type Info struct {
 	DockerRootDir     string `json:"DockerRootDir"`
 	CgroupDriver      string `json:"CgroupDriver"`
 	CgroupVersion     string `json:"CgroupVersion"`
-	// Runtimes are the container runtimes the engine knows by name ("runc", and "nvidia" once the NVIDIA container
-	// toolkit is configured); only the names are read.
-	Runtimes map[string]struct{} `json:"Runtimes,omitempty"`
 }
 
 // Port is a published or exposed port in a container summary.

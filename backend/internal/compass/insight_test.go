@@ -171,7 +171,7 @@ func TestSamplerAndEndpoints(t *testing.T) {
 func TestFakeCardAndBackfill(t *testing.T) {
 	box := NewFakeBox(nil)
 	box.CardReady()
-	if g := box.GPU(context.Background()); !g.Usable() {
+	if g := box.GPU(context.Background()); !g.Usable {
 		t.Fatal("card not usable")
 	}
 	m := fakeMetricsAt(time.Now(), box.origin, true, []string{"24h"})

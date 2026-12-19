@@ -74,8 +74,9 @@ type Config struct {
 	// YARD_FAKE_COMPASS_TOKEN, its admin token): development of Host › Compass against real load.
 	FakeCompassURL   string
 	FakeCompassToken string
-	// FakeCompassGPU gives the example box's card the NVIDIA toolkit, so its Compass runs on the card (YARD_FAKE_COMPASS_GPU).
-	FakeCompassGPU bool
+	// FakeGraphics is the state the example box's graphics card starts in (YARD_FAKE_GRAPHICS, one of
+	// fakehost.GraphicsScenarios; "" remembers what was set up).
+	FakeGraphics string
 	// HTTPSAddr is the listener with Yard's own certificate (YARD_HTTPS_ADDR). Unset means :7443; set but empty
 	// turns it off, which development and the CI smoke test use.
 	HTTPSAddr string
@@ -132,7 +133,7 @@ func Load(lookup func(string) (string, bool)) Config {
 	}
 	if strings.EqualFold(get("YARD_HOST"), string(HostFake)) {
 		cfg.Host = HostFake
-		cfg.FakeCompassGPU = flag(get("YARD_FAKE_COMPASS_GPU"))
+		cfg.FakeGraphics = strings.ToLower(get("YARD_FAKE_GRAPHICS"))
 		if u, err := url.Parse(get("YARD_FAKE_COMPASS_URL")); err == nil && u.Scheme == "http" && isLoopbackHost(u.Hostname()) {
 			cfg.FakeCompassURL, cfg.FakeCompassToken = strings.TrimRight(u.String(), "/"), get("YARD_FAKE_COMPASS_TOKEN")
 		}

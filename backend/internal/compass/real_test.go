@@ -49,8 +49,8 @@ func TestRealDocker(t *testing.T) {
 		svc = New(app, sealer, r, Options{Dir: dir, Image: image, Engine: cli, Exec: cli,
 			Run: hostexec.NewLocal(hostexec.Options{Allow: hostexec.Allowlist{"docker": {Path: bin}}}),
 			GPU: func(ctx context.Context) GPU {
-				info, _ := cli.Info(ctx)
-				return DetectGPU(os.DirFS("/sys"), os.DirFS("/proc"), info.Runtimes)
+				on := os.Getenv("YARD_COMPASS_REAL_GPU") == "1"
+				return GPU{Present: on, Usable: on}
 			}})
 		svc.SetSuite(fs)
 		app.OnServe().BindFunc(func(se *core.ServeEvent) error { return se.Next() })

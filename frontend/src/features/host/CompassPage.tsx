@@ -1,6 +1,6 @@
 /**
  * @file CompassPage.tsx
- * @description Host › Compass: the local AI companion for the apps. Its settings are Frameer's settings kit's (the page frame at the stage's width, groups of rows, switches, the danger zone); below them is its insight. One switch turns it on (off until the owner does); then the page shows where it is (starting, getting its models, ready, not running), what it runs on, its version and uptime, and, once Compass answers, what it uses and does: tiles and charts over a range (CPU and memory per process, the card, requests, latency, the queue), a table per function and per app over a window, the processes with their memory split, the card's readings, each model with its download, the disk split, and the version with its updates and release notes. The installed suite apps keep their own switch. A failed start is said in plain words next to Start again; an app whose compose file could not be connected says why. It reads the status every 2 s while something moves (30 s otherwise), the insight every 10 s and the history every minute.
+ * @description Host › Compass: the local AI companion for the apps. Its settings are Frameer's settings kit's (the page frame at the stage's width, groups of rows, switches, the danger zone); below them is its insight. One switch turns it on (off until the owner does); then the page shows where it is (starting, getting its models, ready, not running), what it runs on, its version and uptime, and, once Compass answers, what it uses and does: tiles and charts over a range (CPU and memory per process, the card, requests, latency, the queue), a table per function and per app over a window, the processes with their memory split, the card's readings, each model with its download, the disk split, and the version with its updates and release notes. The installed suite apps keep their own switch. A failed start is said in plain words next to Start again; an app whose compose file could not be connected says why. A graphics card that is not used yet has a row with its state and the one thing to do about it (graphics/). It reads the status every 2 s while something moves (30 s otherwise), the insight every 10 s and the history every minute.
  * Used by: the /host/compass route.
  */
 import { useEffect } from 'react';
@@ -24,6 +24,9 @@ import { CompassCharts, CompassTiles } from './compass/CompassOverview';
 import { CompassCard, CompassProcesses } from './compass/CompassProcesses';
 import { CompassRemove, CompassUpdates } from './compass/CompassUpdates';
 import { FEATURE } from './compass/compassText';
+import { GraphicsDialogs, GraphicsNote, GraphicsRow } from './graphics/GraphicsParts';
+import { needsWords } from './graphics/graphicsText';
+import { useGraphics } from './graphics/useGraphics';
 
 const RANGES: { value: MetricsRange; label: string }[] = [
   { value: '1h', label: '1h' },
@@ -45,7 +48,7 @@ const STATE: Record<CompassStatus['state'], { tone: StatusTone; word: string }> 
 const FIRST_DOWNLOAD = '4.6 GB';
 
 function RunsOn({ status, insight }: { status: CompassStatus; insight: CompassInsight | null }) {
-  const card = status.gpu.present && status.gpu.runtime;
+  const card = status.gpu.usable;
   return (
     <span className="inline-flex items-center gap-1.5 text-[13px] text-[var(--ink-2)]" data-testid="compass-device">
       <LineIcon name="cpu" size={15} />
@@ -97,6 +100,7 @@ function AppRow({ app, on }: { app: CompassApp; on: boolean }) {
 export function CompassPage() {
   const { status, error, busy, load, setOn, update, remove } = useCompassStore();
   const { insight, history, trends, range, window, setRange, setWindow, loadInsight, loadHistory, error: insightError } = useCompassInsightStore();
+  const graphics = useGraphics();
   const moving = isMoving(status);
   const phone = useNarrowWindow(768);
   const running = status?.on === true && status.state !== 'off' && status.state !== 'stopped';
@@ -135,14 +139,14 @@ export function CompassPage() {
             title="Compass"
             action={shown && !phone ? <Segmented label="Chart range" options={RANGES} value={range} onChange={(v) => void setRange(v)} /> : undefined}
             foot={
-              (on && status.error && !status.job) || (status.gpu.present && !status.gpu.runtime) ? (
+              (on && status.error && !status.job) || needsWords(graphics) ? (
                 <span className="flex flex-col gap-1">
                   {on && status.error && !status.job ? (
                     <span data-testid="compass-error" role="status">
                       {status.error}
                     </span>
                   ) : null}
-                  {status.gpu.present && !status.gpu.runtime ? <span data-testid="compass-gpu-note">The {status.gpu.name} is here, but Docker cannot use it yet: install the NVIDIA container toolkit.</span> : null}
+                  {graphics && needsWords(graphics) ? <GraphicsNote status={graphics} /> : null}
                 </span>
               ) : undefined
             }
@@ -175,11 +179,12 @@ export function CompassPage() {
                 testId="compass-state"
               />
             ) : null}
+            <GraphicsRow status={graphics} />
           </Group>
 
           {shown ? (
             <>
-              <CompassTiles insight={shown} history={history} compact={phone} />
+              <CompassTiles insight={shown} history={history} compact={phone} card={status.gpu.present} />
               {phone ? <Segmented label="Chart range" options={RANGES} value={range} onChange={(v) => void setRange(v)} fillOnPhone /> : null}
               <CompassCharts insight={shown} history={history} />
               <CompassFunctions insight={shown} trends={trends} window={window} onWindow={(w) => void setWindow(w)} compact={phone} />
@@ -216,6 +221,7 @@ export function CompassPage() {
           ) : null}
         </>
       ) : null}
+      <GraphicsDialogs />
     </SettingsPage>
   );
 }

@@ -43,6 +43,9 @@ type Host struct {
 	Registry http.RoundTripper
 	// FakeMounts lists the filesystems the example box mounted after it started; nil on a real host.
 	FakeMounts func() []fakehost.Mounted
+	// FakeGraphics is the example box's graphics card, and FakeBoot makes the box look freshly restarted; nil on a real host.
+	FakeGraphics *fakehost.Graphics
+	FakeBoot     func()
 }
 
 // Close releases the D-Bus connection.
@@ -106,10 +109,30 @@ func openFake(app core.App, cfg config.Config, now func() time.Time) (*Host, err
 	if err := box.UseAccounts(root); err != nil {
 		return nil, fmt.Errorf("fake host accounts: %w", err)
 	}
+	bus := sysbus.NewFake(sysbus.Options{Audit: busAudit(app), Confirm: busConfirm(tokens)})
+	slow := time.Duration(0)
+	if cfg.Dev {
+		// Long enough to see a setup run.
+		slow = 8 * time.Second
+	}
+	running, err := box.Graphics.Use(root, cfg.FakeGraphics, slow)
+	if err != nil {
+		return nil, fmt.Errorf("fake host graphics: %w", err)
+	}
+	boot := func() {
+		box.Graphics.Boot()
+		bus.Boot(now())
+	}
+	if running {
+		boot()
+	}
 	return &Host{
+		FakeGraphics: box.Graphics,
+		FakeBoot:     boot,
+
 		Exec:       box.Exec,
 		Local:      box.Local,
-		Bus:        sysbus.NewFake(sysbus.Options{Audit: busAudit(app), Confirm: busConfirm(tokens)}),
+		Bus:        bus,
 		Shell:      box.Exec,
 		Docker:     box.Docker,
 		FS:         fsys,

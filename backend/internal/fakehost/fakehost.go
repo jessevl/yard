@@ -24,6 +24,8 @@ type Box struct {
 	Disks *DiskBox
 	// Accounts is the box's user database, set by UseAccounts.
 	Accounts *Accounts
+	// Graphics is the box's NVIDIA card and what apt does for it.
+	Graphics *Graphics
 	now      func() time.Time
 	// The fake D-Bus is sysbus.NewFake; internal/host pairs it with this box.
 }
@@ -42,7 +44,8 @@ func New(now func() time.Time, opts hostexec.Options) *Box {
 		return hostexec.Answer{}, c.Name == "testparm" || c.Name == "smbcontrol"
 	})
 	installApt(ex)
+	card := newGraphics(ex)
 	ex.Chain(journalHandler(now))
 	d := newDocker(now)
-	return &Box{Exec: ex, Disks: db, Docker: d, Local: newLocal(d, hostexec.Options{Audit: opts.Audit}), now: now}
+	return &Box{Exec: ex, Disks: db, Docker: d, Graphics: card, Local: newLocal(d, hostexec.Options{Audit: opts.Audit}), now: now}
 }

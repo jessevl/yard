@@ -194,7 +194,13 @@ func (s *System) UnitStatus(ctx context.Context, unit string) (UnitStatus, error
 		v, _ := props[k].Value().(string)
 		return v
 	}
+	// ActiveEnterTimestamp is in microseconds since the epoch, 0 for never.
+	var since time.Time
+	if usec, _ := props["ActiveEnterTimestamp"].Value().(uint64); usec > 0 {
+		since = time.UnixMicro(int64(usec)).UTC()
+	}
 	return UnitStatus{
+		Since:         since,
 		Name:          unit,
 		Description:   str("Description"),
 		LoadState:     str("LoadState"),

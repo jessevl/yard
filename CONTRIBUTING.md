@@ -27,6 +27,7 @@ Frameer, the UI kit, is the submodule `frontend/frameer`. If it is empty, run `g
 | `YARD_HTTPS_ADDR` | Default `:7443`; empty turns it off |
 | `YARD_HOST_ROOT` | Where the host's root is mounted, default `/host` |
 | `YARD_SECRET_KEY_FILE` | The path of the key that seals secrets |
+| `YARD_FAKE_GRAPHICS` | Where the example box's graphics card starts, see [graphics.md](docs/api/graphics.md#on-the-example-box) |
 | `YARD_LOOP_DISKS` | Lists loop devices as disks, for the host suite |
 | `YARD_ALLOW_ADMIN_UI` | Exposes PocketBase's dashboard outside development. Leave it off |
 | `YARD_DEV_IMAGES`, `YARD_SUITE_REGISTRY` | See [Testing unreleased suite apps](#testing-unreleased-suite-apps) |

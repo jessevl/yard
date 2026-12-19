@@ -143,9 +143,9 @@ func (b *DiskBox) install(ex *hostexec.Fake) {
 		case "umount":
 			return b.umount(last(c.Args)), true
 		case "apt-get":
-			// Only `install` is the disk box's; update, simulations and upgrades belong to the apt handler behind it
+			// Only `install` is the disk box's, but not the graphics card's; update, simulations and upgrades belong to the apt handler behind it
 			// (answering them here hid the pending updates on the example box).
-			if len(c.Args) > 0 && c.Args[0] == "install" {
+			if len(c.Args) > 0 && c.Args[0] == "install" && !strings.Contains(c.Line(), "nvidia") {
 				b.smartInstalled = true
 				return hostexec.Answer{Stdout: "done\n"}, true
 			}

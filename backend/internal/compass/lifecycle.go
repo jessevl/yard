@@ -83,13 +83,13 @@ func (s *Service) writeCompose(st stored, gpu bool) (bool, error) {
 // pull fetches the image first (Update; never an image built on this box).
 func (s *Service) start(ctx context.Context, j *jobs.Job, actor string, st stored, pull bool) error {
 	g := s.gpu(ctx)
-	image := s.image(st, g.Usable())
-	if g.Usable() {
+	image := s.image(st, g.Usable)
+	if g.Usable {
 		j.Logf("Compass runs on the %s.", g.Name)
 	} else {
 		j.Logf("Compass runs on the processor.")
 	}
-	if _, err := s.writeCompose(st, g.Usable()); err != nil {
+	if _, err := s.writeCompose(st, g.Usable); err != nil {
 		return err
 	}
 	if pull && !s.localImage() {
@@ -99,7 +99,20 @@ func (s *Service) start(ctx context.Context, j *jobs.Job, actor string, st store
 		}
 	}
 	j.Progress(40, "Starting Compass")
-	if err := s.compose(ctx, actor, "up", "-d", "--remove-orphans"); err != nil {
+	err := s.compose(ctx, actor, "up", "-d", "--remove-orphans")
+	if err != nil && g.Usable && cardRefused(err) {
+		// A card is never required: Compass runs without it, and the page says what the card needs.
+		j.Logf("Docker did not hand over the card: %v", err)
+		j.Logf("Compass starts on the processor instead.")
+		if s.opts.CardRefused != nil {
+			s.opts.CardRefused()
+		}
+		if _, err := s.writeCompose(st, false); err != nil {
+			return err
+		}
+		err = s.compose(ctx, actor, "up", "-d", "--remove-orphans")
+	}
+	if err != nil {
 		return err
 	}
 	// A new container is on its own network only: the apps' networks are joined again.
@@ -296,7 +309,7 @@ func (s *Service) Update(actor, ip string) (string, error) {
 // the new image never arrived: the container already is that one).
 func (s *Service) restore(ctx context.Context, actor string, st stored) {
 	g := s.gpu(ctx)
-	if _, err := s.writeCompose(st, g.Usable()); err != nil {
+	if _, err := s.writeCompose(st, g.Usable); err != nil {
 		s.app.Logger().Warn("compass: write the file back", "error", err)
 		return
 	}
@@ -389,7 +402,7 @@ func (s *Service) Reconcile(ctx context.Context) {
 		return
 	}
 	g := s.gpu(ctx)
-	want := ComposeFile(s.spec(st, g.Usable()))
+	want := ComposeFile(s.spec(st, g.Usable))
 	have, err := os.ReadFile(s.composePath())
 	if _, berr := s.base(ctx); err == nil && string(have) == want && berr == nil {
 		return

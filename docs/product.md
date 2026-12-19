@@ -120,7 +120,7 @@ Two buttons per route decide the rest:
 
 **Updates** lists pending system updates. Install them now, at a time you pick, or nightly. Security updates are automatic by default and never restart the server by themselves. A restart stops your apps in order and starts them again afterwards. Yard updates Docker itself in the same way. Yard's own update shows the release notes and goes back to the previous version if the new one does not start.
 
-**Compass** is an optional AI companion for the suite apps: small models on this server for summaries, search, voice and faces, with nothing leaving the box. It is off until you switch it on. The first start downloads about 4.6 GB of models. It runs on the processor, or on an NVIDIA card when Docker can use one. Each app has its own switch.
+**Compass** is an optional AI companion for the suite apps: small models on this server for summaries, search, voice and faces, with nothing leaving the box. It is off until you switch it on. The first start downloads about 4.6 GB of models. It runs on the processor, or on an NVIDIA card (GTX 16, RTX or newer). On Ubuntu, "Set up graphics card" installs the driver and what Docker needs; the server then needs a restart, and Yard leaves the moment to you. On Debian you install these yourself. Each app has its own switch.
 
 The other pages cover name, time and language, hardware, services, logs, power and scheduled restarts. **Terminal** opens a shell on the server as yourself. Yard records that a session opened and closed, never the keystrokes.
 

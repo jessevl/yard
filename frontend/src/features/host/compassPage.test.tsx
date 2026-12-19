@@ -1,6 +1,6 @@
 /**
  * @file compassPage.test.tsx
- * @description Settings, Compass against a mocked API: off by default with the download size, the switch sending on, the loading meters with their words, the card Docker cannot use said in one line, the apps with their switches and connection, a failed start said in plain words with Start again, an app that could not be connected with its reason, and Remove behind a confirmation whose box (unticked at first) decides whether the models go.
+ * @description Settings, Compass against a mocked API: off by default with the download size, the switch sending on, the loading meters with their words, the apps with their switches and connection, a failed start said in plain words with Start again, an app that could not be connected with its reason, and Remove behind a confirmation whose box (unticked at first) decides whether the models go.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,7 @@ import { useCompassStore } from '@/stores/compassStore';
 import { CompassPage } from './CompassPage';
 
 const api = vi.hoisted(() => ({
+  getGraphics: vi.fn(() => Promise.resolve({ state: 'none', message: '', card: null, driver: { running: '', installed: '' }, toolkit: false, canSetUp: false, job: null })),
   getCompass: vi.fn(),
   setCompassOn: vi.fn(),
   setCompassApp: vi.fn(),
@@ -22,7 +23,7 @@ vi.mock('@/api', async (importOriginal) => ({ ...(await importOriginal<typeof im
 
 function status(patch: Partial<CompassStatus> = {}): CompassStatus {
   return {
-    on: false, installed: false, state: 'off', version: '0.1.0', gpu: { present: false, runtime: false }, models: {}, tasks: 0, loading: [],
+    on: false, installed: false, state: 'off', version: '0.1.0', gpu: { present: false, usable: false }, models: {}, tasks: 0, loading: [],
     apps: [{ id: 'lighthouse', name: 'Lighthouse', on: true, connected: false }], disk: { models: 0, cache: 0 }, ...patch,
   };
 }
@@ -30,7 +31,7 @@ function status(patch: Partial<CompassStatus> = {}): CompassStatus {
 const loading = status({
   on: true, installed: true, state: 'loading', device: 'cpu', models: { faces: 'YuNet', embed_text: 'e5' },
   loading: [{ name: 'text', model: 'Qwen3.5-4B', stage: 'download', progress: 0.42 }, { name: 'voice', model: 'Kokoro', stage: 'load', progress: 0 }],
-  gpu: { present: true, name: 'NVIDIA RTX A2000 12GB', runtime: false },
+  gpu: { present: true, name: 'NVIDIA RTX A2000 12GB', usable: false },
   apps: [
     { id: 'lighthouse', name: 'Lighthouse', on: true, connected: true, lastUsed: new Date().toISOString() },
     { id: 'drift', name: 'Drift', on: false, connected: false },
@@ -58,7 +59,7 @@ describe('CompassPage', () => {
     await waitFor(() => expect(api.setCompassOn).toHaveBeenCalledWith(true));
   });
 
-  it('shows the models on their way, the card note and the apps', async () => {
+  it('shows the models on their way and the apps', async () => {
     api.getCompass.mockResolvedValue(loading);
     render(<CompassPage />);
     const models = await screen.findByRole('region', { name: 'Models' });
@@ -67,7 +68,6 @@ describe('CompassPage', () => {
     expect(within(models).getByText('Loading…')).toBeInTheDocument();
     expect(screen.getByText('Getting its models')).toBeInTheDocument();
     expect(screen.getByTestId('compass-device')).toHaveTextContent('Runs on the processor');
-    expect(screen.getByTestId('compass-gpu-note')).toHaveTextContent('The NVIDIA RTX A2000 12GB is here, but Docker cannot use it yet');
     const apps = screen.getByRole('region', { name: 'Apps' });
     expect(within(apps).getByText('1 connected')).toBeInTheDocument();
     expect(within(apps).getByText(/^Connected · last asked/)).toBeInTheDocument();
@@ -78,10 +78,10 @@ describe('CompassPage', () => {
   });
 
   it('runs on the card when Docker can use it', async () => {
-    api.getCompass.mockResolvedValue(status({ ...loading, state: 'ready', loading: [], gpu: { present: true, name: 'NVIDIA RTX A2000 12GB', runtime: true }, tasks: 13 }));
+    api.getCompass.mockResolvedValue(status({ ...loading, state: 'ready', loading: [], gpu: { present: true, name: 'NVIDIA RTX A2000 12GB', usable: true }, tasks: 13 }));
     render(<CompassPage />);
     expect(await screen.findByTestId('compass-device')).toHaveTextContent('Runs on the NVIDIA RTX A2000 12GB');
-    expect(screen.queryByTestId('compass-gpu-note')).toBeNull();
+    expect(screen.queryByTestId('row-graphics')).toBeNull();
     expect(screen.getByText('Ready')).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Models' })).toBeNull();
   });
