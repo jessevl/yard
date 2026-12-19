@@ -64,8 +64,9 @@ An app part inside a folder in the JSON (`inFolder` is absent on every other par
 
 ## Sentences
 
-`ifLost` is written by a pure function in three groups: what comes back from a backup (any part with a backup that has run,
-even a stale or failing one, from its newest success), what is lost, and what is lost by your choice. The time reads
+`ifLost` groups parts by the time of each part's last successful backup, even when a job is stale or failing.
+Parts with the same time label share a sentence, in the order they appear on the disk.
+The last sentences say what is lost and what is lost by your choice. The time reads
 "last night's backup" (a success in the last 18 hours that started between 22:00 and 06:00 server time), "today's backup",
 "yesterday's backup" or "the backup from N days ago". Names: "Drift's files", "the Family share", a folder's name.
 A disk with no parts of note says "Nothing Yard manages is on this disk."

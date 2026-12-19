@@ -181,6 +181,20 @@ func TestExampleSentence(t *testing.T) {
 	}
 }
 
+func TestIfLostGroupsPartsByTheirOwnBackupTime(t *testing.T) {
+	parts := []Part{
+		{Kind: KindApp, who: "Drift's files", plural: true, Backup: Backup{State: StateCovered, Last: night}},
+		{Kind: KindShare, who: "the Family share", Backup: Backup{State: StateStale, Last: at("2026-11-05T03:00:00Z")}},
+		{Kind: KindFolder, who: "Mail", Backup: Backup{State: StateFailing, Last: at("2026-11-08T02:00:00Z")}},
+		{Kind: KindFolder, who: "Archive", Backup: Backup{State: StateFailing}},
+		{Kind: KindFolder, who: "Media", Backup: Backup{State: StateSkipped}},
+	}
+	want := "Drift's files and Mail come back from last night's backup. The Family share comes back from the backup from 3 days ago. Archive is lost. Media is lost by your choice."
+	if got := IfLost(parts, now); got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 func TestOtherClampedAndMeasuredUnknown(t *testing.T) {
 	in := oneDisk(night, false)
 	in.Disks[0].Used = 1 * GB // less than the parts: clamp, no negative "other"
