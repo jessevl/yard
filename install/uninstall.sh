@@ -6,9 +6,10 @@
 #   sh uninstall.sh            remove yard and yard-proxy; keep /srv/yard, so install.sh brings it all back
 #   sh uninstall.sh --purge    also delete /srv/yard (Yard's database, keys, app files and app data stored there)
 #
-# Apps keep running, and so does Compass (yard-compass), which they use for AI; --purge removes Compass too. Apps are
-# plain compose projects under /srv/yard/apps. Docker stays installed and held. Host
-# changes Yard made (people, shares, mounts) stay too; undo them in Yard first if you want them gone.
+# Without --purge the apps keep running, and so does Compass (yard-compass), which they use for AI: apps are plain
+# compose projects under /srv/yard/apps. --purge removes Compass and those apps too, because their files go. Docker
+# stays installed and held. Host changes Yard made (people, shares, mounts) and app files in folders outside /srv/yard
+# stay; undo them in Yard first if you want them gone.
 set -eu
 
 DATA=/srv/yard
@@ -25,7 +26,7 @@ for arg in "$@"; do
   case "$arg" in
     --purge) purge=1 ;;
     -h | --help)
-      sed -n '5,11p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'
+      sed -n '5,12p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *) die "unknown argument $arg (see --help)" ;;
@@ -37,7 +38,7 @@ done
 if [ "$purge" = 1 ]; then
   # Read from the terminal, not stdin: this script may itself be piped in through curl.
   [ -r /dev/tty ] || die "--purge needs a terminal to confirm on"
-  say "This deletes $DATA: Yard's database, its secret key, and every app's files and data stored there."
+  say "This removes the apps Yard runs and deletes $DATA: Yard's database, its secret key, and every app's files and data stored there."
   say "It can't be undone. Type 'delete $DATA' to go on:"
   printf '> '
   read -r answer </dev/tty || answer=""
@@ -54,6 +55,20 @@ if command -v docker >/dev/null 2>&1; then
       say "Removed the $c container"
     fi
   done
+  if [ "$purge" = 1 ]; then
+    # An app's files are in $DATA, so its containers and networks go with them. Compose projects elsewhere stay.
+    projects=$(docker ps -a --format '{{.Label "com.docker.compose.project"}} {{.Label "com.docker.compose.project.working_dir"}}' |
+      while read -r project dir; do
+        case "$dir" in "$DATA"/apps/*) printf '%s\n' "$project" ;; esac
+      done | sort -u)
+    for p in $projects; do
+      docker ps -aq --filter "label=com.docker.compose.project=$p" | xargs -r docker rm -f >/dev/null
+      docker network ls -q --filter "label=com.docker.compose.project=$p" | xargs -r docker network rm >/dev/null 2>&1 || true
+      say "Removed the app $p"
+    done
+    # The networks Yard made for its apps to find each other.
+    docker network ls -q --filter "label=yard.managed=true" | xargs -r docker network rm >/dev/null 2>&1 || true
+  fi
 else
   say "Docker isn't installed; no containers to remove"
 fi
