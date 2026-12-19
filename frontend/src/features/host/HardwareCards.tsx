@@ -115,7 +115,7 @@ export function MemoryCard({ hardware, sample, apps }: { hardware: HostHardware;
   );
 }
 
-/** `nvidia` is the status of the NVIDIA card Yard looks after; only the card in its slot shows it. */
+/** A card without /dev/dri nodes has nothing to list for `devices:`; for the NVIDIA card its own state says whether apps can use it. `nvidia` is the status of the NVIDIA card Yard looks after; only the card in its slot shows it. */
 export function GraphicsCard({ gpu, apps, nvidia }: { gpu: HostHardware['gpus'][number]; apps: readonly App[]; nvidia?: GraphicsStatus | null }) {
   // The apps' compose files carry no list of devices; `gpu` says the app asks for one.
   const users = apps.filter((a) => a.gpu);
@@ -124,21 +124,23 @@ export function GraphicsCard({ gpu, apps, nvidia }: { gpu: HostHardware['gpus'][
   return (
     <section aria-label="Graphics" className={CARD}>
       <CardHead icon={<Monitor className="h-5 w-5" />} title={own?.card?.name ?? `${gpu.vendor || gpu.vendorId} graphics`} sub={`${driver} · ${gpu.slot}`} />
-      <Facts>
-        <Fact label="For apps">{gpu.nodes.length > 0 ? <span className="font-mono text-[12.5px]">{gpu.nodes.join(', ')}</span> : 'None, no driver is bound'}</Fact>
-        {users.length > 0 ? (
-          <Fact label="Used by">
-            <span className="inline-flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
-              {users.map((a) => (
-                <span key={a.slug} className="inline-flex items-center gap-1.5">
-                  {a.icon ? <AppIcon initials={a.icon.initials} hue={a.icon.hue} size="sm" app={a} /> : null}
-                  {a.name}
-                </span>
-              ))}
-            </span>
-          </Fact>
-        ) : null}
-      </Facts>
+      {own && gpu.nodes.length === 0 ? null : (
+        <Facts>
+          <Fact label="For apps">{gpu.nodes.length > 0 ? <span className="font-mono text-[12.5px]">{gpu.nodes.join(', ')}</span> : 'None, no driver is bound'}</Fact>
+          {users.length > 0 ? (
+            <Fact label="Used by">
+              <span className="inline-flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+                {users.map((a) => (
+                  <span key={a.slug} className="inline-flex items-center gap-1.5">
+                    {a.icon ? <AppIcon initials={a.icon.initials} hue={a.icon.hue} size="sm" app={a} /> : null}
+                    {a.name}
+                  </span>
+                ))}
+              </span>
+            </Fact>
+          ) : null}
+        </Facts>
+      )}
       {own ? <GraphicsFoot status={own} /> : null}
     </section>
   );

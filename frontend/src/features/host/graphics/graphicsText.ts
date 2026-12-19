@@ -10,12 +10,14 @@ import { isSettingUp } from '@/stores/graphicsStore';
 interface GraphicsView {
   tone: StatusTone;
   word: string;
+  /** The word where a phone's row has no room next to the button; the sentence under it says the rest. */
+  short?: string;
   text: string;
   /** The button: what it opens, its words and its full name for a screen reader. */
   action?: { opens: 'setup' | 'log' | 'restart'; label: string; name: string };
 }
 
-const WORD: Record<GraphicsStatus['state'], { tone: StatusTone; word: string }> = {
+const WORD: Record<GraphicsStatus['state'], { tone: StatusTone; word: string; short?: string }> = {
   none: { tone: 'quiet', word: 'None' },
   tooOld: { tone: 'quiet', word: 'Too old' },
   unsupported: { tone: 'quiet', word: 'Set up by hand' },
@@ -23,7 +25,7 @@ const WORD: Record<GraphicsStatus['state'], { tone: StatusTone; word: string }> 
   driverMissing: { tone: 'quiet', word: 'Not set up' },
   toolkitMissing: { tone: 'quiet', word: 'Not set up' },
   notRunning: { tone: 'bad', word: 'Not running' },
-  restart: { tone: 'warn', word: 'Restart needed' },
+  restart: { tone: 'warn', word: 'Restart needed', short: 'Needed' },
   ready: { tone: 'ok', word: 'Ready' },
 };
 
@@ -40,7 +42,7 @@ export function graphicsView(status: GraphicsStatus): GraphicsView {
   }
   if (status.job) {
     const why = status.job.status === 'cancelled' ? 'The setup was cut off before it finished.' : (status.job.error ?? 'The setup did not finish.');
-    return { tone: 'bad', word: 'Setup failed', text: why, action: status.canSetUp ? { opens: 'setup', label: 'Try again', name: `Try again: ${NAME.toLowerCase()}` } : undefined };
+    return { tone: 'bad', word: 'Setup failed', short: 'Failed', text: why, action: status.canSetUp ? { opens: 'setup', label: 'Try again', name: `Try again: ${NAME.toLowerCase()}` } : undefined };
   }
   const view: GraphicsView = { ...WORD[status.state], text: status.message };
   if (status.state === 'restart') view.action = { opens: 'restart', label: 'Restart…', name: 'Restart… the server' };

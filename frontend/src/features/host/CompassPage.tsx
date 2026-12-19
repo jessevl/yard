@@ -179,7 +179,7 @@ export function CompassPage() {
                 testId="compass-state"
               />
             ) : null}
-            <GraphicsRow status={graphics} />
+            <GraphicsRow status={graphics} compact={phone} />
           </Group>
 
           {shown ? (

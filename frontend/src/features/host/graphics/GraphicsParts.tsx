@@ -21,7 +21,7 @@ import { graphicsView, needsWords } from './graphicsText';
 const LINK = 'self-start rounded-[4px] font-medium text-[var(--ink-2)] underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--coral-line)] max-sm:min-h-11';
 
 /** The card's row; nothing without a card, or when it simply works. */
-export function GraphicsRow({ status }: { status: GraphicsStatus | null }) {
+export function GraphicsRow({ status, compact }: { status: GraphicsStatus | null; compact: boolean }) {
   const open = useGraphicsStore((s) => s.open);
   if (!status?.card || !needsWords(status)) return null;
   const view = graphicsView(status);
@@ -32,7 +32,7 @@ export function GraphicsRow({ status }: { status: GraphicsStatus | null }) {
       label="Graphics card"
       hint={status.card.name}
       tone={view.tone}
-      status={view.word}
+      status={compact ? (view.short ?? view.word) : view.word}
       action={action?.label}
       actionName={action?.name}
       onAction={action ? () => open(action.opens) : undefined}

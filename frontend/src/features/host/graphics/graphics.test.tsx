@@ -172,6 +172,8 @@ describe('the graphics card in Host › Hardware', () => {
     expect(screen.getByText('NVIDIA RTX A2000')).toBeInTheDocument();
     expect(screen.getByText('Intel graphics')).toBeInTheDocument();
     expect(within(foot).getByText('Not set up')).toBeInTheDocument();
+    // Its own state stands in for the device nodes it does not have.
+    expect(screen.getAllByText('For apps')).toHaveLength(1);
     fireEvent.click(within(foot).getByRole('button', { name: 'Set up… graphics card' }));
     expect(await screen.findByTestId('graphics-setup')).toBeInTheDocument();
   });
