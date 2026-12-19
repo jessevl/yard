@@ -1,6 +1,6 @@
 /**
  * @file SuiteAppStatus.tsx
- * @description What Yard says about an installed suite app: still setting up, "did not start" with Try again (a full deploy of the files Yard wrote, then the claim: usually the image was private and a registry sign-in was missing), "Open <app> to finish its setup" while it holds the one-time link, "Get a new setup link" when the link has expired and the app's claim may still be open, or the way back in once the app is set up. Every suite app has "Reset the admin password" here: none of them can e-mail a reset link under Yard. Yard never learns a password and is never a superuser of an app.
+ * @description What Yard says about an installed suite app: still setting up, "did not start" with Try again (a full deploy of the files Yard wrote, then the claim), that it has no address when every name Yard would give it is taken, "Open <app> to finish its setup" while it holds the one-time link, "Get a new setup link" when the link has expired and the app's claim may still be open, or the way back in once the app is set up. An app with accounts of its own also has "Reset the admin password"; an app Yard manages has no passwords, so it says to sign in with the Yard account. Yard is never a superuser of an app.
  * Used by: the first-run apps step and the suite section of New app.
  */
 import { useState } from 'react';
@@ -10,7 +10,7 @@ import { AppLink } from '@frameer/shell/AppLink';
 import { ExternalLink } from '@/icons/chrome';
 import { CORAL_BUTTON, OUTLINE_BUTTON } from '@/ui/controls';
 import { ResetAdminPassword } from '@/ui/ResetAdminPassword';
-import { useSuiteStore } from '@/stores/suiteStore';
+import { useSuiteStore, withoutAddress } from '@/stores/suiteStore';
 
 interface Props {
   app: SuiteApp;
@@ -33,6 +33,7 @@ export function SuiteAppStatus({ app, address, link, email = '', detailsLink = t
   const refresh = useSuiteStore((s) => s.refresh);
   const refreshing = useSuiteStore((s) => s.refreshing === app.id);
   const refreshError = useSuiteStore((s) => s.refreshErrors[app.id] ?? '');
+  const noAddress = useSuiteStore((s) => withoutAddress(app.id, s));
   const canRefresh = app.claim === 'expired' || app.claim === 'failed';
 
   if (app.state === 'deploying' || app.claim === 'pending') {
@@ -45,6 +46,21 @@ export function SuiteAppStatus({ app, address, link, email = '', detailsLink = t
   }
   if (app.state === 'failed') {
     return <FailedInstall app={app} detailsLink={detailsLink} />;
+  }
+
+  if (noAddress) {
+    return (
+      <p role="status" className="text-[13px] text-[var(--ink)]">
+        {app.name} runs, but it has no address yet: another device on your network may use its name.{' '}
+        {detailsLink ? (
+          <AppLink href="/network" className="text-[var(--coral-ink)] underline">
+            Give it one under Network
+          </AppLink>
+        ) : (
+          'Give it one under Network, after the setup.'
+        )}
+      </p>
+    );
   }
 
   return (
@@ -74,16 +90,18 @@ export function SuiteAppStatus({ app, address, link, email = '', detailsLink = t
               Open {app.name}
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
-            <button type="button" className={OUTLINE_BUTTON} onClick={() => setResetting(true)}>
-              Reset the admin password
-            </button>
+            {app.managed ? null : (
+              <button type="button" className={OUTLINE_BUTTON} onClick={() => setResetting(true)}>
+                Reset the admin password
+              </button>
+            )}
           </div>
           {refreshError ? (
             <p role="alert" className="text-[13px]" style={{ color: 'var(--hue-red-ink)' }}>
               {refreshError}
             </p>
           ) : null}
-          <p className="text-[12.5px] text-[var(--ink-2)]">If the setup link has expired or the password is lost, reset it here.</p>
+          <p className="text-[12.5px] text-[var(--ink-2)]">{app.managed ? 'Sign in with your Yard account.' : 'If the setup link has expired or the password is lost, reset it here.'}</p>
         </div>
       )}
       {resetting ? <ResetAdminPassword id={app.id} name={app.name} email={email} onClose={() => setResetting(false)} /> : null}
@@ -100,7 +118,7 @@ function FailedInstall({ app, detailsLink }: { app: SuiteApp; detailsLink: boole
   return (
     <div className="flex flex-col gap-2">
       <p className="text-[13px]" style={{ color: 'var(--hue-red-ink)' }}>
-        {app.name} did not start. When its image is private, Yard needs a sign-in for its registry first.
+        {app.name} did not start.
       </p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={CORAL_BUTTON} disabled={busy} aria-busy={trying} onClick={() => void install(app.id)}>

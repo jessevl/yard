@@ -13,7 +13,7 @@ import { INPUT_CLASS, SelectField, TextField } from '@/ui/fields';
 import { UseToggles } from '@/ui/UseToggles';
 import { StepActions, StepFrame } from './StepFrame';
 import { releaseLine, releaseSentence } from '@/lib/releaseText';
-import { diskPlan, filesDisks, hasRelease, startingUse, type DiskPlan } from './disksPlan';
+import { diskPlan, filesDisks, hasRelease, systemStartingUse, type DiskPlan } from './disksPlan';
 
 const CHOICE_LABEL: Record<DiskChoice, string> = {
   keep: 'Keep files and use it',
@@ -78,7 +78,7 @@ export function DisksStep({ onDone, onSkip }: { onDone: () => void; onSkip: () =
       }
       // The system disk is already set up: what it is for changes through the use endpoint, after the rest.
       for (const disk of systemDisks) {
-        const use = systemUse[disk.id] ?? startingUse(disk);
+        const use = systemUse[disk.id] ?? systemStartingUse(disk, plans);
         if (use.length !== disk.use.length || use.some((u) => !disk.use.includes(u))) await client.setUse(disk.id, use);
       }
       // The Files disk with the most free space; with several, the person's pick. Nothing is recorded on it: the pick only
@@ -109,7 +109,7 @@ export function DisksStep({ onDone, onSkip }: { onDone: () => void; onSkip: () =
       <StepFrame title="Your disks" intro="Choose what happens to each disk and where apps keep their files.">
         <FormError message={error} />
         <p className="text-[13.5px] text-[var(--ink)]" data-testid="disks-unavailable">
-          {disks === null ? 'Disks are set up on the Storage page.' : 'There are no other disks to set up. Yard uses the system disk for app data.'}{' '}
+          {disks === null ? 'Disks are set up on the Storage page.' : 'There are no other disks to set up. Yard uses the system disk for app data and files.'}{' '}
           <Link to="/storage" className="text-[var(--coral-ink)] underline">
             Open Storage
           </Link>
@@ -135,7 +135,7 @@ export function DisksStep({ onDone, onSkip }: { onDone: () => void; onSkip: () =
               </b>
               <span className="block text-[12.5px] text-[var(--ink-2)]">The operating system is installed here.{disk.useHint ? ` ${disk.useHint}` : ''}</span>
             </span>
-            <UseToggles use={systemUse[disk.id] ?? startingUse(disk)} system label={`What ${nameOf(disk)} is for`} onChange={(use) => setSystemUse((current) => ({ ...current, [disk.id]: use }))} />
+            <UseToggles use={systemUse[disk.id] ?? systemStartingUse(disk, plans)} system label={`What ${nameOf(disk)} is for`} onChange={(use) => setSystemUse((current) => ({ ...current, [disk.id]: use }))} />
             <span className="flex items-center gap-1.5 text-[12.5px] text-[var(--ink-2)]">
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
               System disk

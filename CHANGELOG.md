@@ -2,6 +2,14 @@
 
 Notes for every version are on [GitHub Releases](https://github.com/jessevl/yard/releases).
 
+## 0.5.9
+
+- **Virtual servers:** a floppy drive, a CD image or a cloud-init drive no longer counts as a disk. Before, Yard then kept the system disk for app data only, and Reel could not be installed.
+- **Two servers on one network:** when another server already answers `drift.local`, the app gets `drift-<server name>.local`. An app without an address says so, instead of linking to the other server.
+- **First-run guide:** the system disk takes files while no other disk does, Continue on "Reaching Yard" sets the local name up, your name and e-mail are asked once, and an app that can't be installed no longer holds back the others.
+- **Setup texts** say that you sign in to the apps with your Yard account.
+- `uninstall.sh --purge` also removes the apps whose files it deletes.
+
 ## 0.5.8 - first public release
 
 - **Apps** from Docker Compose files or a form for one container, with logs, a shell, and Docker pages for containers, images, volumes and networks.

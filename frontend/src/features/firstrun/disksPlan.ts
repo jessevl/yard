@@ -20,6 +20,16 @@ export function startingUse(disk: Pick<SetupDisk, 'suggestedUse' | 'system'>): D
   return disk.system && !use.includes('apps') ? ['apps', ...use] : use;
 }
 
+/**
+ * What the system disk starts as, given the choices for the others: Yard suggests it for app data alone only beside a disk that takes the files.
+ * While no other disk does (all left alone, or for backups), files need it too, or apps that bring files could not be installed.
+ */
+export function systemStartingUse(disk: SetupDisk, plans: Readonly<Record<string, DiskPlan | undefined>>): DiskPurpose[] {
+  const use = startingUse(disk);
+  const filesElsewhere = Object.values(plans).some((p) => p && (p.choice === 'keep' || p.choice === 'format') && p.use.includes('files'));
+  return filesElsewhere || use.includes('files') ? use : [...use, 'files'];
+}
+
 /** The disk was part of a RAID array or LVM group from another system: erasing releases it first. */
 export function hasRelease(disk: Pick<SetupDisk, 'release'>): boolean {
   return Boolean(disk.release && disk.release.arrays.length + disk.release.groups.length > 0);

@@ -1,6 +1,6 @@
 /**
  * @file lastSteps.test.tsx
- * @description Reaching Yard, Host's "Set up Yard" page: the proxy is only started when the person asks and the page lists what was done and skipped and reopens the wizard.
+ * @description Reaching Yard, Host's "Set up Yard" page: the proxy is not started before the person presses something, Continue starts it when nothing was set up, and the page lists what was done and skipped and reopens the wizard.
  */
 import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -84,6 +84,22 @@ describe('ReachStep', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(api.patchWizard).toHaveBeenCalledWith({ steps: { reach: 'done' } });
+    expect(api.applyNetwork).not.toHaveBeenCalled();
+  });
+
+  it('starts the local name on Continue when nothing was set up, and stays when that fails', async () => {
+    api.getNetworkStatus.mockResolvedValue(net());
+    api.applyNetwork.mockRejectedValueOnce(new Error('boom')).mockResolvedValue(undefined);
+    const onDone = vi.fn();
+    render(<ReachStep onDone={onDone} onSkip={() => undefined} />);
+    await screen.findAllByText('orchard.local');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByText('Yard could not start the proxy.')).toBeInTheDocument();
+    expect(onDone).not.toHaveBeenCalled();
+    expect(api.patchWizard).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(api.applyNetwork).toHaveBeenCalledTimes(2);
   });
 });
 describe('HostSetupPage', () => {

@@ -70,7 +70,7 @@ function TokenDialog({ status, onClose }: { status: YardStatus; onClose: () => v
         }}
       >
         <p className="text-[13px] text-[var(--ink-2)]">
-          {needs ? 'Yard’s releases are in a private repository, so Yard needs a token to look for a new version.' : 'Only needed while Yard’s repository is private.'} Make a classic token (it starts with ghp_) with the repo and read:packages scopes: one token reads the release and pulls the image. A fine-grained token (github_pat_…) is refused by ghcr.io for packages. It is stored sealed and never shown again.
+          {needs ? 'Yard’s releases are in a private repository, so Yard needs a token to look for a new version.' : 'Yard’s releases are public, so you only need this for a private fork of Yard.'} Make a classic token (it starts with ghp_) with the repo and read:packages scopes: one token reads the release and pulls the image. A fine-grained token (github_pat_…) is refused by ghcr.io for packages. It is stored sealed and never shown again.
         </p>
         <TextField label="Token" type="password" autoComplete="off" spellCheck={false} value={token} onChange={(e) => setToken(e.target.value)} placeholder={status.tokenSet ? 'Saved. Paste a new one to replace it.' : ''} data-autofocus />
         {token.trim().startsWith('github_pat_') ? (
@@ -232,7 +232,7 @@ export function YardTile() {
           }
         />
       ) : null}
-      <Row line="key" label="GitHub token" hint="Only needed while Yard’s repository is private." value={status.tokenSet ? 'Set' : 'Not set'} onClick={() => setDialog('token')} name="GitHub token…" testId="yard-token" />
+      <Row line="key" label="GitHub token" hint="Only for a private fork of Yard." value={status.tokenSet ? 'Set' : 'Not set'} onClick={() => setDialog('token')} name="GitHub token…" testId="yard-token" />
 
       {dialog === 'notes' && latest ? <NotesDialog latest={latest} onClose={() => setDialog(null)} /> : null}
       {dialog === 'token' ? <TokenDialog status={status} onClose={() => setDialog(null)} /> : null}

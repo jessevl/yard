@@ -176,7 +176,25 @@ describe('DisksStep, what each disk is for', () => {
     await screen.findByText('4 TB Seagate');
     const system = within(screen.getByRole('group', { name: 'What 4 TB Samsung is for' }));
     expect(system.getByRole('button', { name: 'App data' })).toBeDisabled();
+    // The other disk takes the files, and the person wants them here too.
+    fireEvent.change(screen.getByLabelText('What to do'), { target: { value: 'format' } });
+    fireEvent.change(screen.getByLabelText('Type erase to confirm'), { target: { value: 'erase' } });
     fireEvent.click(system.getByRole('button', { name: 'Files' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(c.setUse).toHaveBeenCalledWith('sda', ['apps', 'files']));
+  });
+
+  it('gives the system disk Files too while no other disk takes them', async () => {
+    const c = client([sys(), disk({ id: 'sdb', suggestedUse: ['files'] })]);
+    setDisksClient(c);
+    render(<DisksStep onDone={() => undefined} onSkip={() => undefined} />);
+    await screen.findByText('4 TB Seagate');
+    const files = () => within(screen.getByRole('group', { name: 'What 4 TB Samsung is for' })).getByRole('button', { name: 'Files' });
+    expect(files()).toHaveAttribute('aria-pressed', 'true');
+    // The other disk takes the files: back to Yard's suggestion.
+    fireEvent.change(screen.getByLabelText('What to do'), { target: { value: 'format' } });
+    expect(files()).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.change(screen.getByLabelText('What to do'), { target: { value: 'ignore' } });
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     await waitFor(() => expect(c.setUse).toHaveBeenCalledWith('sda', ['apps', 'files']));
   });

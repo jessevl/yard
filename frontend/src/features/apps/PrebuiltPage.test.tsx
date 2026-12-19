@@ -44,7 +44,7 @@ beforeEach(() => {
   api.listSuite.mockResolvedValue([suiteApp('drift', 'Drift'), suiteApp('harbour', 'Harbour'), suiteApp('lighthouse', 'Lighthouse')]);
   api.listDisks.mockResolvedValue({ disks: [disk('S1', 'system', 'system'), disk('S2', 'data1', 'data')] });
   api.getIdentity.mockResolvedValue({ hostname: 'orchard', prettyName: 'Orchard', timezone: 'Europe/Amsterdam', timezones: [] });
-  api.listAppRoutes.mockResolvedValue({ yardHost: 'orchard.local', routes: [] });
+  api.listAppRoutes.mockResolvedValue({ yardHost: 'orchard.local', routes: ['harbour', 'drift', 'lighthouse', 'reel'].map((id) => ({ id, app: id, host: `${id}.local` })) });
   api.getClaimLink.mockResolvedValue(null);
   api.listMoves.mockResolvedValue([]);
 });

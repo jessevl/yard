@@ -4,8 +4,10 @@
  */
 import type { ReactNode } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { ClientResponseError } from 'pocketbase';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SuiteApp } from '@/api';
+import { useAuthStore } from '@/stores/authStore';
 import { useSuiteStore } from '@/stores/suiteStore';
 import { useWizardStore } from '@/stores/wizardStore';
 import { AppStep } from './AppStep';
@@ -49,7 +51,8 @@ beforeEach(() => {
   useSuiteStore.getState().reset();
   useWizardStore.setState({ loaded: true, finished: false, steps: { ...todo }, draft: null, filesDisk: null, error: null });
   api.getIdentity.mockResolvedValue({ hostname: 'orchard', prettyName: 'Orchard', timezone: 'Europe/Amsterdam', timezones: [] });
-  api.listAppRoutes.mockResolvedValue({ yardHost: 'orchard.local', routes: [] });
+  useAuthStore.setState({ me: null });
+  api.listAppRoutes.mockResolvedValue({ yardHost: 'orchard.local', routes: ['harbour', 'drift', 'lighthouse'].map((id) => ({ id, app: id, host: `${id}.local` })) });
   api.getClaimLink.mockResolvedValue(null);
   api.listRegistries.mockResolvedValue([]);
   api.listDisks.mockResolvedValue({ disks: [] });
@@ -142,7 +145,7 @@ describe('AppStep', () => {
 
   it('shows an install that failed and keeps the choice', async () => {
     api.listSuite.mockResolvedValue(fresh());
-    api.installSuiteApp.mockRejectedValue(new Error('boom'));
+    api.installSuiteApp.mockRejectedValue(new ClientResponseError({ status: 500 }));
     render(<AppStep onDone={() => undefined} onSkip={() => undefined} />);
     fireEvent.click(await screen.findByRole('checkbox', { name: 'Drift' }));
     fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'Jelle' } });
@@ -150,6 +153,50 @@ describe('AppStep', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Install Drift' }));
     expect(await screen.findByText('Yard could not install that.')).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Drift' })).toBeChecked();
+  });
+
+  it('installs the other apps when one fails, and offers that one again beside their links', async () => {
+    const installed = new Set<string>();
+    api.listSuite.mockImplementation(async () => fresh().map((a) => (installed.has(a.id) ? { ...a, installed: true, state: 'deployed', claim: 'ready' as const } : a)));
+    api.installSuiteApp.mockImplementation(async (id: string) => {
+      if (id === 'harbour' && !installed.has('drift')) throw new ClientResponseError({ status: 500 });
+      installed.add(id);
+      return { app: { slug: id }, jobs: { deploy: 'd', claim: 'c' } };
+    });
+    api.getClaimLink.mockImplementation(async (id: string) => ({ url: `https://${id}.local/claim/abc`, expiresAt: new Date(Date.now() + 3_600_000).toISOString() }));
+    useAuthStore.setState({ me: { id: 'u', linuxName: 'jelle', name: 'jelle', email: 'jelle@example.com', role: 'admin', owner: true } });
+    render(<AppStep onDone={() => undefined} onSkip={() => undefined} />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Harbour' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Drift' }));
+    await waitFor(() => expect(screen.getByLabelText('Household name')).toHaveValue('Orchard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Install 2 apps' }));
+    expect(await screen.findByRole('link', { name: /Open Drift to finish its setup/ })).toBeInTheDocument();
+    expect(screen.getByText('Yard could not install that.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again to install Harbour' }));
+    expect(await screen.findByRole('link', { name: /Open Harbour to finish its setup/ })).toBeInTheDocument();
+    expect(screen.queryByText('Yard could not install that.')).not.toBeInTheDocument();
+  });
+
+  it('does not ask for the name and e-mail the Yard account already has', async () => {
+    api.listSuite.mockResolvedValue(fresh());
+    api.installSuiteApp.mockResolvedValue({ app: { slug: 'drift' }, jobs: { deploy: 'd', claim: 'c' } });
+    useAuthStore.setState({ me: { id: 'u', linuxName: 'jelle', name: 'jelle', email: 'jelle@example.com', role: 'admin', owner: true } });
+    render(<AppStep onDone={() => undefined} onSkip={() => undefined} />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Drift' }));
+    expect(screen.queryByLabelText('Your e-mail')).not.toBeInTheDocument();
+    expect(screen.getByText(/You become the admin of each app/)).toHaveTextContent('jelle@example.com');
+    await waitFor(() => expect(screen.getByLabelText('Household name')).toHaveValue('Orchard'));
+    fireEvent.click(screen.getByRole('button', { name: 'Install Drift' }));
+    await waitFor(() => expect(api.installSuiteApp.mock.calls[0]?.[1]).toEqual({ household: { name: 'Orchard', timeZone: 'Europe/Amsterdam' }, admin: { name: 'Jelle', email: 'jelle@example.com' } }));
+  });
+
+  it('never links to an app that has no address: its usual name may be another server', async () => {
+    api.listAppRoutes.mockResolvedValue({ yardHost: 'orchard.local', routes: [] });
+    api.listSuite.mockResolvedValue([app('drift', 'Drift', { installed: true, state: 'deployed', claim: 'ready' })]);
+    api.getClaimLink.mockResolvedValue({ url: 'https://drift.local/claim/abc', expiresAt: new Date(Date.now() + 3_600_000).toISOString() });
+    render(<AppStep onDone={() => undefined} onSkip={() => undefined} />);
+    expect(await screen.findByText(/Drift runs, but it has no address yet/)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Open Drift/ })).not.toBeInTheDocument();
   });
 
   it('can be skipped', async () => {

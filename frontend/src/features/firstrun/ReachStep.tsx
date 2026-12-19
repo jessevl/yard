@@ -1,6 +1,6 @@
 /**
  * @file ReachStep.tsx
- * @description Wizard step 4: how people reach Yard. The local name and HTTPS (starting the proxy and publishing `<host>.local`, with avahi installed by Yard the first time), the certificate to trust on each device, and optionally Tailscale. Everything here is also on the Network page; this step only walks through it once.
+ * @description Wizard step 4: how people reach Yard. The local name and HTTPS (starting the proxy and publishing `<host>.local`, with avahi installed by Yard the first time), the certificate to trust on each device, and optionally Tailscale. Continue starts the local name when nothing was set up yet, because the apps need it. Everything here is also on the Network page; this step only walks through it once.
  * Used by: SetupWizard.
  */
 import { useCallback, useEffect, useState } from 'react';
@@ -71,17 +71,20 @@ export function ReachStep({ onDone, onSkip }: { onDone: () => void; onSkip: () =
   const waitingForSignIn = ts.status?.state === 'NeedsLogin' && ts.authURL !== '';
   useEffect(() => (waitingForSignIn ? useTailscaleStore.getState().watchSignIn() : undefined), [waitingForSignIn]);
 
-  const setUp = async () => {
+  const setUp = async (): Promise<boolean> => {
     setBusy(true);
     setError(null);
+    let started = true;
     try {
       await applyNetwork();
     } catch (reason) {
+      started = false;
       setError(requestErrorMessage(reason, 'Yard could not start the proxy.'));
     } finally {
       setBusy(false);
     }
     await refresh();
+    return started;
   };
 
   const download = async () => {
@@ -100,6 +103,13 @@ export function ReachStep({ onDone, onSkip }: { onDone: () => void; onSkip: () =
   };
 
   const live = Boolean(net?.proxyRunning) && net?.namesSetup.state === 'ready';
+  // Continue without the button still needs names for the apps: it starts them, and they get ready in the background.
+  const untouched = net !== null && !live && !saved && net.namesSetup.state !== 'settingUp' && net.namesSetup.state !== 'failed';
+  const next = async () => {
+    if (untouched && !(await setUp())) return;
+    await mark('reach', 'done');
+    onDone();
+  };
   const status =
     net?.namesSetup.state === 'failed'
       ? { tone: 'bad' as const, icon: 'alert' as const, label: 'Needs attention' }
@@ -197,7 +207,7 @@ export function ReachStep({ onDone, onSkip }: { onDone: () => void; onSkip: () =
           </p>
         ) : null}
       </Block>
-      <StepActions onSkip={onSkip} onContinue={() => void mark('reach', 'done').then(onDone)} />
+      <StepActions onSkip={onSkip} onContinue={() => void next()} busy={busy} busyLabel="Setting up…" />
     </StepFrame>
   );
 }

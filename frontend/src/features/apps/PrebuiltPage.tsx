@@ -11,7 +11,7 @@ import { ExternalLink, Loader2 } from '@/icons/chrome';
 import { placementLine, prebuiltStatus } from '@/lib/prebuiltText';
 import { suiteFormProblem } from '@/lib/suiteForm';
 import { useCatalogueStore } from '@/stores/prebuiltStore';
-import { suiteAddress, useSuiteStore } from '@/stores/suiteStore';
+import { suiteAddress, useSuiteStore, withoutAddress } from '@/stores/suiteStore';
 import { CORAL_BUTTON, OUTLINE_BUTTON } from '@/ui/controls';
 import { ErrorLine, Page, PageHeader } from '@/ui/Page';
 import { MediaGroup } from './media/MediaGroup';
@@ -69,7 +69,7 @@ function Group({ title, id, sub, children }: { title: string; id: string; sub?: 
 
 /** A Yard app: the suite install and setup flow behind a catalogue row. */
 function YardRow({ entry, moves }: { entry: PrebuiltEntry; moves: readonly Move[] | null }) {
-  const { apps, form, hosts, links, installing, installErrors } = useSuiteStore();
+  const { apps, form, hosts, hostsLoaded, links, installing, installErrors } = useSuiteStore();
   const disks = useCatalogueStore((s) => s.disks);
   const [asking, setAsking] = useState(false);
   const [showProblem, setShowProblem] = useState(false);
@@ -80,8 +80,9 @@ function YardRow({ entry, moves }: { entry: PrebuiltEntry; moves: readonly Move[
   const installed = entry.state !== 'not-installed';
   const problem = suiteFormProblem(form);
   const link = links[id];
+  const noAddress = withoutAddress(id, { hosts, hostsLoaded });
   // What needs the person's eye shows without a click: a setup link to open, a failed start, a claim in progress.
-  const open = manage || link !== undefined || app?.state === 'failed' || app?.state === 'deploying' || app?.claim === 'pending';
+  const open = manage || link !== undefined || app?.state === 'failed' || app?.state === 'deploying' || app?.claim === 'pending' || (entry.state === 'running' && noAddress);
   const placement = placementLine(entry.placement);
 
   const start = async () => {
@@ -98,7 +99,7 @@ function YardRow({ entry, moves }: { entry: PrebuiltEntry; moves: readonly Move[
 
   const action = installed ? (
     <div className="flex items-center gap-2">
-      {entry.state === 'running' ? (
+      {entry.state === 'running' && !noAddress ? (
         <a href={suiteAddress(id, hosts)} target="_blank" rel="noreferrer" className={OUTLINE_BUTTON}>
           Open
           <span className="sr-only"> {entry.name}</span>
