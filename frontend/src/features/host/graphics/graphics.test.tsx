@@ -4,8 +4,9 @@
  */
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CompassStatus, GraphicsPlan, GraphicsStatus } from '@/api';
+import type { CompassStatus, GraphicsPlan, GraphicsStatus, HostSample } from '@/api';
 import { useCompassStore } from '@/stores/compassStore';
+import { useHostStore } from '@/stores/hostStore';
 import { useGraphicsStore } from '@/stores/graphicsStore';
 import { useHostSystemStore } from '@/stores/hostSystemStore';
 import { useHostUpdatesStore } from '@/stores/hostUpdatesStore';
@@ -26,6 +27,7 @@ const api = vi.hoisted(() => ({
   restartHost: vi.fn(),
 }));
 vi.mock('@/api', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/api')>()), ...api }));
+vi.mock('@tanstack/react-router', async (importOriginal) => ({ ...(await importOriginal<typeof import('@tanstack/react-router')>()), Link: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a> }));
 vi.mock('@/lib/useTopic', () => ({ useTopic: () => undefined }));
 
 const card = { slot: '0000:01:00.0', deviceId: '0x2531', name: 'NVIDIA RTX A2000' };
@@ -185,5 +187,19 @@ describe('the graphics card in Host › Hardware', () => {
     const foot = screen.getByTestId('graphics-foot');
     expect(foot).toHaveTextContent('Ready');
     expect(within(foot).queryByRole('button')).toBeNull();
+  });
+
+  it('shows the watts the card draws now, without what it does not report', async () => {
+    api.getGraphics.mockResolvedValue(graphics({ state: 'ready', message: 'Apps can use the card.', canSetUp: false, driver: { running: '595.112.07', installed: '595.112.07' }, toolkit: true }));
+    const sample = { cpu: 3, cores: [3], temp: null, load: { one: 0, five: 0, fifteen: 0 }, graphics: { use: 0, memUsed: 5e9, memTotal: 6e9, temp: null, power: 7.6, powerLimit: 70 } } as unknown as HostSample;
+    act(() => useHostStore.setState({ current: sample }));
+    render(<HardwarePage />);
+    await screen.findByText(/NVIDIA driver 595/);
+    const cards = screen.getAllByRole('region', { name: 'Graphics' });
+    expect(cards[0]).not.toHaveTextContent('now');
+    expect(cards[1]).toHaveTextContent('7.6 W');
+    expect(cards[1]).not.toHaveTextContent('Temperature');
+    expect(within(cards[1] as HTMLElement).getByRole('link', { name: 'Resources' })).toHaveAttribute('href', '/resources');
+    act(() => useHostStore.setState({ current: null }));
   });
 });

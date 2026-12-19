@@ -30,5 +30,11 @@ func wireGraphics(se *core.ServeEvent, app core.App, h *host.Host, runner *jobs.
 	}
 	svc := graphics.New(o)
 	svc.Routes(se.Router)
+	ctx, stop := context.WithCancel(context.Background())
+	app.OnTerminate().BindFunc(func(te *core.TerminateEvent) error {
+		stop()
+		return te.Next()
+	})
+	go svc.Watch(ctx)
 	return svc
 }

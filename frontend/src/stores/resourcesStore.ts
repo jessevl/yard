@@ -12,6 +12,7 @@ const MAX_SERIES = 40;
 /** The series the page draws, named after what this host has. */
 export function seriesFor(sample: HostSample | null): string[] {
   const names = ['cpu', 'temp', 'mem_used', 'mem_apps', 'mem_system', 'mem_cache'];
+  if (sample?.graphics) names.push('gpu_use', 'gpu_power', 'gpu_temp');
   if (sample) {
     sample.cores.forEach((_, index) => names.push(`core.${index}`));
     sample.disks.forEach((disk) => names.push(`disk_read.${disk.name}`, `disk_write.${disk.name}`));
@@ -24,6 +25,10 @@ export function seriesFor(sample: HostSample | null): string[] {
 export function sampleValues(sample: HostSample): Record<string, number> {
   const values: Record<string, number> = { cpu: sample.cpu, mem_used: sample.mem.used, mem_apps: sample.mem.apps, mem_system: sample.mem.system, mem_cache: sample.mem.cache };
   if (sample.temp !== null) values.temp = sample.temp;
+  const card = sample.graphics;
+  if (card && card.use !== null) values.gpu_use = card.use;
+  if (card && card.power !== null) values.gpu_power = card.power;
+  if (card && card.temp !== null) values.gpu_temp = card.temp;
   sample.cores.forEach((value, index) => (values[`core.${index}`] = value));
   sample.disks.forEach((disk) => {
     values[`disk_read.${disk.name}`] = disk.read;

@@ -56,7 +56,8 @@ The newest host sample, also pushed on the realtime topic `metrics/host`: every 
   "disks": [ { "name": "sda", "read": 3100000, "write": 900000, "busy": 6.2 } ],
   "temps": [ { "chip": "coretemp", "label": "Package id 0", "value": 52.3 } ],
   "fans": [ { "chip": "it8613", "label": "fan1", "value": 1150 } ],
-  "uptime": 2001600
+  "uptime": 2001600,
+  "graphics": { "use": 0, "memUsed": 5305794560, "memTotal": 6436159488, "temp": 45, "power": 7.6, "powerLimit": 70 }
 }
 ```
 
@@ -69,6 +70,7 @@ The newest host sample, also pushed on the realtime topic `metrics/host`: every 
 | `net` | The primary interface (default route). `interfaces` adds the other physical ones. |
 | `disks` | Whole physical disks; `busy` is the share of time with I/O in flight. |
 | `temps`, `fans` | Every hwmon sensor, for the Resources page. |
+| `graphics` | The NVIDIA card: use (percent), memory (bytes), °C, watts drawn and the limit. A value the card does not report is `null`; the whole field is `null` without a card whose driver runs. Read every 10 s ([graphics.md](graphics.md#power)). |
 
 ## Container readings (`metrics/apps`)
 
@@ -107,7 +109,7 @@ first).
 Defaults: `cpu,mem_used,net_rx,net_tx` for the host, `cpu,mem,net_rx,net_tx` for containers and projects.
 
 Host series: `cpu`, `temp`, `load1`, `load5`, `load15`, `mem_total`, `mem_used`, `mem_apps`, `mem_system`, `mem_cache`,
-`mem_psi` (some avg10), `net_rx`, `net_tx` (primary interface), `disk_read`, `disk_write` (all disks), `storage_used`,
+`mem_psi` (some avg10), `gpu_use`, `gpu_mem`, `gpu_temp`, `gpu_power` (the NVIDIA card), `net_rx`, `net_tx` (primary interface), `disk_read`, `disk_write` (all disks), `storage_used`,
 `storage_size`, and per device `core.<n>`, `net_rx.<if>`, `net_tx.<if>`, `disk_read.<disk>`, `disk_write.<disk>`.
 Container series: `cpu`, `mem`, `net_rx`, `net_tx`.
 

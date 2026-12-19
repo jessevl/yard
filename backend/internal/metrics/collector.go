@@ -40,6 +40,8 @@ type Options struct {
 	Bus sysbus.Bus
 	// Devices lists block devices for joining filesystems to their disks; nil skips the join.
 	Devices func(ctx context.Context) ([]disks.Device, error)
+	// Graphics is the graphics card's newest reading; nil without one. It must answer at once.
+	Graphics func() *GraphicsUse
 	// Fake marks the example box: the summary says so, and an empty store is filled with a year of history.
 	Fake bool
 	// HostEvery and ContainerEvery default to 10 s and 30 s: how often samples are stored.
@@ -254,7 +256,7 @@ func (c *Collector) sampleLive(ctx context.Context) error {
 	}
 	c.mu.Lock()
 	h.Mem = h.Mem.withApps(c.appsMem)
-	h.Temp, h.Temps, h.Fans = c.latest.Temp, c.latest.Temps, c.latest.Fans
+	h.Temp, h.Temps, h.Fans, h.Graphics = c.latest.Temp, c.latest.Temps, c.latest.Fans, c.latest.Graphics
 	c.latest = h
 	c.mu.Unlock()
 	c.broadcast(TopicHost, h)
@@ -342,6 +344,9 @@ func (c *Collector) sampleHost(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	if c.opts.Graphics != nil {
+		h.Graphics = c.opts.Graphics()
+	}
 	fs, fsErr := c.opts.Source.Filesystems(ctx)
 	c.mu.Lock()
 	h.Mem = h.Mem.withApps(c.appsMem)
@@ -404,6 +409,16 @@ func hostPoints(h HostSample, fs []FSUsage) []Point {
 	for _, n := range h.Interfaces {
 		add("net_rx."+n.Name, n.Rx)
 		add("net_tx."+n.Name, n.Tx)
+	}
+	if g := h.Graphics; g != nil {
+		for _, v := range []struct {
+			series string
+			value  *float64
+		}{{"gpu_use", g.Use}, {"gpu_mem", g.MemUsed}, {"gpu_temp", g.Temp}, {"gpu_power", g.Power}} {
+			if v.value != nil {
+				add(v.series, *v.value)
+			}
+		}
 	}
 	if len(fs) > 0 {
 		t := totals(fs)

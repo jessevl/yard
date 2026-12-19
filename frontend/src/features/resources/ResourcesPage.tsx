@@ -1,11 +1,12 @@
 /**
  * @file ResourcesPage.tsx
- * @description Resources: CPU per core, the CPU temperature, memory (used, apps, system, cache), disk I/O per disk and network per interface over 1 h, 24 h, 7 d, 30 d or 1 y, and the temperature and fan sensors the hardware reports. History comes from `/metrics/host`; in the 1 h range `metrics/host` keeps it moving.
+ * @description Resources: CPU per core, the CPU temperature, memory (used, apps, system, cache), the NVIDIA card's power and use, disk I/O per disk and network per interface over 1 h, 24 h, 7 d, 30 d or 1 y, and the temperature and fan sensors the hardware reports. History comes from `/metrics/host`; in the 1 h range `metrics/host` keeps it moving.
  * Used by: the /resources route.
  */
 import { useEffect } from 'react';
 import type { HostSample, MetricsRange, Point } from '@/api';
 import { formatBytes, formatLinkSpeed, formatPercent, formatRate, formatThroughput } from '@/lib/format';
+import { formatWatts } from '@/features/host/compass/compassText';
 import { useTopic } from '@/lib/useTopic';
 import { useResourcesStore } from '@/stores/resourcesStore';
 import { Card, CardHeader } from '@/ui/Card';
@@ -78,6 +79,7 @@ export function ResourcesPage() {
   const cores = current?.cores.map((_, index) => ({ name: `Core ${index + 1}`, points: get(`core.${index}`) })) ?? [];
   const cpu: ChartSeries[] = cores.length > 0 ? cores : [{ name: 'CPU', points: get('cpu') }];
   const hasTemp = get('temp').length > 0;
+  const card = current?.graphics;
 
   return (
     <Page testId="resources-page">
@@ -104,6 +106,19 @@ export function ResourcesPage() {
           {...span}
         />
         {hasTemp ? <ChartCard title="CPU temperature" series={[{ name: 'Package', points: get('temp') }]} format={(v) => `${Math.round(v)} °C`} {...span} /> : null}
+        {card && get('gpu_power').length > 0 ? (
+          <ChartCard
+            title="Graphics card power"
+            meta={card.power === null ? undefined : `${formatWatts(card.power)} now${card.powerLimit === null ? '' : `, at most ${formatWatts(card.powerLimit)}`}`}
+            series={[{ name: 'Drawn', points: get('gpu_power') }]}
+            format={formatWatts}
+            min={0}
+            {...span}
+          />
+        ) : null}
+        {card && get('gpu_use').length > 0 ? (
+          <ChartCard title="Graphics card use" meta={card.temp === null ? undefined : `${Math.round(card.temp)} °C now`} series={[{ name: 'In use', points: get('gpu_use') }]} format={(v) => formatPercent(v, 0)} min={0} max={100} {...span} />
+        ) : null}
         {(current?.disks ?? []).map((disk) => (
           <ChartCard
             key={disk.name}

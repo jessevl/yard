@@ -17,6 +17,7 @@ import (
 	"yard/internal/hostexec"
 	"yard/internal/hostfs"
 	"yard/internal/jobs"
+	"yard/internal/metrics"
 	"yard/internal/sysbus"
 )
 
@@ -50,6 +51,9 @@ type Service struct {
 	// refusedAt is when Docker last refused to hand over the card (Refused). It is kept in memory: a Docker restart
 	// restarts Yard, and after Yard's own restart one more refused start sets it again.
 	refusedAt time.Time
+	// usage is the card's last reading (Watch) and usageAt when it was taken.
+	usage   *metrics.GraphicsUse
+	usageAt time.Time
 	// names caches the cards' names from pci.ids, by device id.
 	names map[string]string
 }

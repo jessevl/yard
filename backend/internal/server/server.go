@@ -126,8 +126,9 @@ func Setup(app core.App, cfg config.Config, version string, frontend fs.FS) {
 			}
 			src = fake
 		}
+		card := wireGraphics(se, app, h, runner)
 		collector, err := metrics.New(app, metrics.Options{
-			DataRoot: cfg.DataRoot, Source: src, Docker: h.Docker, Bus: h.Bus, Fake: h.Fake,
+			DataRoot: cfg.DataRoot, Source: src, Docker: h.Docker, Bus: h.Bus, Fake: h.Fake, Graphics: card.Usage,
 			Devices: func(ctx context.Context) ([]disks.Device, error) { return disks.Inventory(ctx, h.Exec, "system") },
 		})
 		if err != nil {
@@ -173,7 +174,6 @@ func Setup(app core.App, cfg config.Config, version string, frontend fs.FS) {
 		var deployRepaired func(string, bool)
 		suiteSvc := wireDeploy(se, app, runner, h, box, dockerRun, regClient, netw.Routes, cfg.SuiteRegistry, store, appsSvc, intents, &deployRepaired)
 		// Compass, the suite's AI companion: off until the owner switches it on.
-		card := wireGraphics(se, app, h, runner)
 		compassSvc := wireCompass(se, app, cfg, h, runner, box, dockerRun, regClient, suiteSvc, collector.Store(), card)
 		// People reach the suite apps: a changed name or e-mail and a removed person are pushed.
 		if suiteSvc != nil {

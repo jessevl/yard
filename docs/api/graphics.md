@@ -71,11 +71,20 @@ Yard does not change `/etc/docker/daemon.json`. Docker's device driver `nvidia`,
 1. `apt-get update`. A broken source elsewhere on the server does not stop the setup.
 2. When apt does not offer `nvidia-container-toolkit`: write NVIDIA's key (`/usr/share/keyrings/nvidia-container-toolkit-keyring.asc`) and source (`/etc/apt/sources.list.d/nvidia-container-toolkit.list`), and read that source. A file of that name with other content is left alone and fails the setup.
 3. Choose the driver: the newest branch from 580 up that apt offers whole for this kernel. The packages are `nvidia-headless-no-dkms-<branch>-server-open`, `linux-modules-nvidia-<branch>-server-open-<kernel>` and `nvidia-utils-<branch>-server`. `<kernel>` follows the installed kernel package (`generic`, `generic-hwe-24.04`, `oracle`), so kernel updates bring the modules along. The modules are Ubuntu's signed ones: nothing is compiled and Secure Boot accepts them. An installed server driver keeps its branch.
-4. `apt-get install --no-install-recommends --no-remove`. Yard never removes a package for this.
+4. Switch persistence mode on: `/etc/systemd/system/nvidia-persistenced.service.d/yard.conf` ([Power](#power)).
+5. `apt-get install --no-install-recommends --no-remove`. Yard never removes a package for this.
 
 The setup restarts nothing and does not load the new driver: replacing `nouveau` in a running kernel is not safe, and Docker learns about the toolkit only when it starts. The state is then `restart`, and the page offers the normal [restart](host-updates.md). After it, Yard's check at start moves Compass to the card.
 
 Activity: `host.graphics.installed` and `host.graphics.failed`.
+
+## Power
+
+Host > Hardware shows what the card draws now, with its use, memory and temperature; Resources has the power and the use over time. Both work while Compass is off. `graphics.Service.Watch` runs one pinned, read-only `nvidia-smi` query every 10 s; the audit log keeps only the failed ones. The collector puts the answer in the [host sample](metrics.md) as `graphics`.
+
+**Persistence mode.** Without it the driver closes the card when no program has it open. A closed card does not rest: an RTX A2000 draws 27 W closed and 7.5 W open and idle, also with Compass's models loaded. Ubuntu's unit for `nvidia-persistenced` starts it with persistence mode off, so the setup adds a drop-in that switches it on. Yard never opens a closed card to read it: `/proc/driver/nvidia/gpus/<slot>/power` says `?` for one.
+
+**When the card rests at about twice that.** Now and then an RTX A2000 stays at 14 W after a program started on it, with the same clocks and settings as at 7.5 W. Stopping the program does not change that. The card has to be closed and opened again, and a restart of the server does that.
 
 ## On the example box
 

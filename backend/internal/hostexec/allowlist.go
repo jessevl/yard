@@ -21,6 +21,8 @@ type Binary struct {
 	Destructive bool
 	// Check, when set, inspects the arguments and returns an error to refuse them (a binary that is only allowed to run one subcommand).
 	Check func(args []string) error
+	// Frequent entries only read and run every few seconds; a run that worked leaves no audit record.
+	Frequent bool
 	// Interactive entries run only through Starter.Start under a terminal, never through Run.
 	Interactive bool
 }
@@ -36,6 +38,8 @@ func Default() Allowlist {
 		// disks: SMART health, attributes and self-tests (`smartctl -j`, `-t short|long`), and the filesystem UUID after formatting.
 		"smartctl": {Path: "/usr/sbin/smartctl"},
 		"blkid":    {Path: "/usr/sbin/blkid"},
+		// graphics: how busy the NVIDIA card is and what it draws, every ten seconds. Read-only: cardReadingOnly pins the whole argv.
+		"nvidia-smi": {Path: "/usr/bin/nvidia-smi", Frequent: true, Check: cardReadingOnly},
 		// disks: mount and unmount data disks and USB backup disks in the host namespace. Neither destroys data.
 		"mount":  {Path: "/usr/bin/mount"},
 		"umount": {Path: "/usr/bin/umount"},

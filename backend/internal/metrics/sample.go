@@ -24,6 +24,18 @@ type HostSample struct {
 	Temps      []Sensor   `json:"temps"`
 	Fans       []Sensor   `json:"fans"`
 	Uptime     int64      `json:"uptime"` // seconds
+	// Graphics is the NVIDIA card; null without one, or while its driver does not run it.
+	Graphics *GraphicsUse `json:"graphics"`
+}
+
+// GraphicsUse is what a graphics card does. A value the card does not report is null.
+type GraphicsUse struct {
+	Use        *float64 `json:"use"`     // share of time the card computed, 0–100
+	MemUsed    *float64 `json:"memUsed"` // bytes
+	MemTotal   *float64 `json:"memTotal"`
+	Temp       *float64 `json:"temp"`  // °C
+	Power      *float64 `json:"power"` // watts drawn by the whole card
+	PowerLimit *float64 `json:"powerLimit"`
 }
 
 // NetRate is one interface's traffic.

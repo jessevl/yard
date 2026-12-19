@@ -225,6 +225,9 @@ func TestSetupInstallsTheDriverAndTheToolkitThenWaitsForARestart(t *testing.T) {
 	if !slices.Equal(h.fetched, []string{"https://nvidia.github.io/libnvidia-container/gpgkey"}) {
 		t.Errorf("fetched %v", h.fetched)
 	}
+	if got := h.read("etc/systemd/system/nvidia-persistenced.service.d/yard.conf"); !strings.Contains(got, "\nExecStart=\nExecStart=/usr/bin/nvidia-persistenced --user nvidia-persistenced --persistence-mode --verbose\n") {
+		t.Errorf("persistence mode: %q", got)
+	}
 	if _, err := os.Stat(filepath.Join(h.root, "etc/docker/daemon.json")); err == nil {
 		t.Error("the setup wrote Docker's settings")
 	}

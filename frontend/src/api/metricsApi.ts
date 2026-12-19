@@ -45,6 +45,17 @@ export interface HostSample {
   temps: Sensor[];
   fans: Sensor[];
   uptime: number;
+  /** The NVIDIA card now; null without one that runs. A value the card does not report is null. */
+  graphics: GraphicsUse | null;
+}
+
+export interface GraphicsUse {
+  use: number | null;
+  memUsed: number | null;
+  memTotal: number | null;
+  temp: number | null;
+  power: number | null;
+  powerLimit: number | null;
 }
 
 export interface ContainerSample {

@@ -1,5 +1,5 @@
 // @file hostexec.go
-// @description The one gateway for commands on the host (AGENTS.md, Host Safety): commands as argv on an allowlist, destructive ones only with a confirmation token, every run audited.
+// @description The one gateway for commands on the host (AGENTS.md, Host Safety): commands as argv on an allowlist, destructive ones only with a confirmation token, every run audited (a Frequent reading only when it fails).
 // Used by: every package that changes or reads the host (disks, accounts, shares, hostupdates…).
 //
 // Two runners implement Runner: Nsenter (production, runs the host's own binaries in PID 1's namespaces) and Fake
@@ -92,7 +92,7 @@ type Options struct {
 	Allow Allowlist
 	// Confirm checks a confirmation token for a destructive command. Nil refuses every destructive command.
 	Confirm func(token string, c Cmd) bool
-	// Audit receives a record of every run that passed the guard, successful or not. Nil discards them.
+	// Audit receives a record of every run that passed the guard, successful or not, but for successful Frequent ones. Nil discards them.
 	Audit func(AuditRecord)
 }
 
@@ -124,7 +124,7 @@ func guard(o Options, c Cmd) (Binary, error) {
 }
 
 func audit(o Options, c Cmd, started time.Time, res Result, err error) {
-	if o.Audit == nil {
+	if o.Audit == nil || err == nil && o.allowlist()[c.Name].Frequent {
 		return
 	}
 	rec := AuditRecord{Actor: c.Actor, Line: c.Line(), ExitCode: res.ExitCode, Started: started, Duration: time.Since(started)}

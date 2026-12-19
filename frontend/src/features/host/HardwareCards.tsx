@@ -1,17 +1,19 @@
 /**
  * @file HardwareCards.tsx
- * @description The cards at the top of Hardware: the processor (model, cores and threads, current use, temperature with a tick gauge, load), the memory (the Apps, System and Cache split from the host's readings, swap, the app using most) and a graphics card (driver, slot, device nodes, the apps that use it and, for an NVIDIA card, whether apps can use it and what to do about it). A part the readings do not give is left out rather than guessed.
+ * @description The cards at the top of Hardware: the processor (model, cores and threads, current use, temperature with a tick gauge, load), the memory (the Apps, System and Cache split from the host's readings, swap, the app using most) and a graphics card (driver, slot, for an NVIDIA card the watts it draws now, its use, memory and temperature, device nodes, the apps that use it and, for an NVIDIA card, whether apps can use it and what to do about it). A part the readings do not give is left out rather than guessed.
  * Used by: HardwarePage.
  */
 import type { App, GraphicsStatus, HostHardware, HostSample } from '@/api';
 import { formatBytes } from '@/lib/format';
 import { Activity, Database, Monitor } from '@/icons/chrome';
 import { AppIcon } from '@/ui/controls';
+import { Link } from '@tanstack/react-router';
 import { Fact, Facts } from '@frameer/components/ui/Facts';
 import { GlyphTile } from '@frameer/components/ui/GlyphTile';
 import { SegmentBar } from '@frameer/components/ui/SegmentBar';
 import { TickGauge } from '@frameer/components/ui/TickGauge';
 import type { ReactNode } from 'react';
+import { formatWatts } from './compass/compassText';
 import { cpuTemperature } from './cpuTemperature';
 import { GraphicsFoot } from './graphics/GraphicsParts';
 import type { CSSProperties } from 'react';
@@ -116,14 +118,43 @@ export function MemoryCard({ hardware, sample, apps }: { hardware: HostHardware;
 }
 
 /** A card without /dev/dri nodes has nothing to list for `devices:`; for the NVIDIA card its own state says whether apps can use it. `nvidia` is the status of the NVIDIA card Yard looks after; only the card in its slot shows it. */
-export function GraphicsCard({ gpu, apps, nvidia }: { gpu: HostHardware['gpus'][number]; apps: readonly App[]; nvidia?: GraphicsStatus | null }) {
+export function GraphicsCard({ gpu, apps, nvidia, sample }: { gpu: HostHardware['gpus'][number]; apps: readonly App[]; nvidia?: GraphicsStatus | null; sample?: HostSample | null }) {
   // The apps' compose files carry no list of devices; `gpu` says the app asks for one.
   const users = apps.filter((a) => a.gpu);
   const own = nvidia?.card?.slot === gpu.slot ? nvidia : null;
+  const now = own ? sample?.graphics : null;
   const driver = own?.driver.running ? `NVIDIA driver ${own.driver.running}` : gpu.driver ? `Driver ${gpu.driver}` : 'No driver';
   return (
     <section aria-label="Graphics" className={CARD}>
       <CardHead icon={<Monitor className="h-5 w-5" />} title={own?.card?.name ?? `${gpu.vendor || gpu.vendorId} graphics`} sub={`${driver} · ${gpu.slot}`} />
+      {now ? (
+        <>
+          {now.power !== null ? (
+            <p className="text-[22px] font-[650] tabular-nums tracking-[-0.02em] text-[var(--ink)]">
+              {formatWatts(now.power)}
+              <small className="ml-1 text-sm font-medium text-[var(--ink-2)]">now</small>
+            </p>
+          ) : null}
+          {now.power !== null && now.powerLimit !== null ? (
+            <SegmentBar label="Power drawn" total={now.powerLimit} format={formatWatts} segments={[{ id: 'power', label: 'Drawn', value: now.power, color: 'var(--coral)' }]} />
+          ) : null}
+          <Facts>
+            {now.use !== null ? <Fact label="In use">{`${Math.round(now.use)}%`}</Fact> : null}
+            {now.memUsed !== null && now.memTotal !== null ? <Fact label="Memory">{`${formatBytes(now.memUsed)} of ${formatBytes(now.memTotal)}`}</Fact> : null}
+            {now.temp !== null ? (
+              <Fact label="Temperature">
+                <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+                  {Math.round(now.temp)} °C
+                  <TickGauge value={now.temp} />
+                </span>
+              </Fact>
+            ) : null}
+            <Fact label="Over time">
+              <Link to="/resources">Resources</Link>
+            </Fact>
+          </Facts>
+        </>
+      ) : null}
       {own && gpu.nodes.length === 0 ? null : (
         <Facts>
           <Fact label="For apps">{gpu.nodes.length > 0 ? <span className="font-mono text-[12.5px]">{gpu.nodes.join(', ')}</span> : 'None, no driver is bound'}</Fact>

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -46,6 +47,7 @@ type Graphics struct {
 func newGraphics(ex *hostexec.Fake) *Graphics {
 	g := &Graphics{card: true, device: "0x2531"}
 	ex.Chain(g.apt)
+	ex.Chain(g.smi)
 	return g
 }
 
@@ -274,6 +276,16 @@ func (g *Graphics) apt(c hostexec.Cmd) (hostexec.Answer, bool) {
 	return hostexec.Answer{Stdout: out.String()}, true
 }
 
+// smi answers the reading of the card: a quiet one, with a little use now and then.
+func (g *Graphics) smi(c hostexec.Cmd) (hostexec.Answer, bool) {
+	if c.Name != "nvidia-smi" {
+		return hostexec.Answer{}, false
+	}
+	x := float64(time.Now().Unix())
+	use := max(0, 60*math.Sin(x/97)-35)
+	return hostexec.Answer{Stdout: fmt.Sprintf("%.0f, 5060, 6138, %.0f, %.2f, 70.00\n", use, 42+use/3, 7.5+0.15*math.Sin(x/40)+1.6*use)}, true
+}
+
 // Proc is proc with the running driver's files.
 func (g *Graphics) Proc(proc fs.FS) fs.FS {
 	return liveFS(func() fs.FS {
@@ -285,6 +297,7 @@ func (g *Graphics) Proc(proc fs.FS) fs.FS {
 		return overlay(proc, map[string]string{
 			"driver/nvidia/version":                           "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  " + g.running + "  Release Build  (dvs-builder@U22)\n",
 			"driver/nvidia/gpus/" + fakeSlot + "/information": "Model: \t\t NVIDIA RTX A2000\nIRQ:   \t\t 48\nBus Location: \t 0000:01:00.0\n",
+			"driver/nvidia/gpus/" + fakeSlot + "/power":       "Runtime D3 status:          Disabled by default\nVideo Memory:               Active\n",
 		})
 	})
 }

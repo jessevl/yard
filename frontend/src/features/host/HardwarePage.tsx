@@ -4,6 +4,8 @@
  * Used by: the /host/hardware route.
  */
 import { useEffect } from 'react';
+import type { HostSample } from '@/api';
+import { useTopic } from '@/lib/useTopic';
 import { useStorageMap } from '@/lib/useStorageMap';
 import { useAppsStore } from '@/stores/appsStore';
 import { useDisksStore } from '@/stores/disksStore';
@@ -26,6 +28,7 @@ export function HardwarePage() {
   const disks = useDisksStore((s) => s.list?.disks);
   const { map } = useStorageMap();
   const graphics = useGraphics();
+  useTopic<HostSample>('metrics/host', (next) => useHostStore.getState().applySample(next));
   useEffect(() => {
     void loadHardware();
     void useHostStore.getState().load();
@@ -57,7 +60,7 @@ export function HardwarePage() {
                 <p className="text-[12.5px] text-[var(--ink-2)]">No graphics card was found.</p>
               </section>
             ) : (
-              hardware.gpus.map((gpu) => <GraphicsCard key={gpu.slot} gpu={gpu} apps={apps ?? []} nvidia={graphics} />)
+              hardware.gpus.map((gpu) => <GraphicsCard key={gpu.slot} gpu={gpu} apps={apps ?? []} nvidia={graphics} sample={sample} />)
             )}
           </div>
           <DisksSection hardware={hardware} disks={disks ?? []} map={map} />

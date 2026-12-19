@@ -26,6 +26,14 @@ const (
 	toolkitSource = "deb [signed-by=" + toolkitKey + "] https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH) /\n"
 )
 
+// Ubuntu's unit starts NVIDIA's persistence service with persistence switched off. The driver then closes the card
+// whenever no program has it open, and a closed card rests at several times the power of an open one.
+const (
+	persistenceConf = "/etc/systemd/system/nvidia-persistenced.service.d/yard.conf"
+	persistenceText = "# Written by Yard: keeps the graphics card open between uses, so that it rests at its lowest power.\n" +
+		"[Service]\nExecStart=\nExecStart=/usr/bin/nvidia-persistenced --user nvidia-persistenced --persistence-mode --verbose\n"
+)
+
 // NotNow is the answer to a setup that has nothing to do or cannot run; its text is for a person.
 type NotNow struct{ Reason string }
 
@@ -89,6 +97,13 @@ func (s *Service) setUp(ctx context.Context, actor string, j *jobs.Job) error {
 		j.Logf("Installing NVIDIA driver %s and what it needs, with Ubuntu's signed modules for this server's kernel.", p.Driver)
 	}
 	j.Logf("%d packages to download, about %d MB.", p.files, (p.Download+500_000)/1_000_000)
+	// Before the install, so that the restart after it already uses the setting. Without the service it does nothing.
+	if _, err := s.o.FS.MkdirAll(actor, path.Dir(persistenceConf), 0o755, nil); err != nil {
+		return err
+	}
+	if err := s.o.FS.WriteFile(actor, persistenceConf, []byte(persistenceText), 0o644, nil); err != nil {
+		return err
+	}
 	j.Progress(25, "Downloading the packages")
 
 	// apt names each package while it fetches, unpacks and sets it up.
