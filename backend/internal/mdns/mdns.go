@@ -22,6 +22,7 @@ import (
 type Publisher struct {
 	bus   sysbus.Bus
 	addrs func() []netip.Addr
+	ask   func(ctx context.Context, host string, from []netip.Addr) string // queryLAN; tests replace it
 
 	mu    sync.Mutex
 	last  string
@@ -30,7 +31,7 @@ type Publisher struct {
 
 // New returns a Publisher. addrs returns the box's LAN addresses (network.LANAddresses in production).
 func New(bus sysbus.Bus, addrs func() []netip.Addr) *Publisher {
-	return &Publisher{bus: bus, addrs: addrs}
+	return &Publisher{bus: bus, addrs: addrs, ask: queryLAN}
 }
 
 func (p *Publisher) own() []string {
@@ -45,11 +46,14 @@ func (p *Publisher) own() []string {
 // Yard published earlier). Anything else is returned as the answering address.
 func (p *Publisher) Check(ctx context.Context, host string) (string, error) {
 	if p.setup != nil {
-		// Without a running avahi nobody can be asked; the route is saved and the setup job starts when it is published.
+		// Without a running avahi Yard asks the network itself; the setup job starts when the first name is published.
 		p.mu.Lock()
 		_, running, err := p.avahiRunning(ctx)
 		p.mu.Unlock()
 		if err == nil && !running {
+			if addr := p.ask(ctx, host, p.addrs()); addr != "" && !slices.Contains(p.own(), addr) {
+				return addr, nil
+			}
 			return "", nil
 		}
 	}

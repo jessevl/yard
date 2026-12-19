@@ -21,6 +21,7 @@ import (
 	"yard/internal/hostexec"
 	"yard/internal/hostfs"
 	"yard/internal/jobs"
+	"yard/internal/network"
 	"yard/internal/secrets"
 	"yard/internal/suite"
 )
@@ -77,6 +78,9 @@ type Options struct {
 	// Releases is the registry the newest release is looked up in at setup. Nil means the bundled tag is used.
 	Releases Releases
 	Now      func() time.Time
+	// YardHost is the box's own .local name, which the second name of an app is made from (network.AppHosts). Nil leaves
+	// only <app>.local.
+	YardHost func() string
 }
 
 // Service is the media stack.
@@ -111,6 +115,9 @@ func New(app core.App, o Options) (*Service, error) {
 	if o.Client == nil {
 		o.Client = &http.Client{Timeout: 30 * time.Second, Transport: &http.Transport{Proxy: nil}, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	}
+	if o.YardHost == nil {
+		o.YardHost = func() string { return "" }
+	}
 	if o.URL == nil {
 		o.URL = func(id string) string { return fmt.Sprintf("http://127.0.0.1:%d", hostPorts[id]) }
 	}
@@ -123,7 +130,7 @@ func New(app core.App, o Options) (*Service, error) {
 		Owner:     s.ownerNow,
 		Stop:      func(ctx context.Context, id string) error { return s.control(ctx, id, false) },
 		Start:     func(ctx context.Context, id string) error { return s.control(ctx, id, true) },
-		Names:     func(id string) []string { return []string{id + ".local"} },
+		Names:     func(id string) []string { return network.AppHosts(id, o.YardHost()) },
 	}
 	entries, err := catalogue.MediaEntries(s.env)
 	if err != nil {

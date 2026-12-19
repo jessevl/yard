@@ -5,6 +5,7 @@ package suite
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/url"
 	"strings"
@@ -74,6 +75,49 @@ func (s *Service) AppAddress(a App) string {
 		}
 	}
 	return cur
+}
+
+// newAddress is the address an app gets at install: its usual name, or the one FreeHost gives when another server on the
+// network already answers that. The app is told its address before it starts, so the name is picked here and the route
+// follows it (RouteHost).
+func (s *Service) newAddress(ctx context.Context, a App) (string, error) {
+	if s.opts.FreeHost == nil || s.routeLabel(a.ID, "") != "" {
+		return s.AppAddress(a), nil
+	}
+	host, err := s.opts.FreeHost(ctx, a.ID)
+	if errors.Is(err, network.ErrConflict) {
+		return "", &Problem{fmt.Sprintf("Another device on your network already uses the names Yard would give %s. Change this server's name under Host, then try again.", a.Name)}
+	}
+	if err != nil {
+		return "", fmt.Errorf("pick a name for %s: %w", a.Name, err)
+	}
+	if d := s.homeDomain(); d != "" {
+		return "https://" + network.HomeHostOf(host, d), nil
+	}
+	return "https://" + host, nil
+}
+
+// RouteHost is the .local name the route of a suite app should get, so it matches the address the app was given; "" for
+// an app that is not the suite's or that was given an address of its own.
+func (s *Service) RouteHost(slug string) string {
+	a, ok := Find(slug)
+	if !ok {
+		return ""
+	}
+	addr, ok, err := s.deploy.EnvValue(a.ID, a.publicURLVar())
+	if err != nil || !ok {
+		return ""
+	}
+	host := hostOf(addr)
+	if d := s.homeDomain(); d != "" {
+		if label, under := strings.CutSuffix(host, "."+d); under && !strings.Contains(label, ".") {
+			return label + ".local"
+		}
+	}
+	if label := network.HomeLabel(host); label != "" && !strings.Contains(label, ".") {
+		return host
+	}
+	return ""
 }
 
 // addressStale reports whether the app's public address is not the one it should have now.

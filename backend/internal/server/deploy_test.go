@@ -31,6 +31,10 @@ func (f *fakeRoutes) EnsureAppRoute(_ context.Context, actor string, s network.A
 	return network.View{}, f.err
 }
 
+func (f *fakeRoutes) FreeAppHost(_ context.Context, app string) (string, error) {
+	return app + ".local", f.err
+}
+
 func (f *fakeRoutes) RemoveAppRoutes(_ context.Context, actor, app string) error {
 	f.removed = append(f.removed, actor+":"+app)
 	return nil
@@ -54,6 +58,18 @@ func TestAppRoutesUsesTheRealContainerName(t *testing.T) {
 	want := network.AppRouteSpec{App: "drift", Container: "my-drift", Port: 8080}
 	if len(fr.ensured) != 1 || fr.ensured[0] != want || fr.actors[0] != "jelle" {
 		t.Errorf("ensured = %+v by %v", fr.ensured, fr.actors)
+	}
+}
+
+func TestAppRoutesUsesTheNameTheAppWasGiven(t *testing.T) {
+	fr := &fakeRoutes{}
+	r := appRoutes{routes: fr, engine: fakeEngine{cs: []docker.Container{box("drift", "web", "drift-web-1", "running")}},
+		host: func(slug string) string { return slug + "-orchard.local" }}
+	if err := r.AppDeployed(context.Background(), deploy.AppInfo{Slug: "drift", Project: "drift", WebService: "web", WebPort: 80}); err != nil {
+		t.Fatal(err)
+	}
+	if len(fr.ensured) != 1 || fr.ensured[0].Host != "drift-orchard.local" {
+		t.Errorf("ensured = %+v", fr.ensured)
 	}
 }
 

@@ -67,6 +67,9 @@ type Options struct {
 	// HomeDomain returns the home domain ("" when none is set). Set after New with SetHomeDomain, because the network
 	// service is made first but wired to this one later.
 	HomeDomain func() string
+	// FreeHost picks the .local name an app gets at install, when another server on the network already answers the usual
+	// one (network.Service.FreeAppHost). Nil gives every app <id>.local.
+	FreeHost func(ctx context.Context, app string) (string, error)
 	// OfficeCleanup removes what Drift's former document server left outside its files (officeremoved.go): the route
 	// and the volumes. Nil leaves them (tests).
 	OfficeCleanup OfficeCleanup
@@ -212,11 +215,20 @@ func (s *Service) Install(ctx context.Context, actor, ip, id string, req Install
 	if !ok {
 		return InstallResult{}, ErrUnknown
 	}
+	state, exists := s.deploy.State(a.ID)
 	if strings.TrimSpace(req.PublicURL) == "" {
-		req.PublicURL = s.AppAddress(a)
+		if exists {
+			req.PublicURL = s.AppAddress(a)
+		} else {
+			addr, err := s.newAddress(ctx, a)
+			if err != nil {
+				return InstallResult{}, err
+			}
+			req.PublicURL = addr
+		}
 	}
 	body, err := req.validate(a)
-	if state, exists := s.deploy.State(a.ID); exists {
+	if exists {
 		if state != deploy.StateFailed {
 			return InstallResult{}, ErrInstalled
 		}

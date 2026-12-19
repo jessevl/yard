@@ -442,7 +442,7 @@ func (s *Service) auditRoute(actor, action string, in RouteInput) {
 type AppRouteSpec struct {
 	// App is the app's slug; the name becomes <slug>.local unless Host says otherwise.
 	App string
-	// Host overrides the default name; empty means <App>.local.
+	// Host is the .local name to use; empty takes the one FreeAppHost gives.
 	Host string
 	// Container and Port are where the app's web port is: "immich-server", 2283.
 	Container string
@@ -452,15 +452,60 @@ type AppRouteSpec struct {
 // AppRoutes is what the deploy flow needs from this package: "create the route, publish <route>.local".
 // Service implements it; the deploy worker takes the interface so tests can fake it.
 type AppRoutes interface {
-	// EnsureAppRoute creates the app's home route when it has none, and returns the route either way. A name that
-	// something else on the network already answers returns ErrConflict and leaves no route behind; the deploy can
-	// continue and the person picks another name later.
+	// EnsureAppRoute creates the app's home route when it has none, and returns the route either way. When every name
+	// Yard would give is taken it returns ErrConflict and leaves no route behind; the deploy can continue and the
+	// person picks another name later.
 	EnsureAppRoute(ctx context.Context, actor string, spec AppRouteSpec) (View, error)
+	// FreeAppHost is the .local name a new app gets: the first of AppHosts nobody else uses, or ErrConflict.
+	FreeAppHost(ctx context.Context, app string) (string, error)
 	// RemoveAppRoutes deletes every route of the app (when the app is removed).
 	RemoveAppRoutes(ctx context.Context, actor, app string) error
 }
 
 var _ AppRoutes = (*Service)(nil)
+
+// AppHosts are the .local names Yard gives an app, in order: <app>.local, then <app>-<box>.local for a network where
+// another server already answers the first. yardHost is the box's own name (orchard.local).
+func AppHosts(app, yardHost string) []string {
+	hosts := []string{app + ".local"}
+	if box := HomeLabel(yardHost); box != "" {
+		hosts = append(hosts, app+"-"+box+".local")
+	}
+	return hosts
+}
+
+// FreeAppHost is the first of AppHosts that no route here has and nothing else on the network answers. With none free
+// the error is the first name's ErrConflict.
+func (s *Service) FreeAppHost(ctx context.Context, app string) (string, error) {
+	yardHost, err := s.yardHost(ctx)
+	if err != nil {
+		return "", err
+	}
+	var first error
+	for _, host := range AppHosts(app, yardHost) {
+		taken, err := s.hostTaken(host, "")
+		switch {
+		case err != nil:
+			return "", err
+		case taken:
+			err = fmt.Errorf("%w: %s already has a route", ErrConflict, host)
+		case host == yardHost:
+			err = fmt.Errorf("%w: %s is this server's own name", ErrConflict, host)
+		default:
+			err = s.checkName(ctx, host)
+		}
+		if err == nil {
+			return host, nil
+		}
+		if !errors.Is(err, ErrConflict) {
+			return "", err
+		}
+		if first == nil {
+			first = err
+		}
+	}
+	return "", first
+}
 
 // EnsureAppRoute implements AppRoutes.
 func (s *Service) EnsureAppRoute(ctx context.Context, actor string, spec AppRouteSpec) (View, error) {
@@ -472,7 +517,10 @@ func (s *Service) EnsureAppRoute(ctx context.Context, actor string, spec AppRout
 	}
 	host := spec.Host
 	if host == "" {
-		host = spec.App + ".local"
+		var err error
+		if host, err = s.FreeAppHost(ctx, spec.App); err != nil {
+			return View{}, err
+		}
 	}
 	// With a home domain, suite apps are reachable over the tailnet by default.
 	return s.Create(ctx, actor, RouteInput{

@@ -489,8 +489,16 @@ func TestEnsureAppRoute(t *testing.T) {
 	if err != nil || again.ID != v.ID {
 		t.Fatalf("second call made a new route: %+v %v", again, err)
 	}
-	// A name something else answers: ErrConflict and no route, so the deploy can go on.
-	h.names.answered["paperless.local"] = "192.168.1.9"
+	// A name something else answers gives way to one with this server's name in it.
+	h.names.answered["wiki.local"] = "192.168.1.9"
+	if v, err := h.svc.EnsureAppRoute(ctx, "job:deploy", AppRouteSpec{App: "wiki", Container: h.immich, Port: 80}); err != nil || v.Host != "wiki-orchard.local" {
+		t.Errorf("%+v %v", v, err)
+	}
+	if err := h.svc.RemoveAppRoutes(ctx, "user:x", "wiki"); err != nil {
+		t.Fatal(err)
+	}
+	// Both names taken: ErrConflict and no route, so the deploy can go on.
+	h.names.answered["paperless.local"], h.names.answered["paperless-orchard.local"] = "192.168.1.9", "192.168.1.9"
 	if _, err := h.svc.EnsureAppRoute(ctx, "job:deploy", AppRouteSpec{App: "paperless", Container: "x", Port: 80}); !errors.Is(err, ErrConflict) {
 		t.Errorf("err = %v", err)
 	}

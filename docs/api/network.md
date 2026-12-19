@@ -96,6 +96,10 @@ Everything else on that name is a `404` ("Not found"), in `gate.Allowlist` and s
 { "yardHost": "orchard.local", "routes": [ { "…": "route objects, by host" } ] }
 ```
 
+## The names apps get
+
+A deployed app with a web port gets a home route by itself. Its name is `<app>.local`; when another device already answers that name (a second server with Yard, for example) or another route has it, `<app>-<host name>.local`, such as `drift-orchard.local`. Yard asks the network through avahi, or with its own mDNS question while avahi does not run yet. A suite app is told its address before it starts, so its name is picked at install. When both names are taken the app runs without a route and the screens say that it has no address yet.
+
 ## POST /api/yard/routes
 
 Body: `host`, `app`, `target`, `home`, `tailnet`, `public`, `forwardAuth` (optional, see the route object), `rateLimit`, `checklist`, `homeHttp`. Creates the route,

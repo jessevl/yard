@@ -3,10 +3,15 @@
 package suite
 
 import (
+	"context"
+	"fmt"
+	"net/http"
 	"strings"
 	"testing"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
+
+	"yard/internal/network"
 )
 
 func setDomain(h *harness, d string) { h.svc.SetHomeDomain(func() string { return d }) }
@@ -211,5 +216,53 @@ func TestOriginsOnlyForNamesOfTheApp(t *testing.T) {
 	got := strings.Join(h.svc.originsOf(harbour), " ")
 	if !strings.Contains(got, "https://harbour.home.example.com") || !strings.Contains(got, "https://harbour.local") || strings.Contains(got, "drift.home") {
 		t.Errorf("origins %s", got)
+	}
+}
+
+// Another server on the network already answers drift.local: the app is told the name Yard picked, and its route follows.
+func TestInstallTakesANameNobodyElseAnswers(t *testing.T) {
+	h := newHarness(t, ports("harbour", "drift")(t))
+	h.svc.opts.FreeHost = func(_ context.Context, app string) (string, error) { return app + "-orchard.local", nil }
+	installAt(t, h, "drift", "")
+	if env := h.envOf(t, "drift"); !strings.Contains(env, "DRIFT_PUBLIC_URL=https://drift-orchard.local\n") {
+		t.Errorf("env:\n%s", env)
+	}
+	if got := h.svc.RouteHost("drift"); got != "drift-orchard.local" {
+		t.Errorf("route host %q", got)
+	}
+	setDomain(h, "home.example.com")
+	installAt(t, h, "harbour", "")
+	if env := h.envOf(t, "harbour"); !strings.Contains(env, "HARBOUR_PUBLIC_URL=https://harbour-orchard.home.example.com\n") {
+		t.Errorf("env:\n%s", env)
+	}
+	if got := h.svc.RouteHost("harbour"); got != "harbour-orchard.local" {
+		t.Errorf("route host under a domain %q", got)
+	}
+}
+
+func TestRouteHostLeavesOtherAddressesToTheNetwork(t *testing.T) {
+	h := newHarness(t, ports("drift")(t))
+	if got := h.svc.RouteHost("drift"); got != "" {
+		t.Errorf("not installed: %q", got)
+	}
+	installAt(t, h, "drift", "https://files.example.net")
+	for _, slug := range []string{"drift", "immich"} {
+		if got := h.svc.RouteHost(slug); got != "" {
+			t.Errorf("%s: %q", slug, got)
+		}
+	}
+}
+
+func TestInstallSaysWhenNoNameIsFree(t *testing.T) {
+	h := newHarness(t, ports("drift")(t))
+	h.svc.opts.FreeHost = func(context.Context, string) (string, error) {
+		return "", fmt.Errorf("%w: drift.local is already answered", network.ErrConflict)
+	}
+	res := h.do("POST", "/api/yard/suite/drift/install", h.admin, installBody())
+	if res.Code != http.StatusUnprocessableEntity || !strings.Contains(res.Body.String(), "already uses the names Yard would give Drift") {
+		t.Errorf("%d %s", res.Code, res.Body)
+	}
+	if _, installed := h.dep.State("drift"); installed {
+		t.Error("the app was installed without a name")
 	}
 }

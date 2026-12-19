@@ -9,6 +9,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"ganigeorgiev.com/pocketbase/pocketbase/core"
 
@@ -31,11 +32,13 @@ import (
 type appRoutes struct {
 	routes network.AppRoutes
 	engine docker.Engine
+	// host is the .local name an app was told at install ("" lets the network side pick one); nil never knows one.
+	host func(slug string) string
 }
 
 // AppDeployed gives an app with a web port its home route. The container is looked up by its compose labels, because
-// container_name can rename it away from <project>-<service>-1. A name that is taken (network.ErrConflict) comes back
-// as an error the deploy only logs: the app runs, and the person picks another name on the Network page.
+// container_name can rename it away from <project>-<service>-1. When no name is free (network.ErrConflict) the error
+// comes back and the deploy only logs it: the app runs, and the person picks another name on the Network page.
 func (r appRoutes) AppDeployed(ctx context.Context, a deploy.AppInfo) error {
 	if a.WebPort <= 0 {
 		return nil
@@ -44,7 +47,11 @@ func (r appRoutes) AppDeployed(ctx context.Context, a deploy.AppInfo) error {
 	if err != nil {
 		return err
 	}
-	if _, err := r.routes.EnsureAppRoute(ctx, a.Actor, network.AppRouteSpec{App: a.Slug, Container: name, Port: a.WebPort}); err != nil {
+	spec := network.AppRouteSpec{App: a.Slug, Container: name, Port: a.WebPort}
+	if r.host != nil {
+		spec.Host = r.host(a.Slug)
+	}
+	if _, err := r.routes.EnsureAppRoute(ctx, a.Actor, spec); err != nil {
 		return fmt.Errorf("route for %s: %w", a.Slug, err)
 	}
 	return nil
@@ -124,7 +131,12 @@ func wireDeploy(se *core.ServeEvent, app core.App, runner *jobs.Runner, h *host.
 			}
 		}}
 	if routes != nil {
-		opts.Routes = appRoutes{routes: routes, engine: h.Docker}
+		opts.Routes = appRoutes{routes: routes, engine: h.Docker, host: func(slug string) string {
+			if su == nil {
+				return ""
+			}
+			return su.RouteHost(slug)
+		}}
 	}
 	svc := deploy.New(app, runner, dockerRun, h.FS, box, h.Docker, opts)
 	*repaired = svc.Repaired
@@ -134,16 +146,17 @@ func wireDeploy(se *core.ServeEvent, app core.App, runner *jobs.Runner, h *host.
 		OfficeCleanup: officeCleanup(routes, h),
 		// A change Compass asks for leaves a stopped app stopped.
 		AppRunning: svc.Running,
+		FreeHost:   freeHost(routes),
 		YardAddress: func(ctx context.Context) string {
-			name, err := h.Bus.Hostname(ctx)
-			if err != nil || name == "" {
-				return ""
+			if name := localName(ctx, h); name != "" {
+				return "https://" + name
 			}
-			return "https://" + strings.ToLower(name) + ".local"
+			return ""
 		}})
 	su.Routes(se.Router)
 	// The media stack: set up, connected, kept in step.
-	med, err := media.New(app, media.Options{Deploy: svc, Jobs: runner, Box: box, Engine: h.Docker, FS: h.FS, Exec: h.Exec, Storage: st.Disks, Folders: st.Folders, AppsDir: docker.AppsDir, Releases: reg})
+	med, err := media.New(app, media.Options{Deploy: svc, Jobs: runner, Box: box, Engine: h.Docker, FS: h.FS, Exec: h.Exec, Storage: st.Disks, Folders: st.Folders, AppsDir: docker.AppsDir, Releases: reg,
+		YardHost: func() string { return localName(context.Background(), h) }})
 	if err != nil {
 		app.Logger().Error("media: read the bundled apps", "error", err)
 		return su
@@ -161,6 +174,25 @@ func wireDeploy(se *core.ServeEvent, app core.App, runner *jobs.Runner, h *host.
 	cat.SetMedia(med)
 	cat.Routes(se.Router)
 	return su
+}
+
+// localName is the box's own name on the network (orchard.local), or "" when it cannot be read.
+func localName(ctx context.Context, h *host.Host) string {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	name, err := h.Bus.Hostname(ctx)
+	if err != nil || name == "" {
+		return ""
+	}
+	return strings.ToLower(name) + ".local"
+}
+
+// freeHost is nil without a network side (tests).
+func freeHost(routes network.AppRoutes) func(context.Context, string) (string, error) {
+	if routes == nil {
+		return nil
+	}
+	return routes.FreeAppHost
 }
 
 // officeCleanup is nil without a network side (tests).
