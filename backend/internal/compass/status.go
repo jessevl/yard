@@ -1,5 +1,5 @@
 // @file status.go
-// @description What Settings, Compass shows (GET /api/yard/compass): on or off, where Compass is (off, starting, loading its models, ready, stopped), what it runs on (the processor or the card; a card Docker cannot hand over is said in one line), the models still on their way with their progress, the installed suite apps with their switch, whether each is connected and when it last asked (or why its compose file could not be connected), why the last start failed, the disk the models and the cache take, an update and the Compass job in progress. Read live from the engine and Compass with short timeouts; nothing secret is in it.
+// @description What Settings, Compass shows (GET /api/yard/compass): on or off, where Compass is (off, starting, loading its models, ready, stopped), what it runs on (the processor or the card; a card Docker cannot hand over is said in one line), the image and the models still on their way with their progress, the installed suite apps with their switch, whether each is connected and when it last asked (or why its compose file could not be connected), why the last start failed, the disk the models and the cache take, an update and the Compass job in progress. Read live from the engine and Compass with short timeouts; nothing secret is in it.
 // Used by: api.go.
 package compass
 
@@ -51,6 +51,8 @@ type Status struct {
 		Models int64 `json:"models"`
 		Cache  int64 `json:"cache"`
 	} `json:"disk"`
+	// Download is how far Compass's image is, while it is on its way.
+	Download *Download `json:"download,omitempty"`
 	// Error is why the last start failed, in plain words; Yard does not start Compass by itself until Start again.
 	Error string `json:"error,omitempty"`
 	// Update is the newer release the daily check found, "" when none.
@@ -77,7 +79,7 @@ func (s *Service) Status(ctx context.Context) Status {
 	if st.On {
 		out.Update, out.Error = st.Latest, st.Error
 	}
-	out.Job = s.currentJob()
+	out.Job, out.Download = s.currentJob(), s.download()
 
 	var used map[string]time.Time
 	if st.On {

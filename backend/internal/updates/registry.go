@@ -1,6 +1,6 @@
 // @file registry.go
-// @description A small OCI distribution client: anonymous token auth as the registry's own challenge asks for it, the digest a tag points at (for this platform), and tag listing.
-// Used by: check.go.
+// @description A small OCI distribution client: anonymous token auth as the registry's own challenge asks for it, the digest a tag points at (for this platform), the sizes of its layers, and tag listing.
+// Used by: check.go, internal/compass (how much its image downloads).
 //
 // Any registry that speaks the OCI distribution API works (Docker Hub, ghcr.io, quay.io, a self-hosted one): the host
 // comes from the image reference and the token endpoint from the registry's WWW-Authenticate challenge, so no
@@ -141,31 +141,64 @@ func (r *Registry) Digest(ctx context.Context, ref Ref) (string, error) {
 
 // ResolvePlatform fetches the tag's manifest and, for an index, the digest of the child for this platform.
 func (r *Registry) ResolvePlatform(ctx context.Context, ref Ref) (Resolved, error) {
-	resp, err := r.get(ctx, ref, http.MethodGet, "/manifests/"+ref.EffectiveTag(), manifestAccept)
+	out, _, err := r.resolve(ctx, ref)
+	return out, err
+}
+
+// resolve is ResolvePlatform with the manifest's body when the tag points at one directly (nil for an index).
+func (r *Registry) resolve(ctx context.Context, ref Ref) (Resolved, []byte, error) {
+	body, mediaType, digest, err := r.manifest(ctx, ref, ref.EffectiveTag())
 	if err != nil {
-		return Resolved{}, err
+		return Resolved{}, nil, err
+	}
+	out := Resolved{Index: digest, Platform: digest}
+	if !isIndex(mediaType, body) {
+		return out, body, nil
+	}
+	child, err := PickPlatform(body, r.platform())
+	if err != nil {
+		return Resolved{}, nil, fmt.Errorf("%s: %w", ref.Name(), err)
+	}
+	out.Platform = child
+	return out, nil, nil
+}
+
+// manifest fetches the manifest a tag or digest names, with its media type and digest.
+func (r *Registry) manifest(ctx context.Context, ref Ref, reference string) (body []byte, mediaType, digest string, err error) {
+	resp, err := r.get(ctx, ref, http.MethodGet, "/manifests/"+reference, manifestAccept)
+	if err != nil {
+		return nil, "", "", err
 	}
 	defer resp.Body.Close()
-	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+	body, err = io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	if err != nil {
-		return Resolved{}, fmt.Errorf("read manifest of %s: %w", ref.Name(), err)
+		return nil, "", "", fmt.Errorf("read manifest of %s: %w", ref.Name(), err)
 	}
-	mediaType, _, _ := strings.Cut(resp.Header.Get("Content-Type"), ";")
-	digest := resp.Header.Get("Docker-Content-Digest")
+	mediaType, _, _ = strings.Cut(resp.Header.Get("Content-Type"), ";")
+	digest = resp.Header.Get("Docker-Content-Digest")
 	if digest == "" {
 		sum := sha256.Sum256(body)
 		digest = "sha256:" + hex.EncodeToString(sum[:])
 	}
-	out := Resolved{Index: digest, Platform: digest}
-	if !isIndex(strings.TrimSpace(mediaType), body) {
-		return out, nil
-	}
-	child, err := PickPlatform(body, r.platform())
+	return body, strings.TrimSpace(mediaType), digest, nil
+}
+
+// Layers lists the layers of the tag's image for this platform with their download sizes, each once.
+func (r *Registry) Layers(ctx context.Context, ref Ref) ([]Layer, error) {
+	res, body, err := r.resolve(ctx, ref)
 	if err != nil {
-		return Resolved{}, fmt.Errorf("%s: %w", ref.Name(), err)
+		return nil, err
 	}
-	out.Platform = child
-	return out, nil
+	if body == nil {
+		if body, _, _, err = r.manifest(ctx, ref, res.Platform); err != nil {
+			return nil, err
+		}
+	}
+	layers, err := ParseLayers(body)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", ref.Name(), err)
+	}
+	return layers, nil
 }
 
 // Tags lists a repository's tags, following the registry's pagination up to a limit.

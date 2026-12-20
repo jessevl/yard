@@ -1,6 +1,6 @@
 // @file raw.go
 // @description Engine API calls that move a container's whole definition as raw JSON: inspect (container and image), create from an inspected definition, rename, and pull an image.
-// Used by: internal/selfupdate (recreating the Yard container with a new image).
+// Used by: internal/selfupdate (recreating the Yard container with a new image), internal/compass (its image, with how far the download is).
 //
 // The typed ContainerDetails only holds what Yard shows. Recreating a container "with identical flags" must carry
 // every field the engine knows (capabilities, pid mode, security options, log driver), so these calls pass the
@@ -52,8 +52,22 @@ type RegistryAuth struct {
 	ServerAddress string `json:"serveraddress"`
 }
 
-// pullTimeout bounds one pull: a release image is a few hundred megabytes over a home connection.
-const pullTimeout = 30 * time.Minute
+// LayerProgress is one line of a pull about one layer.
+type LayerProgress struct {
+	// ID is the start of the layer's digest, without "sha256:".
+	ID string
+	// Status is the engine's word: "Downloading", "Download complete", "Extracting", "Pull complete", "Already exists".
+	Status string
+	// Current and Total are bytes while downloading, and 0 in lines that count something else.
+	Current, Total int64
+}
+
+// pullTimeout bounds one pull of a release image of a few hundred megabytes over a home connection; layersTimeout
+// one of a few gigabytes.
+const (
+	pullTimeout   = 30 * time.Minute
+	layersTimeout = 4 * time.Hour
+)
 
 func (c *Client) getRaw(ctx context.Context, path string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout())
@@ -112,10 +126,55 @@ func (c *Client) RenameContainer(ctx context.Context, id, name string) error {
 	return nil
 }
 
-// PullImage implements Raw. The engine answers 200 at once and reports a failed pull as an {"error": ...} line in the
-// stream, so the stream must be read to the end.
+// pullLine is one line of the engine's pull stream.
+type pullLine struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
+	Error  string `json:"error"`
+	Detail struct {
+		Current int64 `json:"current"`
+		Total   int64 `json:"total"`
+		// Units is set when the numbers are not bytes: an unpacking layer counts seconds ("s").
+		Units string `json:"units"`
+	} `json:"progressDetail"`
+}
+
+// PullImage implements Raw.
 func (c *Client) PullImage(ctx context.Context, name, tag string, auth *RegistryAuth, progress func(string)) error {
-	ctx, cancel := context.WithTimeout(ctx, pullTimeout)
+	last := map[string]string{}
+	return c.pull(ctx, pullTimeout, name, tag, auth, func(line pullLine) {
+		// Layers repeat "Downloading" many times; report a layer only when its status word changes.
+		word := strings.SplitN(line.Status, " ", 2)[0]
+		if progress == nil || line.Status == "" || last[line.ID] == word {
+			return
+		}
+		last[line.ID] = word
+		if line.ID != "" {
+			progress(line.ID + ": " + line.Status)
+		} else {
+			progress(line.Status)
+		}
+	})
+}
+
+// PullLayers is PullImage for a caller that shows how far the pull is: progress gets every line about one layer.
+func (c *Client) PullLayers(ctx context.Context, name, tag string, auth *RegistryAuth, progress func(LayerProgress)) error {
+	return c.pull(ctx, layersTimeout, name, tag, auth, func(line pullLine) {
+		if line.ID == "" || line.Status == "" {
+			return
+		}
+		p := LayerProgress{ID: line.ID, Status: line.Status}
+		if line.Detail.Units == "" {
+			p.Current, p.Total = line.Detail.Current, line.Detail.Total
+		}
+		progress(p)
+	})
+}
+
+// pull asks the engine for name:tag and hands every line of its answer to each. The engine answers 200 at once and
+// reports a failed pull as an {"error": ...} line in the stream, so the stream must be read to the end.
+func (c *Client) pull(ctx context.Context, timeout time.Duration, name, tag string, auth *RegistryAuth, each func(pullLine)) error {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	hdr := http.Header{}
 	if auth != nil {
@@ -135,13 +194,8 @@ func (c *Client) PullImage(ctx context.Context, name, tag string, auth *Registry
 	}
 	defer resp.Body.Close()
 	dec := json.NewDecoder(bufio.NewReader(resp.Body))
-	last := map[string]string{}
 	for {
-		var line struct {
-			ID     string `json:"id"`
-			Status string `json:"status"`
-			Error  string `json:"error"`
-		}
+		var line pullLine
 		if err := dec.Decode(&line); err != nil {
 			if errors.Is(err, io.EOF) {
 				return nil
@@ -154,16 +208,7 @@ func (c *Client) PullImage(ctx context.Context, name, tag string, auth *Registry
 		if line.Error != "" {
 			return fmt.Errorf("pull %s: %s", name, line.Error)
 		}
-		// Layers repeat "Downloading" many times; report a layer only when its status word changes.
-		word := strings.SplitN(line.Status, " ", 2)[0]
-		if progress != nil && line.Status != "" && last[line.ID] != word {
-			last[line.ID] = word
-			if line.ID != "" {
-				progress(line.ID + ": " + line.Status)
-			} else {
-				progress(line.Status)
-			}
-		}
+		each(line)
 	}
 }
 

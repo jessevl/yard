@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"yard/internal/compass"
 	"yard/internal/config"
 	"yard/internal/testutil"
 )
@@ -40,6 +41,9 @@ type cardStatus struct {
 }
 
 func TestAGraphicsCardSetupMovesCompassToTheCardAfterTheRestart(t *testing.T) {
+	pull := compass.FakePullTime
+	compass.FakePullTime = 200 * time.Millisecond
+	t.Cleanup(func() { compass.FakePullTime = pull })
 	s := newTestServer(t, config.Config{}, testFrontend)
 	call := asAdmin(t, s)
 	until := func(what string, ok func() bool) {

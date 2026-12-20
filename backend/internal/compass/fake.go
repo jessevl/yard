@@ -1,5 +1,5 @@
 // @file fake.go
-// @description Compass on the example box (YARD_HOST=fake): a pretend container that `docker compose up` starts and `down` stops, an admin token made by "exec", and an API whose models download and load over about two minutes the first time (seconds after that), so Settings, Compass can be seen off, loading and ready. It keeps the app networks made and the ones Compass joined, and lists each token's fingerprint as the proposed GET /v1/tokens does.
+// @description Compass on the example box (YARD_HOST=fake): an image that downloads in about twenty seconds, a pretend container that `docker compose up` starts and `down` stops, an admin token made by "exec", and an API whose models download and load over about two minutes the first time (seconds after that), so Settings, Compass can be seen off, loading and ready. It keeps the app networks made and the ones Compass joined, and lists each token's fingerprint as the proposed GET /v1/tokens does.
 // Used by: internal/server (wiring on the example box).
 package compass
 
@@ -34,7 +34,13 @@ type FakeBox struct {
 	origin              time.Time
 	cardReady           bool
 	realBase, realAdmin string
+	// images are the images this box has fetched.
+	images map[string]bool
 }
+
+// FakePullTime is how long the example box takes to download Compass's image; unpacking takes a quarter more. Tests
+// that start Compass there shorten it.
+var FakePullTime = 16 * time.Second
 
 type fakeToken struct {
 	app   string
@@ -47,7 +53,7 @@ func NewFakeBox(now func() time.Time) *FakeBox {
 	if now == nil {
 		now = time.Now
 	}
-	return &FakeBox{now: now, tokens: map[string]fakeToken{}, networks: map[string]bool{}, joined: map[string]bool{},
+	return &FakeBox{now: now, tokens: map[string]fakeToken{}, networks: map[string]bool{}, joined: map[string]bool{}, images: map[string]bool{},
 		origin: now().Add(-76 * time.Hour).Truncate(time.Hour)}
 }
 
@@ -103,7 +109,7 @@ func (f *FakeBox) Usage(string) (int64, int64) {
 	if !f.running && !f.downloaded {
 		return 0, 0
 	}
-	total := int64(4_600_000_000)
+	total := int64(4_800_000_000)
 	if l := f.loadingAt(f.now()); l != nil {
 		var done float64
 		for _, x := range l {
@@ -191,10 +197,60 @@ func (f *FakeBox) HasNetwork(name string) bool {
 }
 
 // RemoveImage implements Engine.
-func (f *FakeBox) RemoveImage(context.Context, string) error {
+func (f *FakeBox) RemoveImage(_ context.Context, ref string) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	delete(f.images, ref)
 	f.downloaded = false
+	return nil
+}
+
+// InspectImageRaw implements Images.
+func (f *FakeBox) InspectImageRaw(_ context.Context, ref string) ([]byte, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !f.images[ref] {
+		return nil, docker.ErrNotFound
+	}
+	return []byte("{}"), nil
+}
+
+// PullLayers implements Images: the layers download side by side and are unpacked one after the other, as the engine
+// does it. The card's image is the larger one.
+func (f *FakeBox) PullLayers(ctx context.Context, name, tag string, _ *docker.RegistryAuth, progress func(docker.LayerProgress)) error {
+	sizes := []int64{130_000_000, 62_000_000, 41_000_000, 9_000_000}
+	if strings.HasSuffix(tag, "-cuda") {
+		sizes = []int64{1_240_000_000, 520_000_000, 190_000_000, 41_000_000}
+	}
+	id := func(i int) string { return strings.Repeat(string(rune('a'+i)), 12) }
+	wait := func() error {
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(FakePullTime / 64):
+			return nil
+		}
+	}
+	for step := range 65 {
+		for i, n := range sizes {
+			progress(docker.LayerProgress{ID: id(i), Status: "Downloading", Current: min(n, n*int64(step)*int64(i+2)/128), Total: n})
+		}
+		if err := wait(); err != nil {
+			return err
+		}
+	}
+	for i := range sizes {
+		for range 4 {
+			progress(docker.LayerProgress{ID: id(i), Status: "Extracting"})
+			if err := wait(); err != nil {
+				return err
+			}
+		}
+		progress(docker.LayerProgress{ID: id(i), Status: "Pull complete"})
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.images[name+":"+tag] = true
 	return nil
 }
 

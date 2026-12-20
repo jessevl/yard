@@ -36,6 +36,17 @@ interface CompassGpu {
   usable: boolean;
 }
 
+/** Compass's image on its way: download bytes, then the layers being unpacked. */
+export interface CompassDownload {
+  stage: 'download' | 'unpack';
+  done: number;
+  /** 0 while the size is not known yet. */
+  total: number;
+  /** Bytes per second, and the seconds left at that speed; absent while unknown. */
+  speed?: number;
+  left?: number;
+}
+
 export interface CompassStatus {
   on: boolean;
   installed: boolean;
@@ -46,6 +57,8 @@ export interface CompassStatus {
   models: Record<string, string>;
   tasks: number;
   loading: CompassLoading[];
+  /** Only while Compass's image is downloaded. */
+  download?: CompassDownload;
   apps: CompassApp[];
   disk: { models: number; cache: number };
   update?: string;

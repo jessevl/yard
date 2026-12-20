@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -84,6 +85,27 @@ func TestPullImageStreamAndAuth(t *testing.T) {
 	}
 	if len(lines) != 3 { // the second Downloading is not repeated
 		t.Fatalf("progress = %v", lines)
+	}
+}
+
+func TestPullLayersSaysHowFarEachLayerIs(t *testing.T) {
+	stream := `{"status":"Pulling from jessevl/compass","id":"0.6.0"}` + "\n" +
+		`{"status":"Already exists","progressDetail":{},"id":"aaa"}` + "\n" +
+		`{"status":"Downloading","progressDetail":{"current":512,"total":2048},"id":"bbb"}` + "\n" +
+		`{"status":"Extracting","progressDetail":{"current":3,"units":"s"},"id":"bbb"}` + "\n" +
+		`{"status":"Digest: sha256:ccc"}` + "\n"
+	c, _ := newTestClient(t, map[string]http.HandlerFunc{
+		"/v1.44/images/create": func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(stream)) },
+	})
+	var got []LayerProgress
+	if err := c.PullLayers(t.Context(), "ghcr.io/jessevl/compass", "0.6.0", nil, func(p LayerProgress) { got = append(got, p) }); err != nil {
+		t.Fatal(err)
+	}
+	// Seconds spent unpacking are not bytes, and a line about no layer is left out.
+	want := []LayerProgress{{ID: "0.6.0", Status: "Pulling from jessevl/compass"}, {ID: "aaa", Status: "Already exists"},
+		{ID: "bbb", Status: "Downloading", Current: 512, Total: 2048}, {ID: "bbb", Status: "Extracting"}}
+	if !slices.Equal(got, want) {
+		t.Fatalf("got %+v", got)
 	}
 }
 

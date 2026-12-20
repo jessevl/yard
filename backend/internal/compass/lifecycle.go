@@ -79,27 +79,29 @@ func (s *Service) writeCompose(st stored, gpu bool) (bool, error) {
 	return true, nil
 }
 
+// bringUp writes the file, fetches the image when it is not on this box (or newer is true) and runs `compose up`. The
+// Compass that runs keeps answering until the new image is here.
+func (s *Service) bringUp(ctx context.Context, j *jobs.Job, actor string, st stored, gpu, newer bool) error {
+	if _, err := s.writeCompose(st, gpu); err != nil {
+		return err
+	}
+	if err := s.fetch(ctx, j, actor, s.image(st, gpu), newer); err != nil {
+		return err
+	}
+	j.Progress(60, "Starting Compass")
+	return s.compose(ctx, actor, "up", "-d", "--remove-orphans")
+}
+
 // start writes the file for st and starts Compass, then joins it to the apps' networks and waits until it answers.
-// pull fetches the image first (Update; never an image built on this box).
+// pull fetches the image even when this box has it (Update; never an image built on this box).
 func (s *Service) start(ctx context.Context, j *jobs.Job, actor string, st stored, pull bool) error {
 	g := s.gpu(ctx)
-	image := s.image(st, g.Usable)
 	if g.Usable {
 		j.Logf("Compass runs on the %s.", g.Name)
 	} else {
 		j.Logf("Compass runs on the processor.")
 	}
-	if _, err := s.writeCompose(st, g.Usable); err != nil {
-		return err
-	}
-	if pull && !s.localImage() {
-		j.Progress(20, "Fetching "+image)
-		if err := s.compose(ctx, actor, "pull"); err != nil {
-			return err
-		}
-	}
-	j.Progress(40, "Starting Compass")
-	err := s.compose(ctx, actor, "up", "-d", "--remove-orphans")
+	err := s.bringUp(ctx, j, actor, st, g.Usable, pull)
 	if err != nil && g.Usable && cardRefused(err) {
 		// A card is never required: Compass runs without it, and the page says what the card needs.
 		j.Logf("Docker did not hand over the card: %v", err)
@@ -107,17 +109,14 @@ func (s *Service) start(ctx context.Context, j *jobs.Job, actor string, st store
 		if s.opts.CardRefused != nil {
 			s.opts.CardRefused()
 		}
-		if _, err := s.writeCompose(st, false); err != nil {
-			return err
-		}
-		err = s.compose(ctx, actor, "up", "-d", "--remove-orphans")
+		err = s.bringUp(ctx, j, actor, st, false, pull)
 	}
 	if err != nil {
 		return err
 	}
 	// A new container is on its own network only: the apps' networks are joined again.
 	s.joinApps(ctx)
-	j.Progress(60, "Waiting for Compass to answer")
+	j.Progress(75, "Waiting for Compass to answer")
 	base, err := s.waitAnswer(ctx)
 	if err != nil {
 		return err
@@ -126,7 +125,7 @@ func (s *Service) start(ctx context.Context, j *jobs.Job, actor string, st store
 		return err
 	}
 	s.setReachable(true)
-	j.Logf("Compass answers. The first start downloads its models (about 4.6 GB); Settings shows how far it is.")
+	j.Logf("Compass answers. The first start downloads its models (about 4.8 GB); Settings shows how far it is.")
 	return nil
 }
 
@@ -154,7 +153,9 @@ func startProblem(err error) string {
 	msg := err.Error()
 	low := strings.ToLower(msg)
 	switch {
-	case strings.Contains(low, "pull access denied"), strings.Contains(low, "manifest unknown"), strings.Contains(low, "not found: manifest"),
+	case strings.Contains(low, "no space left on device"):
+		return "The system disk is full, so Compass's image could not be stored. Make room there, then start Compass again."
+	case isFetchError(err), strings.Contains(low, "pull access denied"), strings.Contains(low, "manifest unknown"), strings.Contains(low, "not found: manifest"),
 		strings.Contains(low, "repository does not exist"), strings.Contains(low, "no such image"):
 		return "Compass's image could not be downloaded: it may not be published yet, or this server cannot reach the registry."
 	case strings.Contains(low, "did not answer in time"):

@@ -1,5 +1,5 @@
 // @file manifest.go
-// @description Pure parsing for the registry client: WWW-Authenticate challenges and manifest lists (picking the child for a platform).
+// @description Pure parsing for the registry client: WWW-Authenticate challenges and manifest lists (picking the child for a platform), and the layers of a manifest.
 // Used by: registry.go.
 package updates
 
@@ -125,4 +125,30 @@ func PickPlatform(index []byte, p Platform) (string, error) {
 		return fallback, nil
 	}
 	return "", fmt.Errorf("no image for %s/%s", p.OS, p.Arch)
+}
+
+// Layer is one layer of an image: its digest and the bytes it takes to download.
+type Layer struct {
+	Digest string `json:"digest"`
+	Size   int64  `json:"size"`
+}
+
+// ParseLayers reads an image manifest's layers. A layer an image holds twice (an empty one often is) is downloaded
+// once, so it is listed once.
+func ParseLayers(manifest []byte) ([]Layer, error) {
+	var doc struct {
+		Layers []Layer `json:"layers"`
+	}
+	if err := json.Unmarshal(manifest, &doc); err != nil {
+		return nil, fmt.Errorf("read manifest: %w", err)
+	}
+	seen := map[string]bool{}
+	out := []Layer{}
+	for _, l := range doc.Layers {
+		if !seen[l.Digest] {
+			seen[l.Digest] = true
+			out = append(out, l)
+		}
+	}
+	return out, nil
 }

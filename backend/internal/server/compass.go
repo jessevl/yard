@@ -49,9 +49,10 @@ func wireCompass(se *core.ServeEvent, app core.App, cfg config.Config, h *host.H
 				app.Logger().Warn("compass: example history", "error", err)
 			}
 		}
-		o.Run, o.Engine, o.Exec, o.API, o.Usage, o.Registry = fb.Runner(), fb, fb, fb, fb.Usage, nil
+		o.Run, o.Engine, o.Exec, o.API, o.Images, o.Usage, o.Registry = fb.Runner(), fb, fb, fb, fb, fb.Usage, nil
 	} else {
-		o.Exec = docker.NewClient(docker.DefaultSocket)
+		engine := docker.NewClient(docker.DefaultSocket)
+		o.Exec, o.Images = engine, engine
 	}
 	svc := compass.New(app, box, runner, o)
 	if su != nil {

@@ -66,6 +66,8 @@ and `COMPASS_DEVICE: auto`. Otherwise it runs on the processor (`COMPASS_DEVICE:
 
 `ghcr.io/jessevl/compass:<version>` (or `<version>-cuda`). `compass.Version` is the release this Yard starts; Update moves to a newer one the daily check found (`compassTag`), and a newer Yard's own version wins over an older stored one. `YARD_COMPASS_IMAGE` (honoured only with `YARD_DEV_IMAGES=1`, and by `YARD_SUITE_REGISTRY`'s rule) replaces the image: either a bare name built on the box (`compass:dev`), which gets `pull_policy: never` and is never pulled (it would come from Docker Hub), or an image in a registry on this machine (`localhost:5000/compass:dev`, `127.0.0.1`, `::1`). A namespace without a registry (`someone/compass`) or any other registry is ignored with a warning at start. Used for the processor and the card alike, never checked for updates and never removed by Yard.
 
+**Download.** Every start first looks whether the image is on this box and fetches it through the engine when it is not; Update always fetches. The size of every layer comes from the registry's manifest, so the total is right from the start; when the registry does not give it, the total grows as layers start. The file is written before, and `compose up` runs after, so the Compass that runs is replaced only once the new image is here.
+
 ## Endpoints
 
 All admin only (`auth.RequireAdmin`), audited (target `compass`), and without any token in their answers.
@@ -79,6 +81,7 @@ All admin only (`auth.RequireAdmin`), audited (target `compass`), and without an
   "models": {"faces": "YuNet-2023mar+SFace-2021dec", "embed_text": "multilingual-e5-small"},
   "tasks": 0,
   "loading": [{"name": "text", "model": "Qwen3.5-4B", "stage": "download", "progress": 0.42}],
+  "download": {"stage": "download", "done": 812000000, "total": 2010000000, "speed": 31000000, "left": 39},
   "apps": [{"id": "lighthouse", "name": "Lighthouse", "on": true, "connected": true, "lastUsed": "2026-12-14T17:20:00Z"},
            {"id": "drift", "name": "Drift", "on": true, "connected": false, "problem": "Its compose file lists its networks in a way Yard cannot change safely, so it cannot reach Compass."}],
   "disk": {"models": 1932735283, "cache": 0},
@@ -87,7 +90,7 @@ All admin only (`auth.RequireAdmin`), audited (target `compass`), and without an
 }
 ```
 
-`state`: `off` (switched off), `starting` (a job runs or Compass does not answer yet), `loading` (capabilities list models under `loading`), `ready`, `stopped` (on, but the container is not running and no job is). `error` (only while on): why the last start failed, in plain words (`compassError`; e.g. "Compass's image could not be downloaded: …"); while it is set Yard does not start Compass by itself, at its own start or otherwise, and the page shows it next to **Start again** (`PUT {"on": true}`, which clears it). `installed` is true when Compass's folder or compose file exists (Remove is offered). `apps` lists the installed suite apps: `on` is the app's switch, `connected` that its files carry the address, the token and the network, `lastUsed` from Compass's token list (Yard's own checks never move it), `problem` why its compose file could not be connected (see above). `models`, `tasks` and `loading` come from Compass's `GET /v1/capabilities`; `disk` adds up `data/models` and `data/cache`.
+`state`: `off` (switched off), `starting` (a job runs or Compass does not answer yet), `loading` (capabilities list models under `loading`), `ready`, `stopped` (on, but the container is not running and no job is). `error` (only while on): why the last start failed, in plain words (`compassError`; e.g. "Compass's image could not be downloaded: …"); while it is set Yard does not start Compass by itself, at its own start or otherwise, and the page shows it next to **Start again** (`PUT {"on": true}`, which clears it). `installed` is true when Compass's folder or compose file exists (Remove is offered). `apps` lists the installed suite apps: `on` is the app's switch, `connected` that its files carry the address, the token and the network, `lastUsed` from Compass's token list (Yard's own checks never move it), `problem` why its compose file could not be connected (see above). `download` is there only while Compass's image is on its way (a first start, an update, a card that became usable): `stage` is `download` (`done` and `total` in bytes, `speed` in bytes per second and `left` in seconds once known; `total` is 0 until the size is known) or `unpack` (`done` adds up the layers that are unpacked). A Compass that runs keeps answering meanwhile, so `state` can be `ready` with a `download`. `models`, `tasks` and `loading` come from Compass's `GET /v1/capabilities`; `disk` adds up `data/models` and `data/cache`.
 
 ### `PUT /api/yard/compass` `{"on": true|false}`
 

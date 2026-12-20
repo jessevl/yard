@@ -64,7 +64,7 @@ describe('CompassPage', () => {
     render(<CompassPage />);
     const models = await screen.findByRole('region', { name: 'Models' });
     expect(within(models).getByText('2 of 4 ready · each feature appears as soon as its model is')).toBeInTheDocument();
-    expect(within(models).getByRole('meter', { name: 'Writing: Downloading, 42 percent' })).toBeInTheDocument();
+    expect(within(models).getByRole('progressbar', { name: 'Writing: Downloading, 42 percent' })).toBeInTheDocument();
     expect(within(models).getByText('Loading…')).toBeInTheDocument();
     expect(screen.getByText('Getting its models')).toBeInTheDocument();
     expect(screen.getByTestId('compass-device')).toHaveTextContent('Runs on the processor');
@@ -75,6 +75,29 @@ describe('CompassPage', () => {
     api.setCompassApp.mockResolvedValue(loading);
     fireEvent.click(within(apps).getByRole('switch', { name: 'Drift' }));
     await waitFor(() => expect(api.setCompassApp).toHaveBeenCalledWith('drift', true));
+  });
+
+  it('shows how far its own image is on a first start', async () => {
+    api.getCompass.mockResolvedValue(
+      status({ on: true, installed: true, state: 'starting', job: { id: 'j1', kind: 'compass.on' }, download: { stage: 'download', done: 1_850_000_000, total: 2_000_000_000, speed: 25_000_000, left: 6 } }),
+    );
+    render(<CompassPage />);
+    const card = await screen.findByRole('region', { name: "Compass's download" });
+    const bar = within(card).getByRole('progressbar', { name: 'Downloading Compass, 93 percent' });
+    // Nearly done is good news, not a disk running full.
+    expect(bar).toHaveAttribute('data-level', 'normal');
+    expect(within(card).getByText(/1\.9 GB of 2 GB · 25 MB\/s · about 6 s left/)).toBeInTheDocument();
+    expect(within(card).getByText('Its models follow, about 4.8 GB')).toBeInTheDocument();
+    expect(screen.getByText('Downloading')).toBeInTheDocument();
+  });
+
+  it('keeps its state while the image for an update or the card arrives', async () => {
+    api.getCompass.mockResolvedValue(status({ ...loading, state: 'ready', loading: [], job: { id: 'j1', kind: 'compass.update' }, download: { stage: 'unpack', done: 500_000_000, total: 2_000_000_000 } }));
+    render(<CompassPage />);
+    const card = await screen.findByRole('region', { name: "Compass's download" });
+    expect(within(card).getByRole('progressbar', { name: 'Unpacking Compass, 25 percent' })).toBeInTheDocument();
+    expect(within(card).getByText('Compass keeps answering until this is done')).toBeInTheDocument();
+    expect(screen.getByText('Ready')).toBeInTheDocument();
   });
 
   it('runs on the card when Docker can use it', async () => {

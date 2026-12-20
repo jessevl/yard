@@ -205,3 +205,39 @@ func TestBaseUsesHTTPOnlyForLoopback(t *testing.T) {
 		}
 	}
 }
+
+func TestLayersOfTheImageForThisPlatform(t *testing.T) {
+	const index = `{"manifests":[{"digest":"sha256:arm","platform":{"os":"linux","architecture":"arm64"}},{"digest":"sha256:amd","platform":{"os":"linux","architecture":"amd64"}}]}`
+	// The same layer twice is downloaded once.
+	const manifest = `{"config":{"size":9},"layers":[{"digest":"sha256:a","size":100},{"digest":"sha256:b","size":30},{"digest":"sha256:a","size":100}]}`
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/v2/me/app/manifests/1", "/v2/me/app/manifests/sha256:amd":
+		case "/v2/me/single/manifests/1":
+			fmt.Fprint(w, manifest)
+			return
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		if strings.HasSuffix(r.URL.Path, "/1") {
+			w.Header().Set("Content-Type", "application/vnd.oci.image.index.v1+json")
+			fmt.Fprint(w, index)
+			return
+		}
+		w.Header().Set("Content-Type", "application/vnd.oci.image.manifest.v1+json")
+		fmt.Fprint(w, manifest)
+	}))
+	t.Cleanup(srv.Close)
+	reg := &Registry{BaseURL: func(string) string { return srv.URL }, Platform: Platform{OS: "linux", Arch: "amd64"}}
+	for _, image := range []string{"reg.example/me/app:1", "reg.example/me/single:1"} {
+		ref, err := ParseRef(image)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := reg.Layers(t.Context(), ref)
+		if err != nil || len(got) != 2 || got[0] != (Layer{"sha256:a", 100}) || got[1] != (Layer{"sha256:b", 30}) {
+			t.Errorf("%s: %v %v", image, got, err)
+		}
+	}
+}

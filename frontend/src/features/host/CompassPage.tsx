@@ -1,6 +1,6 @@
 /**
  * @file CompassPage.tsx
- * @description Host › Compass: the local AI companion for the apps. Its settings are Frameer's settings kit's (the page frame at the stage's width, groups of rows, switches, the danger zone); below them is its insight. One switch turns it on (off until the owner does); then the page shows where it is (starting, getting its models, ready, not running), what it runs on, its version and uptime, and, once Compass answers, what it uses and does: tiles and charts over a range (CPU and memory per process, the card, requests, latency, the queue), a table per function and per app over a window, the processes with their memory split, the card's readings, each model with its download, the disk split, and the version with its updates and release notes. The installed suite apps keep their own switch. A failed start is said in plain words next to Start again; an app whose compose file could not be connected says why. A graphics card that is not used yet has a row with its state and the one thing to do about it (graphics/). It reads the status every 2 s while something moves (30 s otherwise), the insight every 10 s and the history every minute.
+ * @description Host › Compass: the local AI companion for the apps. Its settings are Frameer's settings kit's (the page frame at the stage's width, groups of rows, switches, the danger zone); below them is its insight. One switch turns it on (off until the owner does); then the page shows where it is (starting, getting its models, ready, not running), what it runs on, its version and uptime, and, once Compass answers, what it uses and does: tiles and charts over a range (CPU and memory per process, the card, requests, latency, the queue), a table per function and per app over a window, the processes with their memory split, the card's readings, each model with its download, the disk split, and the version with its updates and release notes. The installed suite apps keep their own switch. While Compass's own image downloads, a card under the switch says how far it is. A failed start is said in plain words next to Start again; an app whose compose file could not be connected says why. A graphics card that is not used yet has a row with its state and the one thing to do about it (graphics/). It reads the status every 2 s while something moves (30 s otherwise), the insight every 10 s and the history every minute.
  * Used by: the /host/compass route.
  */
 import { useEffect } from 'react';
@@ -19,6 +19,7 @@ import { AppIcon, Segmented } from '@/ui/controls';
 import { Meter } from '@/ui/Meter';
 import { ErrorLine } from '@/ui/Page';
 import { CompassAppsUsage, CompassFunctions } from './compass/CompassFunctions';
+import { CompassDownloadCard } from './compass/CompassDownloadCard';
 import { CompassModels, CompassStorage } from './compass/CompassModels';
 import { CompassCharts, CompassTiles } from './compass/CompassOverview';
 import { CompassCard, CompassProcesses } from './compass/CompassProcesses';
@@ -44,6 +45,9 @@ const STATE: Record<CompassStatus['state'], { tone: StatusTone; word: string }> 
   stopped: { tone: 'bad', word: 'Not running' },
 };
 
+/** The state while the first image is on its way: nothing of Compass runs yet. */
+const DOWNLOADING: { tone: StatusTone; word: string } = { tone: 'quiet', word: 'Downloading' };
+
 /** The first start downloads this much (compass README). */
 const FIRST_DOWNLOAD = '4.8 GB';
 
@@ -66,7 +70,7 @@ function LoadingRow({ item }: { item: CompassLoading }) {
     <li className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-3 text-[13px] max-[480px]:grid-cols-[1fr_auto]">
       <span className="min-w-0 truncate text-[var(--ink)]">{label}</span>
       <span className="max-[480px]:order-last max-[480px]:col-span-2">
-        <Meter percent={measured ? pct : 100} label={`${label}: ${STAGE[item.stage] ?? item.stage}${measured ? `, ${pct} percent` : ''}`} />
+        <Meter progress percent={measured ? pct : 100} label={`${label}: ${STAGE[item.stage] ?? item.stage}${measured ? `, ${pct} percent` : ''}`} />
       </span>
       <span className="text-right tabular-nums text-[var(--ink-2)]">
         {STAGE[item.stage] ?? item.stage}
@@ -126,7 +130,7 @@ export function CompassPage() {
   const shown = running && insight?.available ? insight : null;
 
   const on = status?.on ?? false;
-  const state = status ? STATE[status.state] : null;
+  const state = !status ? null : status.download && status.state === 'starting' ? DOWNLOADING : STATE[status.state];
   const ready = status ? Object.keys(status.models).length : 0;
   const connected = status?.apps.filter((a) => a.on && a.connected).length ?? 0;
 
@@ -181,6 +185,8 @@ export function CompassPage() {
             ) : null}
             <GraphicsRow status={graphics} compact={phone} />
           </Group>
+
+          {status.download ? <CompassDownloadCard download={status.download} answers={status.state === 'ready' || status.state === 'loading'} models={status.disk.models > 0 ? null : FIRST_DOWNLOAD} /> : null}
 
           {shown ? (
             <>

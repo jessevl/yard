@@ -488,9 +488,10 @@ func TestAFailedStartIsShownAndNotRetriedByYard(t *testing.T) {
 
 func TestStartProblemWords(t *testing.T) {
 	for in, want := range map[string]string{
-		"docker compose up: manifest unknown":                         "could not be downloaded",
-		"compass did not answer in time; its log in Apps":             "did not answer in time",
-		"docker compose up: Error response from daemon: disk is full": "Compass did not start: docker compose up: Error response from daemon: disk is full",
+		"docker compose up: manifest unknown":                          "could not be downloaded",
+		"docker compose up: write /var/lib/x: no space left on device": "The system disk is full",
+		"compass did not answer in time; its log in Apps":              "did not answer in time",
+		"docker compose up: Error response from daemon: disk is full":  "Compass did not start: docker compose up: Error response from daemon: disk is full",
 	} {
 		if got := startProblem(errors.New(in)); !strings.Contains(got, want) {
 			t.Errorf("%q -> %q", in, got)

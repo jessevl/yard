@@ -79,7 +79,10 @@ type Options struct {
 	// on this machine): used as is, with no update check and never removed by Yard. A name without a registry is never
 	// pulled (it would come from Docker Hub).
 	Image string
-	// Registry lists Compass's releases for the update check; nil means no check.
+	// Images fetches Compass's image with progress (pull.go); nil leaves it to `docker compose`, without progress.
+	Images Images
+	// Registry lists Compass's releases for the update check and gives the size of a download and the registry
+	// sign-in; nil means no check.
 	Registry *updates.Registry
 	// Usage measures the models and the cache in bytes; nil walks the folders.
 	Usage func(dir string) (models, cache int64)
@@ -107,6 +110,8 @@ type Service struct {
 	// reachable is what the watch loop saw last, to notice Compass coming (back) up.
 	mu        sync.Mutex
 	reachable bool
+	// pulling follows the image on its way, nil when none is.
+	pulling *tracker
 	// checkedTokens is when the watch loop last checked the tokens (only it reads and writes it).
 	checkedTokens time.Time
 	// hist is the sampler's previous read; live the insight endpoint's, for CPU between two page reads.

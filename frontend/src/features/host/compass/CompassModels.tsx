@@ -55,7 +55,7 @@ function ModelRow({ model }: { model: CompassModelInfo }) {
       </div>
       {t ? (
         <div className="ml-12 flex flex-col gap-1.5">
-          <Meter percent={pct} label={`${feature}: ${state.word}, ${Math.round(pct)} percent`} />
+          <Meter progress percent={pct} label={`${feature}: ${state.word}, ${Math.round(pct)} percent`} />
           <span className="text-[12.5px] tabular-nums text-[var(--ink-2)]">
             {formatBytes(t.bytes)} of {formatBytes(t.total)}
             {t.speed > 0 ? ` · ${formatBytes(t.speed)}/s` : ''}

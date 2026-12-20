@@ -116,7 +116,7 @@ describe('Compass insight', () => {
     api.getCompassInsight.mockResolvedValue(insight());
     render(<CompassPage />);
     const models = await screen.findByTestId('compass-models');
-    expect(within(models).getByRole('meter', { name: 'Writing: Downloading, 50 percent' })).toBeInTheDocument();
+    expect(within(models).getByRole('progressbar', { name: 'Writing: Downloading, 50 percent' })).toBeInTheDocument();
     expect(within(models).getByText(/25 MB\/s · about 54 s left/)).toBeInTheDocument();
     expect(within(models).getByText(/Failed 3 times: checksum did not match/)).toBeInTheDocument();
     const storage = screen.getByRole('region', { name: 'Storage' });
