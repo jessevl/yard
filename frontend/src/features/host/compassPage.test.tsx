@@ -52,7 +52,7 @@ describe('CompassPage', () => {
     render(<CompassPage />);
     const sw = await screen.findByRole('switch', { name: 'Compass' });
     expect(sw).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText(/about 4.9 GB/)).toBeInTheDocument();
+    expect(screen.getByText(/about 4.8 GB/)).toBeInTheDocument();
     expect(screen.getByText('Connects when Compass is on')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
     fireEvent.click(sw);

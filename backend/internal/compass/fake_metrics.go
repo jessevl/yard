@@ -219,12 +219,12 @@ func fakeMetricsAt(t, origin time.Time, gpu bool, windows []string) Metrics {
 		id, title, comp string
 		size            int64
 	}{{"faces", "YuNet-2023mar+SFace-2021dec", "gateway", 38_928_942}, {"embed_text", "multilingual-e5-small", "embed", 132_439_008},
-		{"embed_image", "siglip2-base", "worker", 971_033_021}, {"voice", "Pocket TTS", "voice", 308_460_000}, {"voice_nl", "Pocket TTS", "voice_nl", 250_550_000},
+		{"embed_image", "siglip2-base", "worker", 971_033_021}, {"voice", "Pocket TTS", "voice", 244_447_432}, {"voice_nl", "Pocket TTS", "voice_nl", 233_138_962},
 		{"text", "Qwen3.5-4B", "chat", 2_477_053_088}, {"vision", "Qwen3.5-4B-mmproj", "chat", 672_423_616}} {
 		m.Models = append(m.Models, Model{ID: x.id, Title: x.title, Component: x.comp, State: "ready", Size: x.size, OnDisk: x.size, Location: "data",
 			Memory: min(x.size, 3_003<<20), ReadyAt: &ready})
 	}
-	m.Disk = Disk{Size: 3_840_000_000_000, Free: 2_210_000_000_000, Models: 4_850_900_000, Cache: 38_000_000 + int64(el/60)*900, Audio: 212_000_000, Usage: 410_000, Tokens: 20_480}
+	m.Disk = Disk{Size: 3_840_000_000_000, Free: 2_210_000_000_000, Models: 4_769_464_069, Cache: 38_000_000 + int64(el/60)*900, Audio: 212_000_000, Usage: 410_000, Tokens: 20_480}
 	for _, w := range windows {
 		span := map[string]float64{"1h": 3600, "24h": day, "7d": 7 * day}[w]
 		if span == 0 {
