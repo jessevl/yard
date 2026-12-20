@@ -20,7 +20,9 @@ and `/srv/yard/apps/<slug>` only for apps Yard created.
   nothing changed. For a version tag (`1.4.2`, `v16`) it also lists tags and reports the newest newer one of the same
   shape, and **a newer patch or minor tag is an update too**: the service gets a `target`, `available` is true.
   A newer major tag is only reported (`major`), except for the bundled suite apps (drift, harbour, lighthouse, reel:
-  the slug and the image repository both match), whose `target` takes any newer tag. Images pinned by digest, built on the box or on a registry Yard has no sign-in for are shown with a reason
+  the slug and the image repository both match), whose `target` takes any newer tag. When the registry no longer has
+  the tag that runs (it was deleted, or the project moved and published its images again), the newer version tags are
+  still offered this way; with none, the row says the registry has no such tag. Images pinned by digest, built on the box or on a registry Yard has no sign-in for are shown with a reason
   instead of failing the app.
 - **Daily.** Once a day per app (apps set to `off` are skipped). A new digest is announced once in the activity feed
   (`app.update_available`).

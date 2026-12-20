@@ -1,5 +1,5 @@
 // @file versions_check_test.go
-// @description The update check for version moves: a newer patch or minor tag makes an app updatable, a major alone does not (except for a suite app), and "Skip this version" remembers the target tag.
+// @description The update check for version moves: a newer patch or minor tag makes an app updatable (also when the tag that runs was deleted from the registry), a major alone does not (except for a suite app), and "Skip this version" remembers the target tag.
 package updates
 
 import (
@@ -101,5 +101,27 @@ func TestANewerVersionSupersedesARebuildOfTheOldTag(t *testing.T) {
 	st, _ := c.SetSkipped("myapp", true)
 	if st.Available || !st.Images[0].SkippedVersion {
 		t.Errorf("after skip = %+v", st)
+	}
+}
+
+// A project that moved and published again keeps its numbers but loses the old tags: the version that runs is gone from
+// the registry, and the newer ones must still be offered.
+func TestNewerVersionIsAnUpdateWhenTheRunningTagIsGone(t *testing.T) {
+	c, rd := pinnedApp(t, "drift", "drift", "0.9.0", "0.9.1", "latest")
+	rd.mu.Lock()
+	delete(rd.digests, "jessevl/drift:0.9.0")
+	rd.tags["jessevl/drift"] = []string{"0.9.1", "latest"}
+	rd.mu.Unlock()
+	if i := checkOne(t, c, "drift"); !i.Available || i.Target != "0.9.1" || i.Error != "" {
+		t.Errorf("image = %+v", i)
+	}
+	// Nothing newer: the row still says the tag is gone.
+	c, rd = pinnedApp(t, "myapp", "myapp", "0.9.0")
+	rd.mu.Lock()
+	delete(rd.digests, "jessevl/myapp:0.9.0")
+	rd.tags["jessevl/myapp"] = []string{"0.8.0"}
+	rd.mu.Unlock()
+	if i := checkOne(t, c, "myapp"); i.Available || i.Error != "The registry has no such image or tag." {
+		t.Errorf("image = %+v", i)
 	}
 }

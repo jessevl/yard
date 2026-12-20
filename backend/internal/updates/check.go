@@ -346,7 +346,9 @@ type remote struct {
 	newer    Newer
 	version  string
 	built    time.Time
-	err      error
+	// gone: the registry no longer has the tag that runs, only newer versions.
+	gone bool
+	err  error
 }
 
 func (c *Checker) check(ctx context.Context, slug string, svcs []service, imgs []docker.Image, cache map[string]remote) (State, error) {
@@ -464,8 +466,12 @@ func (c *Checker) checkService(ctx context.Context, s service, imgs []docker.Ima
 		out.Error = friendly(r.err)
 		return out
 	}
-	out.Latest = r.latest
 	out.Newer = r.newer
+	if r.gone {
+		// Only a newer version can be an update (planVersion).
+		return out
+	}
+	out.Latest = r.latest
 	out.LatestVersion = r.version
 	if !r.built.IsZero() {
 		out.LatestBuilt = r.built.UTC().Format(time.RFC3339)
@@ -478,6 +484,18 @@ func (c *Checker) checkService(ctx context.Context, s service, imgs []docker.Ima
 func (c *Checker) askRegistry(ctx context.Context, ref Ref, local []string) remote {
 	var r remote
 	digest, err := c.reg.Digest(ctx, ref)
+	if errors.Is(err, ErrNotFound) {
+		// The tag that runs was deleted (a registry cleaned up, a project moved and published again): there is nothing
+		// to compare with, but newer versions are still updates.
+		if v, ok := ParseVersion(ref.Tag); ok && len(v.Parts) > 0 {
+			if tags, terr := c.reg.Tags(ctx, ref); terr == nil {
+				if r.newer = NewerTags(ref.Tag, tags); r.newer.Any() {
+					r.gone = true
+					return r
+				}
+			}
+		}
+	}
 	if err != nil {
 		r.err = err
 		return r
