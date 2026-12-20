@@ -34,7 +34,9 @@ const COMPONENTS: Record<string, { label: string; icon: LineName }> = {
   gateway: { label: 'Gateway', icon: 'server' },
   chat: { label: 'Writing model', icon: 'sparkle' },
   embed: { label: 'Search model', icon: 'search' },
-  worker: { label: 'Pictures and voice', icon: 'photos' },
+  worker: { label: 'Pictures', icon: 'photos' },
+  voice: { label: 'Voice, English', icon: 'sound' },
+  voice_nl: { label: 'Voice, Dutch', icon: 'sound' },
 };
 
 export function componentInfo(name: string): { label: string; icon: LineName } {
@@ -47,7 +49,8 @@ export const FEATURE: Record<string, string> = {
   vision: 'Reading pictures',
   embed_text: 'Search',
   embed_image: 'Picture search',
-  voice: 'Voice',
+  voice: 'Voice, English',
+  voice_nl: 'Voice, Dutch',
   faces: 'Faces',
 };
 
@@ -57,6 +60,7 @@ export const MODEL_ICON: Record<string, LineName> = {
   embed_text: 'search',
   embed_image: 'photos',
   voice: 'sound',
+  voice_nl: 'sound',
   faces: 'people',
 };
 

@@ -9,12 +9,14 @@ import type { History, MetricsRange } from './metricsApi';
 export type CompassWindow = '1h' | '24h' | '7d' | 'start';
 
 interface CompassComponent {
-  /** gateway, chat, embed or worker. */
+  /** gateway, chat, embed, worker, voice or voice_nl. */
   name: string;
   role: string;
   models: string[];
   running: boolean;
   ready: boolean;
+  /** Not running, and started when it is needed (a voice). */
+  asleep?: boolean;
   restarts: number;
   /** Seconds since the process started. */
   uptime: number;

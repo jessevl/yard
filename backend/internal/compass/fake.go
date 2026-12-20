@@ -242,7 +242,7 @@ func (f *FakeBox) loadingAt(t time.Time) []Loading {
 		out = append(out, Loading{Name: "embed_image", Model: "siglip2-base", Stage: "download", Progress: clamp(s / 20)})
 	}
 	if s < 35 {
-		out = append(out, Loading{Name: "voice", Model: "Kokoro-82M", Stage: "download", Progress: clamp(s / 35)})
+		out = append(out, Loading{Name: "voice", Model: "Pocket TTS", Stage: "download", Progress: clamp(s / 35)})
 	}
 	switch {
 	case s < 110:
@@ -302,7 +302,7 @@ func (f *FakeBox) Capabilities(ctx context.Context, _, token string) (Capabiliti
 	for _, x := range l {
 		waiting[x.Name] = true
 	}
-	for name, model := range map[string]string{"text": "Qwen3.5-4B", "embed_text": "multilingual-e5-small", "embed_image": "siglip2-base", "voice": "Kokoro-82M", "faces": "YuNet-2023mar+SFace-2021dec"} {
+	for name, model := range map[string]string{"text": "Qwen3.5-4B", "embed_text": "multilingual-e5-small", "embed_image": "siglip2-base", "voice": "Pocket TTS", "faces": "YuNet-2023mar+SFace-2021dec"} {
 		if !waiting[name] {
 			c.Models[name] = model
 		}

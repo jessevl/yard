@@ -135,7 +135,7 @@ func TestSamplerAndEndpoints(t *testing.T) {
 		res = h.do("GET", "/api/yard/compass/insight?window="+w, h.admin, nil)
 		in = Insight{}
 		if err := json.Unmarshal(res.Body.Bytes(), &in); err != nil || !in.Available || in.Window != w || len(in.Functions) == 0 || len(in.Apps) == 0 ||
-			len(in.Components) != 4 || len(in.Models) != 6 || len(in.Queues) != 4 || in.Totals.Requests == 0 || in.Disk.Size == 0 {
+			len(in.Components) != 6 || !in.Components[5].Asleep || len(in.Models) != 7 || len(in.Queues) != 4 || in.Totals.Requests == 0 || in.Disk.Size == 0 {
 			t.Fatalf("insight %s: %d %s", w, res.Code, res.Body)
 		}
 	}

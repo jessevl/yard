@@ -45,7 +45,7 @@ const STATE: Record<CompassStatus['state'], { tone: StatusTone; word: string }> 
 };
 
 /** The first start downloads this much (compass README). */
-const FIRST_DOWNLOAD = '4.6 GB';
+const FIRST_DOWNLOAD = '4.9 GB';
 
 function RunsOn({ status, insight }: { status: CompassStatus; insight: CompassInsight | null }) {
   const card = status.gpu.usable;

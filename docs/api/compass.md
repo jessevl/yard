@@ -110,7 +110,7 @@ One app's switch (`200` with the status; `404` for an id that is not a suite app
 
 ### `GET /api/yard/compass/insight?window=1h|24h|7d|start`
 
-What Compass uses and does now, read from Compass's admin `GET /v1/metrics` (contract in Compass's `docs/api.md`) with Yard's admin token. `window` (default `24h`; anything else is `400`) picks the window of the per-function and per-app lines: Compass keeps 10-minute slots for 8 days, `start` is since Compass last started (and adds `priorities`). While Compass is off or does not answer: `{"available": false, …}` with empty lists, never an error.
+What Compass uses and does now, read from Compass's admin `GET /v1/metrics` (contract in Compass's `docs/api.md`) with Yard's admin token. `window` (default `24h`; anything else is `400`) picks the window of the per-function and per-app lines: Compass keeps 10-minute slots for 8 days, `start` is since Compass last started (and adds `priorities`). A component with `asleep` is not running because nothing uses it, and starts when needed (the voices). While Compass is off or does not answer: `{"available": false, …}` with empty lists, never an error.
 
 ```json
 {

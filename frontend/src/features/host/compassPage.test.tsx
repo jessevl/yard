@@ -30,7 +30,7 @@ function status(patch: Partial<CompassStatus> = {}): CompassStatus {
 
 const loading = status({
   on: true, installed: true, state: 'loading', device: 'cpu', models: { faces: 'YuNet', embed_text: 'e5' },
-  loading: [{ name: 'text', model: 'Qwen3.5-4B', stage: 'download', progress: 0.42 }, { name: 'voice', model: 'Kokoro', stage: 'load', progress: 0 }],
+  loading: [{ name: 'text', model: 'Qwen3.5-4B', stage: 'download', progress: 0.42 }, { name: 'voice', model: 'Pocket TTS', stage: 'load', progress: 0 }],
   gpu: { present: true, name: 'NVIDIA RTX A2000 12GB', usable: false },
   apps: [
     { id: 'lighthouse', name: 'Lighthouse', on: true, connected: true, lastUsed: new Date().toISOString() },
@@ -52,7 +52,7 @@ describe('CompassPage', () => {
     render(<CompassPage />);
     const sw = await screen.findByRole('switch', { name: 'Compass' });
     expect(sw).toHaveAttribute('aria-checked', 'false');
-    expect(screen.getByText(/about 4.6 GB/)).toBeInTheDocument();
+    expect(screen.getByText(/about 4.9 GB/)).toBeInTheDocument();
     expect(screen.getByText('Connects when Compass is on')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Remove/ })).toBeNull();
     fireEvent.click(sw);

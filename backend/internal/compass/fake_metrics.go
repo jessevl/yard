@@ -160,24 +160,28 @@ func fakeMetricsAt(t, origin time.Time, gpu bool, windows []string) Metrics {
 	}
 	wave := 0.5 + 0.3*math.Sin(el/1900) + 0.2*math.Sin(el/530) // an hours-scale wobble, slow enough to read at every range
 	// CPU seconds: the processor does the model work without a card; with one, the processes mostly wait on it.
-	cpuShare := map[string]float64{"gateway": 0.05, "chat": 1.6, "embed": 0.12, "worker": 0.35}
-	rss := map[string]int64{"gateway": 96 << 20, "chat": 3_420 << 20, "embed": 270 << 20, "worker": 1_180 << 20}
-	weights := map[string]int64{"gateway": 39 << 20, "chat": 3_003 << 20, "embed": 126 << 20, "worker": 1_180 << 20}
-	vram := map[string]int64{"chat": 3_610 << 20, "embed": 290 << 20, "worker": 780 << 20}
+	cpuShare := map[string]float64{"gateway": 0.05, "chat": 1.6, "embed": 0.12, "worker": 0.25, "voice": 0.1}
+	rss := map[string]int64{"gateway": 96 << 20, "chat": 3_420 << 20, "embed": 270 << 20, "worker": 1_010 << 20, "voice": 700 << 20}
+	weights := map[string]int64{"gateway": 39 << 20, "chat": 3_003 << 20, "embed": 126 << 20, "worker": 930 << 20, "voice": 209 << 20}
+	vram := map[string]int64{"chat": 3_610 << 20, "embed": 290 << 20, "worker": 610 << 20}
 	roles := map[string]string{"gateway": "API, queues, cache and faces", "chat": "Text tasks and reading pictures (llama-server)",
-		"embed": "Text embeddings (llama-server)", "worker": "Picture search and voice (ONNX worker)"}
-	modelsOf := map[string][]string{"gateway": {"faces"}, "chat": {"text", "vision"}, "embed": {"embed_text"}, "worker": {"embed_image", "voice"}}
-	for i, name := range []string{"gateway", "chat", "embed", "worker"} {
+		"embed": "Text embeddings (llama-server)", "worker": "Picture search (ONNX worker)",
+		"voice": "English voice (Pocket TTS)", "voice_nl": "Dutch voice (Pocket TTS)"}
+	modelsOf := map[string][]string{"gateway": {"faces"}, "chat": {"text", "vision"}, "embed": {"embed_text"}, "worker": {"embed_image"}, "voice": {"voice"}, "voice_nl": {"voice_nl"}}
+	for i, name := range []string{"gateway", "chat", "embed", "worker", "voice", "voice_nl"} {
+		if name == "voice_nl" { // a voice runs only while it reads
+			m.Components = append(m.Components, Component{Name: name, Role: roles[name], Models: modelsOf[name], Ready: true, Asleep: true})
+			continue
+		}
 		share := cpuShare[name]
 		if gpu && name != "gateway" {
 			share *= 0.15
 		}
 		c := Component{Name: name, Role: roles[name], Models: modelsOf[name], Running: true, Ready: true, UptimeS: int64(el), PID: 1 + i*40,
 			CPUSeconds: share * units / 4, Threads: 12 + i, RSS: rss[name] + int64(float64(40<<20)*wave), Weights: weights[name]}
-		if gpu && name != "gateway" {
+		if v, ok := vram[name]; gpu && ok {
 			c.RSS -= weights[name] * 8 / 10 // the weights live on the card
 			c.Weights = weights[name] / 5
-			v := vram[name]
 			c.VRAM = &v
 		}
 		c.Working = c.RSS - c.Weights
@@ -215,12 +219,12 @@ func fakeMetricsAt(t, origin time.Time, gpu bool, windows []string) Metrics {
 		id, title, comp string
 		size            int64
 	}{{"faces", "YuNet-2023mar+SFace-2021dec", "gateway", 38_928_942}, {"embed_text", "multilingual-e5-small", "embed", 132_439_008},
-		{"embed_image", "siglip2-base", "worker", 971_033_021}, {"voice", "Kokoro-82M", "worker", 353_719_767},
+		{"embed_image", "siglip2-base", "worker", 971_033_021}, {"voice", "Pocket TTS", "voice", 308_460_000}, {"voice_nl", "Pocket TTS", "voice_nl", 250_550_000},
 		{"text", "Qwen3.5-4B", "chat", 2_477_053_088}, {"vision", "Qwen3.5-4B-mmproj", "chat", 672_423_616}} {
 		m.Models = append(m.Models, Model{ID: x.id, Title: x.title, Component: x.comp, State: "ready", Size: x.size, OnDisk: x.size, Location: "data",
 			Memory: min(x.size, 3_003<<20), ReadyAt: &ready})
 	}
-	m.Disk = Disk{Size: 3_840_000_000_000, Free: 2_210_000_000_000, Models: 4_645_597_442, Cache: 38_000_000 + int64(el/60)*900, Audio: 212_000_000, Usage: 410_000, Tokens: 20_480}
+	m.Disk = Disk{Size: 3_840_000_000_000, Free: 2_210_000_000_000, Models: 4_850_900_000, Cache: 38_000_000 + int64(el/60)*900, Audio: 212_000_000, Usage: 410_000, Tokens: 20_480}
 	for _, w := range windows {
 		span := map[string]float64{"1h": 3600, "24h": day, "7d": 7 * day}[w]
 		if span == 0 {

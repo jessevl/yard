@@ -24,6 +24,7 @@ type InsightComponent struct {
 	Models   []string `json:"models"`
 	Running  bool     `json:"running"`
 	Ready    bool     `json:"ready"`
+	Asleep   bool     `json:"asleep"` // not running, and started when it is needed
 	Restarts int      `json:"restarts"`
 	Uptime   int64    `json:"uptime"`
 	// CPU is its share of the whole machine since the previous read (page or sampler); nil when not known yet.
@@ -300,7 +301,7 @@ func (s *Service) Insight(ctx context.Context, window string) Insight {
 	var cpuTotal float64
 	cpuKnown := prev != nil
 	for _, c := range m.Components {
-		ic := InsightComponent{Name: c.Name, Role: c.Role, Models: c.Models, Running: c.Running, Ready: c.Ready, Restarts: c.Restarts,
+		ic := InsightComponent{Name: c.Name, Role: c.Role, Models: c.Models, Running: c.Running, Ready: c.Ready, Asleep: c.Asleep, Restarts: c.Restarts,
 			Uptime: c.UptimeS, Threads: c.Threads, RSS: c.RSS, Weights: c.Weights, Working: c.Working, VRAM: c.VRAM}
 		if pc, ok := prevComp[c.Name]; ok {
 			if v, ok := cpuPercent(pc, c, dt, m.CPUs); ok {

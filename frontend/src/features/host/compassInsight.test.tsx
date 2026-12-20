@@ -41,7 +41,8 @@ function insight(patch: Partial<CompassInsight> = {}): CompassInsight {
     available: true, time: new Date().toISOString(), version: '0.2.0', device: 'cpu', cpus: 16, uptime: 7200, ready: true, cpu: 12.5,
     components: [
       { name: 'chat', role: 'Writing', models: ['text'], running: true, ready: true, restarts: 1, uptime: 7000, cpu: 10, threads: 8, rss: 3 * GB, weights: 2.6 * GB, working: 0.4 * GB, vram: null },
-      { name: 'worker', role: 'Voice and faces', models: ['voice'], running: true, ready: true, restarts: 0, uptime: 7100, cpu: 2.5, threads: 4, rss: 0.5 * GB, weights: 0.3 * GB, working: 0.2 * GB, vram: null },
+      { name: 'worker', role: 'Picture search', models: ['embed_image'], running: true, ready: true, restarts: 0, uptime: 7100, cpu: 2.5, threads: 4, rss: 0.5 * GB, weights: 0.3 * GB, working: 0.2 * GB, vram: null },
+      { name: 'voice_nl', role: 'Dutch voice', models: ['voice_nl'], running: false, ready: true, asleep: true, restarts: 0, uptime: 0, cpu: null, threads: 0, rss: 0, weights: 0, working: 0, vram: null },
     ],
     memory: { rss: 3.5 * GB, weights: 2.9 * GB, working: 0.6 * GB, container: 3.6 * GB, limit: 0 },
     gpu: { present: false, devices: [] },
@@ -58,7 +59,7 @@ function insight(patch: Partial<CompassInsight> = {}): CompassInsight {
     nowActive: false,
     models: [
       { id: 'text', title: 'Qwen3.5-4B', component: 'chat', state: 'download', size: 2.7 * GB, on_disk: 1.35 * GB, location: 'data', memory: 0, transfer: { stage: 'download', bytes: 1.35 * GB, total: 2.7 * GB, speed: 25_000_000, eta_s: 54 } },
-      { id: 'voice', title: 'Kokoro', component: 'worker', state: 'failed', size: 0.3 * GB, on_disk: 0, location: '', memory: 0, error: 'checksum did not match', failed_attempts: 3 },
+      { id: 'voice', title: 'Pocket TTS', component: 'voice', state: 'failed', size: 0.3 * GB, on_disk: 0, location: '', memory: 0, error: 'checksum did not match', failed_attempts: 3 },
       { id: 'faces', title: 'YuNet', component: 'worker', state: 'ready', size: 0.04 * GB, on_disk: 0.04 * GB, location: 'shared', memory: 0.04 * GB },
     ],
     disk: { size: 500 * GB, free: 120 * GB, models: 1.39 * GB, models_shared: 0.04 * GB, cache: 15_000_000, audio: 4_000_000, usage: 200_000, tokens: 10_000 },
@@ -88,6 +89,14 @@ describe('Compass insight', () => {
     expect(screen.queryByTestId('compass-gpu-charts')).toBeNull();
     expect(screen.getByTestId('compass-device')).toHaveTextContent('Runs on the processor, 16 threads');
     expect(screen.getAllByText('Compass 0.2.0').length).toBeGreaterThan(0);
+  });
+
+  it('shows a voice that nothing uses as asleep, not as stopped', async () => {
+    api.getCompassInsight.mockResolvedValue(insight());
+    render(<CompassPage />);
+    const list = await screen.findByTestId('compass-processes');
+    expect(within(list).getByText('Voice, Dutch').closest('li')).toHaveTextContent('Asleep');
+    expect(within(list).queryByText('Not running')).toBeNull();
   });
 
   it('lists each function that was asked, and asks for another window', async () => {

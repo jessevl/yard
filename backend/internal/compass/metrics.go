@@ -51,6 +51,7 @@ type Component struct {
 	Models     []string `json:"models"`
 	Running    bool     `json:"running"`
 	Ready      bool     `json:"ready"`
+	Asleep     bool     `json:"asleep"` // not running, and started when it is needed
 	UptimeS    int64    `json:"uptime_s"`
 	Restarts   int      `json:"restarts"`
 	PID        int      `json:"pid"`

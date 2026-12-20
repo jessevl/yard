@@ -10,8 +10,6 @@ import { LineChart } from '@/ui/LineChart';
 import { Sparkline } from '@/ui/Sparkline';
 import { componentInfo, formatMs, formatPerMin, formatWatts } from './compassText';
 
-const PROCESSES = ['gateway', 'chat', 'embed', 'worker'] as const;
-
 function last(points: readonly Point[]): number | null {
   return points.length ? (points[points.length - 1]?.[1] ?? null) : null;
 }
@@ -99,7 +97,7 @@ export function CompassTiles({ insight, history, compact, card = false }: Props)
 export function CompassCharts({ insight, history }: Omit<Props, 'compact' | 'card'>) {
   const get = (name: string): Point[] => history?.series[name] ?? [];
   const span = { step: history?.step ?? 10, from: history?.from ?? 0, to: history?.to ?? 1, dayLabels: history ? history.range !== '1h' && history.range !== '24h' : false };
-  const perProcess = (prefix: string) => PROCESSES.map((p) => ({ name: componentInfo(p).label, points: get(`${prefix}.${p}`) }));
+  const perProcess = (prefix: string) => insight.components.map((c) => ({ name: componentInfo(c.name).label, points: get(`${prefix}.${c.name}`) }));
   const hasGpu = insight.gpu.present || get('gpu_util').length > 0;
   const vramTotal = last(get('gpu_vram_total')) ?? insight.gpu.devices[0]?.vram_total ?? undefined;
   return (

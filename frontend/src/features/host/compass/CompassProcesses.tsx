@@ -1,6 +1,6 @@
 /**
  * @file CompassProcesses.tsx
- * @description Compass's processes and its card: each process (gateway, writing model, search model, pictures and voice) with its memory split into model weights and working memory (context and KV cache, buffers, the runtime) on one scale, its CPU share now, its video memory and restarts; the whole in one line with the container's own count; and with a card, its readings (use, video memory, power against the limit, temperature, clocks, fan, power state, driver).
+ * @description Compass's processes and its card: each process (gateway, writing model, search model, pictures, voices) with its memory split into model weights and working memory (context and KV cache, buffers, the runtime) on one scale, its CPU share now, its video memory and restarts; the whole in one line with the container's own count; and with a card, its readings (use, video memory, power against the limit, temperature, clocks, fan, power state, driver).
  * Used by: CompassPage.
  */
 import type { CompassInsight, History } from '@/api';
@@ -60,6 +60,11 @@ export function CompassProcesses({ insight, history }: { insight: CompassInsight
                       {formatUptime(c.uptime)}
                       {c.restarts > 0 ? ` · ${c.restarts} ${c.restarts === 1 ? 'restart' : 'restarts'}` : ''}
                     </span>
+                  </>
+                ) : c.asleep ? (
+                  <>
+                    <span className="text-[var(--ink)]">Asleep</span>
+                    <span>wakes when used</span>
                   </>
                 ) : (
                   <StatusWord tone="bad">Not running</StatusWord>
