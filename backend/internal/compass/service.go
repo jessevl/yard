@@ -34,7 +34,7 @@ import (
 // "-cuda" (compass's Dockerfile, target cuda).
 const (
 	Repo    = "ghcr.io/jessevl/compass"
-	Version = "0.4.0"
+	Version = "0.5.0"
 	// UID is the user Compass runs as inside its image (compass's Dockerfile: compass, 10001:10001). Its data folder,
 	// made by Yard as root on the host, is given to it, or Compass cannot write its token store and models and stops.
 	UID = 10001

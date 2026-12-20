@@ -38,7 +38,7 @@ function graphics(patch: Partial<GraphicsStatus> = {}): GraphicsStatus {
 
 const plan: GraphicsPlan = { driver: '595', needsDriver: true, packages: ['nvidia-headless-no-dkms-595-server-open', 'nvidia-container-toolkit'], download: 185_000_000, addsSource: true, problem: '' };
 
-const compass: CompassStatus = { on: true, installed: true, state: 'ready', version: '0.4.0', device: 'cpu', gpu: { present: true, name: card.name, usable: false }, models: {}, tasks: 0, loading: [], apps: [], disk: { models: 0, cache: 0 } };
+const compass: CompassStatus = { on: true, installed: true, state: 'ready', version: '0.5.0', device: 'cpu', gpu: { present: true, name: card.name, usable: false }, models: {}, tasks: 0, loading: [], apps: [], disk: { models: 0, cache: 0 } };
 
 function job(status: string, patch: Record<string, unknown> = {}) {
   return { id: 'g1', kind: 'graphics.setup', resource: 'host:apt', status, progress: 40, message: 'Downloading the packages', actor: '', error: '', created: '', started: '', finished: '', ...patch };
