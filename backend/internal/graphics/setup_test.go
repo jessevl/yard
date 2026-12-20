@@ -228,6 +228,9 @@ func TestSetupInstallsTheDriverAndTheToolkitThenWaitsForARestart(t *testing.T) {
 	if got := h.read("etc/systemd/system/nvidia-persistenced.service.d/yard.conf"); !strings.Contains(got, "\nExecStart=\nExecStart=/usr/bin/nvidia-persistenced --user nvidia-persistenced --persistence-mode --verbose\n") {
 		t.Errorf("persistence mode: %q", got)
 	}
+	if got := h.read("run/udev/rules.d/71-nvidia.rules"); got != rulesPauseText {
+		t.Errorf("the driver's rules until the restart: %q", got)
+	}
 	if _, err := os.Stat(filepath.Join(h.root, "etc/docker/daemon.json")); err == nil {
 		t.Error("the setup wrote Docker's settings")
 	}

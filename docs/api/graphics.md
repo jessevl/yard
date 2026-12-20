@@ -72,7 +72,8 @@ Yard does not change `/etc/docker/daemon.json`. Docker's device driver `nvidia`,
 2. When apt does not offer `nvidia-container-toolkit`: write NVIDIA's key (`/usr/share/keyrings/nvidia-container-toolkit-keyring.asc`) and source (`/etc/apt/sources.list.d/nvidia-container-toolkit.list`), and read that source. A file of that name with other content is left alone and fails the setup.
 3. Choose the driver: the newest branch from 580 up that apt offers whole for this kernel. The packages are `nvidia-headless-no-dkms-<branch>-server-open`, `linux-modules-nvidia-<branch>-server-open-<kernel>` and `nvidia-utils-<branch>-server`. `<kernel>` follows the installed kernel package (`generic`, `generic-hwe-24.04`, `oracle`), so kernel updates bring the modules along. The modules are Ubuntu's signed ones: nothing is compiled and Secure Boot accepts them. An installed server driver keeps its branch.
 4. Switch persistence mode on: `/etc/systemd/system/nvidia-persistenced.service.d/yard.conf` ([Power](#power)).
-5. `apt-get install --no-install-recommends --no-remove`. Yard never removes a package for this.
+5. With a driver to install: write an empty `/run/udev/rules.d/71-nvidia.rules`, which takes the place of the driver package's own rules until the restart. Those rules load the driver's other modules whenever the driver loads. While `nouveau` holds the card the driver finds none and unloads, and the rules would load it again, several times a second.
+6. `apt-get install --no-install-recommends --no-remove`. Yard never removes a package for this.
 
 The setup restarts nothing and does not load the new driver: replacing `nouveau` in a running kernel is not safe, and Docker learns about the toolkit only when it starts. The state is then `restart`, and the page offers the normal [restart](host-updates.md). After it, Yard's check at start moves Compass to the card.
 

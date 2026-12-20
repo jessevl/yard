@@ -34,6 +34,14 @@ const (
 		"[Service]\nExecStart=\nExecStart=/usr/bin/nvidia-persistenced --user nvidia-persistenced --persistence-mode --verbose\n"
 )
 
+// The driver's own udev rules load its other modules whenever the driver loads. While nouveau still holds the card the
+// driver finds none and unloads, and each unload and load sets the rules off again, several times a second until the
+// restart. An empty file of the same name under /run takes the place of those rules and is gone after the restart.
+const (
+	rulesPause     = "/run/udev/rules.d/71-nvidia.rules"
+	rulesPauseText = "# Written by Yard: pauses the NVIDIA driver's rules until the restart that puts the driver to work.\n"
+)
+
 // NotNow is the answer to a setup that has nothing to do or cannot run; its text is for a person.
 type NotNow struct{ Reason string }
 
@@ -103,6 +111,14 @@ func (s *Service) setUp(ctx context.Context, actor string, j *jobs.Job) error {
 	}
 	if err := s.o.FS.WriteFile(actor, persistenceConf, []byte(persistenceText), 0o644, nil); err != nil {
 		return err
+	}
+	if p.Driver != "" {
+		if _, err := s.o.FS.MkdirAll(actor, path.Dir(rulesPause), 0o755, nil); err != nil {
+			return err
+		}
+		if err := s.o.FS.WriteFile(actor, rulesPause, []byte(rulesPauseText), 0o644, nil); err != nil {
+			return err
+		}
 	}
 	j.Progress(25, "Downloading the packages")
 
