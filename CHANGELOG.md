@@ -2,6 +2,13 @@
 
 Notes for every version are on [GitHub Releases](https://github.com/jessevl/yard/releases).
 
+## 0.6.0
+
+- **Graphics cards:** Yard sets an NVIDIA card up for Compass: it installs the driver and Docker's part, asks for one restart, and moves Compass to the card after it. Without a working card, Compass stays on the processor.
+- **Card readings:** load, memory, temperature and power use of the card, in Resources and on the Compass page.
+- **Compass 0.6.0:** stories read aloud in more natural voices, now in Dutch too, and an image of less than half the size.
+- **Compass's download** shows how far it is, how fast it goes and the time left. The Compass you have keeps answering until the new one is here.
+
 ## 0.5.9
 
 - **Virtual servers:** a floppy drive, a CD image or a cloud-init drive no longer counts as a disk. Before, Yard then kept the system disk for app data only, and Reel could not be installed.
