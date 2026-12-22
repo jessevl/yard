@@ -6,6 +6,7 @@ Notes for every version are on [GitHub Releases](https://github.com/jessevl/yard
 
 - **Check now** for Compass, in Host › Compass: look for a new release at once instead of waiting for the daily check.
 - **A check that fails** says so instead of "Up to date", keeps what the last good check found, and is tried again after an hour.
+- **Compass 0.7.0:** the editor's note on Lighthouse's Today page, for servers with a graphics card. Yard moves Compass to it when Yard itself is updated.
 
 ## 0.6.0
 
