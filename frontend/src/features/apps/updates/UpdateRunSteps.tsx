@@ -1,15 +1,16 @@
 /**
  * @file UpdateRunSteps.tsx
- * @description The running update as the dialog's steps: finished steps are done and in the past tense (Backed up, Downloaded, Swapped in), the current one carries a progress bar in ink-2 and each container's health as a fact with a dot and a word, and a rollback ends with an orange "Went back to <old>" and a link to the logs. A failure before anything changed says so in red under the step it stopped at, with the job's own sentence.
+ * @description The update dialog's steps, with health checks, confirmed rollbacks and the job error at the step that failed.
  * Used by: ReviewUpdateDialog.
  */
-import type { App, Job } from '@/api';
+import type { App, Job, RunResult } from '@/api';
 import { AppLink } from '@frameer/shell/AppLink';
 import { Fact, Facts } from '@frameer/components/ui/Facts';
 import { Step, Steps } from '@frameer/components/ui/Steps';
 import { containerStatus } from '@/ui/status';
 import { StatusDotWord } from '@/ui/StatusDotWord';
 import { updateProgress, type UpdateStepId } from './updateSteps';
+import { jobOutcome, outcomeOf } from './updateText';
 
 const CAP = 'text-[12.5px] text-[var(--ink-2)]';
 
@@ -19,6 +20,7 @@ interface Props {
   /** The version the app runs now (before the update), or empty when unknown. */
   version: string;
   job: Pick<Job, 'kind' | 'status' | 'progress' | 'message' | 'error'> | undefined;
+  result: RunResult | undefined;
   /** The backup destination, or null when none is set up (then there is no Back up step). */
   destination: string | null;
   app: App | undefined;
@@ -53,10 +55,15 @@ function Health({ app }: { app: App }) {
   );
 }
 
-export function UpdateRunSteps({ slug, name, version, job, destination, app }: Props) {
-  const progress = updateProgress(job);
+export function UpdateRunSteps({ slug, name, version, job, result, destination, app }: Props) {
+  const progress = updateProgress(job, result);
   const back = progress.ending === 'went-back';
   const failed = progress.ending === 'failed';
+  const logs = (
+    <AppLink href={`/logs?app=${encodeURIComponent(slug)}`} className="self-start rounded-sm text-[12.5px] font-medium text-[var(--coral-ink)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--coral-line)]">
+      Open the logs
+    </AppLink>
+  );
   // Without a backup destination there is no Back up step; the job's first step is the download.
   const ids = (['backup', 'download', 'swap', 'health'] as const).filter((id) => id !== 'backup' || destination);
   const state = (id: UpdateStepId) => (id === 'download' && !destination && progress.steps.backup === 'current' ? 'current' : progress.steps[id]);
@@ -70,6 +77,19 @@ export function UpdateRunSteps({ slug, name, version, job, destination, app }: P
     <Steps label="Update progress">
       {ids.map((id) => {
         const s = state(id);
+        if (id === 'health' && s === 'current' && failed && job) {
+          const rollbackFailed = result === 'rollback_failed';
+          const failure = rollbackFailed ? outcomeOf(result) : jobOutcome('update', job.status, job.error);
+          return (
+            <Step key={id} state={s} title={<span style={{ color: 'var(--hue-red-ink)' }}>{failure.title}</span>}>
+              <span role="alert" className={`${CAP} [overflow-wrap:anywhere]`}>
+                {failure.detail}
+                {rollbackFailed && job.error ? <span className="mt-1 block font-mono text-xs">{job.error}</span> : null}
+              </span>
+              {logs}
+            </Step>
+          );
+        }
         if (id === 'health') {
           const title = back ? (progress.goingBack ? `Going back${version ? ` to ${version}` : ''}` : `Went back${version ? ` to ${version}` : ' to the old images'}`) : s === 'done' ? TITLES.health.done : s === 'current' ? TITLES.health.now : TITLES.health.todo;
           return (
@@ -77,9 +97,7 @@ export function UpdateRunSteps({ slug, name, version, job, destination, app }: P
               {back ? (
                 <>
                   <span className={CAP}>{progress.goingBack ? 'The new version did not come up healthy. Yard is putting the old images back.' : 'The new version did not come up healthy, so Yard put the old images back and the app runs as before.'}</span>
-                  <AppLink href={`/logs?app=${encodeURIComponent(slug)}`} className="self-start rounded-sm text-[12.5px] font-medium text-[var(--coral-ink)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--coral-line)]">
-                    Open the logs
-                  </AppLink>
+                  {logs}
                 </>
               ) : s === 'current' ? (
                 <>
@@ -89,7 +107,7 @@ export function UpdateRunSteps({ slug, name, version, job, destination, app }: P
               ) : s === 'done' ? (
                 <span className={CAP}>Every container is healthy.</span>
               ) : (
-                <span className={CAP}>Up to 5 minutes. If a container stays unhealthy, Yard goes back by itself.</span>
+                <span className={CAP}>Up to 5 minutes. If a container stays unhealthy, Yard tries to go back by itself.</span>
               )}
             </Step>
           );

@@ -99,7 +99,7 @@ export function outcomeOf(result: RunResult, error = ''): Outcome {
     case 'rolled_back':
       return { tone: 'warn', title: 'Rolled back', detail: `The update did not work, so Yard put the old images back and the app is running as before.${why}` };
     case 'rollback_failed':
-      return { tone: 'bad', title: 'Rollback failed', detail: `The update did not work and Yard could not put the old images back. The app may be down; check its logs.${why}` };
+      return { tone: 'bad', title: 'Rollback failed', detail: `Yard could not finish restoring the app. The app may be down. Check its logs.${why}` };
     case 'restored':
       return { tone: 'ok', title: 'Restored', detail: 'The app runs the images from that earlier run again.' };
     case 'failed':

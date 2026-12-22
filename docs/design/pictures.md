@@ -45,7 +45,7 @@ Scenes are folders in `frontend/src/pictures/`.
 - **The yard** shows up to six bays: the app the crane works on, then apps that need a person, then pinned apps, then by name. The label counts the rest. A cloud stands over each thing that needs you (at most three, worst first), with rain for a failure. It grows one tree per full 30 days of uptime, at most five.
 - **Working** means an app deploying, updating or removing, a backup running or a host job. The mark and the crane share `performance.now() % 2200`.
 - **A power cut** shows while the box is out of reach during a restart. `waking` lasts 15 minutes after boot.
-- **The swap** shows a "restored" stage when an update fails after it started, and plays backwards for a rollback.
+- **The swap** plays backwards during a rollback. After a failed update reaches the restart step, the light stays red until History confirms the rollback for that job. Only then does it turn green.
 - **Rings of reach:** Yard's server on a green disc with a puck per route (at most 10), and around it the internet ring with a puck per public route (at most 8). The ring is grey when nothing is public.
 - **Ways in:** a cottage for home, a tunnel through a hill for the tailnet, a road with a boom gate for the internet. A way that is off is grey as a whole.
 - **Certificates:** the gate light is red for a public route without a certificate and orange within 14 days of expiry. It flashes once when a certificate is newer than this browser last saw.

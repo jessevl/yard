@@ -55,7 +55,7 @@ An app is a Docker Compose project. Paste or upload a compose file, or fill in a
 
 Projects that Yard did not start can be **adopted** (nothing restarts) or ignored. The **Docker** pages list containers, images, volumes and networks.
 
-**Updates.** Yard checks the registries daily. Per app you choose to be asked (the default), to apply patch versions automatically, or to turn checks off. An update backs the app up, recreates its containers, waits until they are healthy and **rolls back by itself** if they are not. A new major version always has a button of its own, except for the suite apps, which take any newer version. History allows a manual rollback. Private registries work with a saved sign-in.
+**Updates.** Yard checks the registries daily. Per app you choose to be asked (the default), to apply patch versions automatically, or to turn checks off. An update backs the app up when a destination is set up, recreates its containers and waits until they are healthy. If they stay unhealthy, Yard tries to go back automatically. The update dialog confirms recovery only when History records it for that update. A new major version always has a button of its own, except for the suite apps, which take any newer version. History allows a manual rollback. Private registries work with a saved sign-in.
 
 **Pre-built apps** are a short fixed list that ships inside Yard:
 
@@ -138,7 +138,7 @@ The other pages cover name, time and language, hardware, services, logs, power a
 - **A new box.** Install Yard and choose **Restore from a Yard settings backup** in the guide. Enter the recovery key and where the backup is, and pick a restore point. Yard brings back people, disks that are present, shares, routes and app definitions. Apps are not started, because that would create empty data: restore each one from Backups.
 - **If a settings restore fails**, Yard undoes it, starts normally and tells you.
 - **If Yard is broken**, run the install command again.
-- **If an update goes wrong**, app updates and Yard's own update roll back by themselves.
+- **If an update goes wrong**, Yard tries to roll it back automatically. If an app's rollback fails, open its logs from the update dialog to see what happened.
 
 ## Not supported
 

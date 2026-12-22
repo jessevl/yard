@@ -70,6 +70,7 @@ export function drawSwap(c: CanvasRenderingContext2D, frame: ClayFrame, m: SwapD
     const z = BOX.h + up * 1;
     const at = container(K, x, BOX.y, z, BOX.L, p === 0 ? colour : old, yp, { d: BOX.d, h: BOX.h });
     if (p === 0 && m.stage === 'restored') lamp(K, at[0], at[1], at[2], 'ok', yp, { mode: 'all' });
+    if (m.stage === 'failed') lamp(K, at[0], at[1], at[2], 'bad', yp, { mode: 'all' });
     if (p > 0) {
       hookX = x + 0.67;
       hookZ = z + BOX.h;

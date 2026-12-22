@@ -14,29 +14,32 @@ import (
 // backup (and from when), what is gone, and what is gone by the person's choice. A part with a backup that has run
 // comes back even when the backup is stale or failing, from its newest success; one with no run yet is lost.
 func IfLost(parts []Part, now time.Time) string {
-	var back, lost, chosen []Part
-	var newest *time.Time
+	// Group by the time the person reads, keeping the disk's order within and between groups.
+	byTime := make(map[string][]Part)
+	var times []string
+	var lost, chosen []Part
 	for _, p := range parts {
 		switch {
 		case p.Kind == KindOther:
 		case p.Backup.State == StateSkipped:
 			chosen = append(chosen, p)
 		case p.Backup.Last != nil && p.Backup.State != StateUncovered:
-			back = append(back, p)
-			if newest == nil || p.Backup.Last.After(*newest) {
-				t := *p.Backup.Last
-				newest = &t
+			when := backupWhen(*p.Backup.Last, now)
+			if _, seen := byTime[when]; !seen {
+				times = append(times, when)
 			}
+			byTime[when] = append(byTime[when], p)
 		default:
 			lost = append(lost, p)
 		}
 	}
-	if len(back)+len(lost)+len(chosen) == 0 {
+	if len(times)+len(lost)+len(chosen) == 0 {
 		return "Nothing Yard manages is on this disk."
 	}
 	var s []string
-	if len(back) > 0 {
-		s = append(s, fmt.Sprintf("%s %s from %s.", list(back, true), verb(back, "comes back", "come back"), backupWhen(*newest, now)))
+	for _, when := range times {
+		back := byTime[when]
+		s = append(s, fmt.Sprintf("%s %s from %s.", list(back, true), verb(back, "comes back", "come back"), when))
 	}
 	if len(lost) > 0 {
 		s = append(s, fmt.Sprintf("%s %s lost.", list(lost, true), verb(lost, "is", "are")))

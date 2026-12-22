@@ -33,9 +33,15 @@ describe('updateProgress', () => {
   it('says it is going back, then that it went back', () => {
     const going = updateProgress(job('running', 75, 'Going back to the previous images'));
     expect(going).toMatchObject({ ending: 'went-back', goingBack: true });
-    const back = updateProgress(job('failed', 75, 'Going back to the previous images'));
+    const back = updateProgress(job('failed', 75, 'Going back to the previous images'), 'rolled_back');
     expect(back).toMatchObject({ ending: 'went-back', goingBack: false });
     expect(back.steps.swap).toBe('done');
+  });
+
+  it('stops at the health step if going back failed or was interrupted', () => {
+    const failed = updateProgress(job('failed', 75, 'Going back to the previous images'), 'rollback_failed');
+    expect(failed).toMatchObject({ ending: 'failed', goingBack: false, steps: { health: 'current' } });
+    expect(updateProgress(job('cancelled', 50)).ending).toBe('failed');
   });
 
   it('stops at the step a failure before the restart happened in', () => {

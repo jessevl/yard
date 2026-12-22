@@ -123,9 +123,32 @@ describe('the same dialog while it runs', () => {
 
   it('ends a rollback with "Went back to" the old version in words and a link to the logs', async () => {
     api.getJob.mockResolvedValue(job({ status: 'failed', progress: 75, message: 'Going back to the previous images', error: 'redis stayed unhealthy' }));
+    api.getHistory.mockResolvedValue([{ jobId: 'j1', result: 'rolled_back' }]);
     render(<ReviewUpdateDialog slug="drift" name="Drift" state={state} onClose={() => undefined} />);
     expect(await screen.findByText('Went back to 2.4.1')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open the logs' })).toHaveAttribute('href', '/logs?app=drift');
+  });
+
+  it.each([
+    'update failed and so did the rollback: no space left',
+    'update failed, images are back but the backup did not restore: disk missing',
+  ])('shows a failed rollback and the reason: %s', async (error) => {
+    api.getJob.mockResolvedValue(job({ status: 'failed', progress: 75, message: 'Going back to the previous images', error }));
+    api.getHistory.mockResolvedValue([{ jobId: 'other', result: 'rolled_back' }, { jobId: 'j1', result: 'rollback_failed' }]);
+    render(<ReviewUpdateDialog slug="drift" name="Drift" state={state} onClose={() => undefined} />);
+    expect(await screen.findByText('Rollback failed')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(error);
+    expect(screen.queryByText(/Went back|runs as before/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Open the logs' })).toHaveAttribute('href', '/logs?app=drift');
+  });
+
+  it('does not infer recovery from progress when this job has no history', async () => {
+    api.getJob.mockResolvedValue(job({ status: 'failed', progress: 75, message: 'Going back to the previous images', error: 'Yard restarted' }));
+    api.getHistory.mockResolvedValue([{ jobId: 'other', result: 'rolled_back' }]);
+    render(<ReviewUpdateDialog slug="drift" name="Drift" state={state} onClose={() => undefined} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Yard restarted');
+    await waitFor(() => expect(useUpdatesStore.getState().history.drift).toHaveLength(1));
+    expect(screen.queryByText(/Went back|runs as before/)).toBeNull();
   });
 
   it('says in red where an update that failed before changing anything stopped', async () => {
