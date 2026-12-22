@@ -102,7 +102,7 @@ function AppRow({ app, on }: { app: CompassApp; on: boolean }) {
 }
 
 export function CompassPage() {
-  const { status, error, busy, load, setOn, update, remove } = useCompassStore();
+  const { status, error, busy, load, setOn, check, update, remove } = useCompassStore();
   const { insight, history, trends, range, window, setRange, setWindow, loadInsight, loadHistory, error: insightError } = useCompassInsightStore();
   const graphics = useGraphics();
   const moving = isMoving(status);
@@ -221,7 +221,7 @@ export function CompassPage() {
 
           {status.installed ? (
             <>
-              <CompassUpdates status={status} insight={insight} busy={busy !== null} onUpdate={() => void update()} />
+              <CompassUpdates status={status} insight={insight} busy={busy !== null} checking={busy === 'check'} onCheck={() => void check().then(loadInsight)} onUpdate={() => void update()} />
               <CompassRemove status={status} busy={busy !== null} onRemove={remove} />
             </>
           ) : null}

@@ -2,6 +2,11 @@
 
 Notes for every version are on [GitHub Releases](https://github.com/jessevl/yard/releases).
 
+## 0.7.0
+
+- **Check now** for Compass, in Host › Compass: look for a new release at once instead of waiting for the daily check.
+- **A check that fails** says so instead of "Up to date", keeps what the last good check found, and is tried again after an hour.
+
 ## 0.6.0
 
 - **Graphics cards:** Yard sets an NVIDIA card up for Compass: it installs the driver and Docker's part, asks for one restart, and moves Compass to the card after it. Without a working card, Compass stays on the processor.

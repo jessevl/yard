@@ -55,7 +55,7 @@ type Status struct {
 	Download *Download `json:"download,omitempty"`
 	// Error is why the last start failed, in plain words; Yard does not start Compass by itself until Start again.
 	Error string `json:"error,omitempty"`
-	// Update is the newer release the daily check found, "" when none.
+	// Update is the newer release the last check found, "" when none.
 	Update string `json:"update,omitempty"`
 	// Job is the Compass job queued or running, if any.
 	Job *JobRef `json:"job,omitempty"`
@@ -77,7 +77,7 @@ func (s *Service) Status(ctx context.Context) Status {
 	out.GPU = s.gpu(ctx)
 	out.Disk.Models, out.Disk.Cache = s.opts.Usage(s.dataDir())
 	if st.On {
-		out.Update, out.Error = st.Latest, st.Error
+		out.Update, out.Error = s.offer(st), st.Error
 	}
 	out.Job, out.Download = s.currentJob(), s.download()
 

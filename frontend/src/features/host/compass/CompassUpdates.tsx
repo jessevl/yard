@@ -1,9 +1,10 @@
 /**
  * @file CompassUpdates.tsx
- * @description Compass's version and updates, from Frameer's settings kit: the version that runs with the newest release the daily check found and when it last looked, Update (coral, the one action), the release notes and the space its models take; and the danger zone's Remove, opening in place with the switch that also deletes the models. An image built on this server says it is never checked.
+ * @description Compass's version and updates, from Frameer's settings kit: the version that runs with the newest release the last check found and when that was (or why it failed), Check now, Update (coral, the one action), the release notes and the space its models take; and the danger zone's Remove, opening in place with the switch that also deletes the models. An image built on this server says it is never checked.
  * Used by: CompassPage.
  */
 import { useState } from 'react';
+import type { StatusTone } from '@frameer/components/ui/StatusWord';
 import { DangerConfirm, DangerRow, DangerZone, Group, Row, StatusRow } from '@frameer/settings';
 import type { CompassInsight, CompassStatus } from '@/api';
 import { formatBytes, formatWhen } from '@/lib/format';
@@ -13,21 +14,37 @@ interface Props {
   status: CompassStatus;
   insight: CompassInsight | null;
   busy: boolean;
+  checking: boolean;
+  onCheck: () => void;
   onUpdate: () => void;
 }
 
-export function CompassUpdates({ status, insight, busy, onUpdate }: Props) {
+/** What the last check says. Only one that worked and found nothing is "Up to date". */
+function checkWord(u: CompassInsight['update'] | undefined, latest: string | undefined): { tone: StatusTone; word: string } {
+  if (u?.local) return { tone: 'quiet', word: 'Not checked' };
+  if (latest) return { tone: 'warn', word: `${latest} is out` };
+  if (u?.problem) return { tone: 'warn', word: 'Could not check' };
+  if (u && !u.checkedAt) return { tone: 'quiet', word: 'Not checked yet' };
+  return { tone: 'ok', word: 'Up to date' };
+}
+
+export function CompassUpdates({ status, insight, busy, checking, onCheck, onUpdate }: Props) {
   const u = insight?.update;
   const latest = status.update ?? u?.latest;
   const notes = u?.notes;
+  const { tone, word } = checkWord(u, latest);
+  const checked = `Last checked ${u?.checkedAt ? formatWhen(u.checkedAt) : 'not yet'}`;
   return (
     <Group title="Version and updates" foot="Yard looks for a new release once a day. Updating keeps the models; backups leave the models and the cache out: they can be downloaded again." testId="compass-version">
       <StatusRow
         line="upload"
         label={`Compass ${insight?.version ?? status.version}`}
-        hint={u?.local ? 'Built on this server: not checked' : `Last checked ${u?.checkedAt ? formatWhen(u.checkedAt) : 'not yet'}`}
-        tone={u?.local ? 'quiet' : latest ? 'warn' : 'ok'}
-        status={u?.local ? 'Not checked' : latest ? `${latest} is out` : 'Up to date'}
+        hint={u?.local ? 'Built on this server: not checked' : u?.problem ? `${u.problem} ${checked}` : checked}
+        tone={tone}
+        status={word}
+        action={status.on && !u?.local ? (checking ? 'Checking…' : 'Check now') : undefined}
+        actionBusy={busy || !!status.job}
+        onAction={onCheck}
       />
       {status.update ? (
         <Row

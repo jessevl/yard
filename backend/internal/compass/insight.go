@@ -78,11 +78,14 @@ type InsightQueue struct {
 	Later int    `json:"later"`
 }
 
-// InsightUpdate is the version in use and the newest release the daily check found.
+// InsightUpdate is the version in use and the newest release the last check found.
 type InsightUpdate struct {
-	Current   string     `json:"current"`
-	Latest    string     `json:"latest,omitempty"`
+	Current string `json:"current"`
+	Latest  string `json:"latest,omitempty"`
+	// CheckedAt is when the registry last answered.
 	CheckedAt *time.Time `json:"checkedAt,omitempty"`
+	// Problem says why the last check failed, in plain words, until one works.
+	Problem string `json:"problem,omitempty"`
 	// Notes is where to read what changed: the releases page of Compass's repository (of the newer release when there is one).
 	Notes string `json:"notes,omitempty"`
 	// Local is true for an image built on this box (YARD_COMPASS_IMAGE): never checked for updates.
@@ -228,8 +231,9 @@ func (s *Service) update() InsightUpdate {
 		u.Current, u.Local = s.opts.Image, true
 		return u
 	}
+	u.Latest = s.offer(st)
 	if st.On {
-		u.Latest = st.Latest
+		u.Problem, _ = s.checkFailed()
 	}
 	if !st.CheckedAt.IsZero() {
 		t := st.CheckedAt

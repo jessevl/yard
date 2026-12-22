@@ -4,7 +4,7 @@
  * Used by: the Compass settings page.
  */
 import { create } from 'zustand';
-import { getCompass, removeCompass, requestErrorMessage, setCompassApp, setCompassOn, updateCompass, type CompassStatus } from '@/api';
+import { checkCompass, getCompass, removeCompass, requestErrorMessage, setCompassApp, setCompassOn, updateCompass, type CompassStatus } from '@/api';
 
 interface CompassStoreState {
   status: CompassStatus | null;
@@ -14,6 +14,8 @@ interface CompassStoreState {
   load: () => Promise<void>;
   setOn: (on: boolean) => Promise<void>;
   setApp: (id: string, on: boolean) => Promise<void>;
+  /** Looks for a newer release now. */
+  check: () => Promise<void>;
   update: () => Promise<void>;
   /** Resolves with the problem in words, or null. */
   remove: (models: boolean) => Promise<string | null>;
@@ -59,6 +61,8 @@ export const useCompassStore = create<CompassStoreState>()((set, get) => {
         },
         'Yard could not change this app.',
       ),
+
+    check: () => act('check', () => checkCompass(), 'Yard could not look for a new release.'),
 
     update: () => act('update', () => updateCompass(), 'Yard could not update Compass.'),
 

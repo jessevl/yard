@@ -99,7 +99,7 @@ export { getAccount, getMyShares, patchAccount, startTwoStep, confirmTwoStep, st
 export type { Account, MyShares } from './accountApi';
 export { getGraphics, getGraphicsPlan, setUpGraphics } from './graphicsApi';
 export type { GraphicsPlan, GraphicsStatus } from './graphicsApi';
-export { getCompass, removeCompass, setCompassApp, setCompassOn, updateCompass } from './compassApi';
+export { checkCompass, getCompass, removeCompass, setCompassApp, setCompassOn, updateCompass } from './compassApi';
 export type { CompassApp, CompassDownload, CompassLoading, CompassStatus } from './compassApi';
 export { getCompassHistory, getCompassInsight } from './compassInsightApi';
 export type { CompassInsight, CompassModelInfo, CompassRow, CompassWindow } from './compassInsightApi';

@@ -1,6 +1,6 @@
 /**
  * @file compassApi.ts
- * @description Compass, the local AI companion for the apps, as Yard runs it (contract: docs/api/compass.md): its state, what it runs on, the models still on their way, the suite apps it serves with their switches, the disk it takes, and switching it on or off, an app's switch, Update and Remove. No token ever comes back.
+ * @description Compass, the local AI companion for the apps, as Yard runs it (contract: docs/api/compass.md): its state, what it runs on, the models still on their way, the suite apps it serves with their switches, the disk it takes, and switching it on or off, an app's switch, Check now, Update and Remove. No token ever comes back.
  * Used by: the Compass settings page, through `@/api`.
  */
 import { pb } from './client';
@@ -81,6 +81,11 @@ export async function setCompassOn(on: boolean): Promise<CompassJob> {
 
 export async function setCompassApp(id: string, on: boolean): Promise<CompassStatus> {
   return pb.send<CompassStatus>(`/api/yard/compass/apps/${encodeURIComponent(id)}`, { method: 'PUT', body: { on } });
+}
+
+/** Looks for a newer release now; a registry that does not answer is said in the insight's `update.problem`. */
+export async function checkCompass(): Promise<void> {
+  await pb.send('/api/yard/compass/check', { method: 'POST' });
 }
 
 export async function updateCompass(): Promise<CompassJob> {

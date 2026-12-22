@@ -1,6 +1,6 @@
 /**
  * @file compassInsight.test.tsx
- * @description Host › Compass's insight against a mocked API: the tiles (no card said as "None"), the charts with the card's only when there is one, the table per function with its trend, the window picker asking for the new window, the apps by name, the processes, a model on its way with speed and time left, a failed model in plain words, the disk split, and the newest version with its release notes.
+ * @description Host › Compass's insight against a mocked API: the tiles (no card said as "None"), the charts with the card's only when there is one, the table per function with its trend, the window picker asking for the new window, the apps by name, the processes, a model on its way with speed and time left, a failed model in plain words, the disk split, the newest version with its release notes, and Check now with what it found or why it failed.
  */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
   getCompass: vi.fn(),
   setCompassOn: vi.fn(),
   setCompassApp: vi.fn(),
+  checkCompass: vi.fn(),
   updateCompass: vi.fn(),
   removeCompass: vi.fn(),
   getCompassInsight: vi.fn(),
@@ -131,6 +132,34 @@ describe('Compass insight', () => {
     expect(version).toHaveTextContent('0.3.0 is out');
     expect(screen.getByRole('link', { name: /Release notes/ })).toHaveAttribute('href', 'https://github.com/jessevl/compass/releases/tag/v0.3.0');
     expect(screen.getByRole('button', { name: 'Update to 0.3.0' })).toBeInTheDocument();
+  });
+
+  it('checks for a new release now and says what it found', async () => {
+    api.getCompass.mockResolvedValue({ ...ready, update: undefined });
+    api.getCompassInsight.mockResolvedValue(insight({ update: { current: '0.2.0', checkedAt: '2026-01-05T08:00:00Z', local: false } }));
+    api.checkCompass.mockResolvedValue(undefined);
+    render(<CompassPage />);
+    const version = await screen.findByTestId('compass-version');
+    await waitFor(() => expect(version).toHaveTextContent('Up to date'));
+    api.getCompass.mockResolvedValue(ready);
+    api.getCompassInsight.mockResolvedValue(insight());
+    fireEvent.click(within(version).getByRole('button', { name: 'Check now' }));
+    expect(await screen.findByRole('button', { name: 'Update to 0.3.0' })).toBeInTheDocument();
+    expect(api.checkCompass).toHaveBeenCalledTimes(1);
+  });
+
+  it('never calls a failed or missing check up to date', async () => {
+    api.getCompass.mockResolvedValue({ ...ready, update: undefined });
+    api.getCompassInsight.mockResolvedValue(insight({ update: { current: '0.2.0', problem: 'Yard could not reach the registry.', local: false } }));
+    const page = render(<CompassPage />);
+    const version = await screen.findByTestId('compass-version');
+    await waitFor(() => expect(version).toHaveTextContent('Could not check'));
+    expect(version).toHaveTextContent('Yard could not reach the registry. Last checked not yet');
+    expect(version).not.toHaveTextContent('Up to date');
+    page.unmount();
+    api.getCompassInsight.mockResolvedValue(insight({ update: { current: '0.2.0', local: false } }));
+    render(<CompassPage />);
+    await waitFor(() => expect(screen.getByTestId('compass-version')).toHaveTextContent('Not checked yet'));
   });
 
   it('shows the card when Compass has one', async () => {

@@ -13,6 +13,7 @@ const api = vi.hoisted(() => ({
   getCompass: vi.fn(),
   setCompassOn: vi.fn(),
   setCompassApp: vi.fn(),
+  checkCompass: vi.fn(),
   updateCompass: vi.fn(),
   removeCompass: vi.fn(),
   // The insight is said in compassInsight.test.tsx; here Compass does not answer yet, so the page keeps its plain cards.

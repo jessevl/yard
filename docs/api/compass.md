@@ -64,7 +64,7 @@ and `COMPASS_DEVICE: auto`. Otherwise it runs on the processor (`COMPASS_DEVICE:
 
 ## Image and version
 
-`ghcr.io/jessevl/compass:<version>` (or `<version>-cuda`). `compass.Version` is the release this Yard starts; Update moves to a newer one the daily check found (`compassTag`), and a newer Yard's own version wins over an older stored one. `YARD_COMPASS_IMAGE` (honoured only with `YARD_DEV_IMAGES=1`, and by `YARD_SUITE_REGISTRY`'s rule) replaces the image: either a bare name built on the box (`compass:dev`), which gets `pull_policy: never` and is never pulled (it would come from Docker Hub), or an image in a registry on this machine (`localhost:5000/compass:dev`, `127.0.0.1`, `::1`). A namespace without a registry (`someone/compass`) or any other registry is ignored with a warning at start. Used for the processor and the card alike, never checked for updates and never removed by Yard.
+`ghcr.io/jessevl/compass:<version>` (or `<version>-cuda`). `compass.Version` is the release this Yard starts; Update moves to a newer one the last check found (`compassTag`), and a newer Yard's own version wins over an older stored one: that Yard starts it by itself, and an offer that is not newer than the release in use is not made. `YARD_COMPASS_IMAGE` (honoured only with `YARD_DEV_IMAGES=1`, and by `YARD_SUITE_REGISTRY`'s rule) replaces the image: either a bare name built on the box (`compass:dev`), which gets `pull_policy: never` and is never pulled (it would come from Docker Hub), or an image in a registry on this machine (`localhost:5000/compass:dev`, `127.0.0.1`, `::1`). A namespace without a registry (`someone/compass`) or any other registry is ignored with a warning at start. Used for the processor and the card alike, never checked for updates and never removed by Yard.
 
 **Download.** Every start first looks whether the image is on this box and fetches it through the engine when it is not; Update always fetches. The size of every layer comes from the registry's manifest, so the total is right from the start; when the registry does not give it, the total grows as layers start. The file is written before, and `compose up` runs after, so the Compass that runs is replaced only once the new image is here.
 
@@ -102,6 +102,10 @@ All admin only (`auth.RequireAdmin`), audited (target `compass`), and without an
 ### `PUT /api/yard/compass/apps/{id}` `{"on": true|false}`
 
 One app's switch (`200` with the status; `404` for an id that is not a suite app). Off revokes the app's token and takes the address, token and network out of the app; on gives it a new token. Audit `compass.app`. Stored as `compassAppsOff` on the settings record.
+
+### `POST /api/yard/compass/check`
+
+Looks for a newer release now and waits for the registry (up to 45 seconds). `200` with the insight's `update` object as it is after the check, `409` while Compass is off or runs an image built on this box. A registry that does not answer is also `200`: `problem` says so. Yard does the same check by itself once a day, and every hour after one that failed.
 
 ### `POST /api/yard/compass/update`
 
@@ -150,7 +154,7 @@ What Compass uses and does now, read from Compass's admin `GET /v1/metrics` (con
 - **GPU** (`devices`, raw snake_case from `nvidia-smi`): `util`, `mem_util` %, `vram_used`/`vram_total` bytes, `power`/`power_limit` W, `temp` °C, `sm_clock`/`mem_clock`/`max_sm_clock` MHz, `fan` %, `pstate`; any reading the card does not give is `null`. `present: false` on the processor.
 - **Models:** `state` is `waiting`, `download`, `verify`, `load`, `ready`, `failed` (with `error`, `error_at`, `failed_attempts`; Compass retries with backoff) or `off` (not used by this configuration); `location` `data` (downloaded) or `shared` (a read-only model folder); `transfer.speed` bytes/s (smoothed), `eta_s` seconds.
 - **Disk** is Compass's data volume (`size`, `free`) and its parts: downloaded and shared models, the answer cache, the speech cache, the usage slots and the token store.
-- **Update:** `latest` and `checkedAt` from Yard's daily tag check; `notes` the GitHub release page of `latest` (of `current` when up to date); `local` for an image built on the box (never checked).
+- **Update:** `latest` and `checkedAt` from the last tag check the registry answered (daily, or Check now); `problem` why a later one failed, in plain words, until one works (kept in memory: a Yard restart checks again when due); `notes` the GitHub release page of `latest` (of `current` when up to date); `local` for an image built on the box (never checked).
 
 ### `GET /api/yard/compass/history?series=…&range=1h|24h|7d|30d|1y`
 

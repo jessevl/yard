@@ -116,7 +116,7 @@ export interface CompassInsight {
   nowActive: boolean;
   models: CompassModelInfo[];
   disk: { size: number; free: number; models: number; models_shared: number; cache: number; audio: number; usage: number; tokens: number };
-  update: { current: string; latest?: string; checkedAt?: string; notes?: string; local: boolean };
+  update: { current: string; latest?: string; checkedAt?: string; /** Why the last check failed, in plain words. */ problem?: string; notes?: string; local: boolean };
 }
 
 export async function getCompassInsight(window: CompassWindow): Promise<CompassInsight> {

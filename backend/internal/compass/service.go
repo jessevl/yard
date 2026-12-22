@@ -112,6 +112,11 @@ type Service struct {
 	reachable bool
 	// pulling follows the image on its way, nil when none is.
 	pulling *tracker
+	// checkMu lets one update check run at a time. checkProblem is why the last one failed, in plain words, and checkTried
+	// when that was (both under mu); a restart forgets them and Yard asks again.
+	checkMu      sync.Mutex
+	checkProblem string
+	checkTried   time.Time
 	// checkedTokens is when the watch loop last checked the tokens (only it reads and writes it).
 	checkedTokens time.Time
 	// hist is the sampler's previous read; live the insight endpoint's, for CPU between two page reads.
@@ -213,6 +218,17 @@ func (s *Service) tag(st stored) string {
 		return Version
 	}
 	return st.Tag
+}
+
+// offer is the newer release to update to, "" when none. The one the check found counts only while it is newer than the
+// release in use: a newer Yard may have started that one already.
+func (s *Service) offer(st stored) string {
+	found, ok1 := updates.ParseVersion(st.Latest)
+	have, ok2 := updates.ParseVersion(s.tag(st))
+	if !st.On || !ok1 || !ok2 || found.Compare(have) <= 0 {
+		return ""
+	}
+	return st.Latest
 }
 
 // image is the reference to start, for the card or the processor.

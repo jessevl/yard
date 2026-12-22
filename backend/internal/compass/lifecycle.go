@@ -1,9 +1,10 @@
 // @file lifecycle.go
-// @description Switching Compass on and off, an app's switch, Update and Remove, each one audited job under the "compass" lock, and the watch loop. On: the compose file (the card when it can be used), `docker compose up -d`, Compass joined to the apps' networks, a wait for Compass to answer, the admin token, then the apps are connected (suite.SyncCompass); a failed start is kept in plain words and is not retried by Yard until the person presses Start again. Off: the apps' tokens are revoked, the apps lose their address, token and network, and the container is taken down; the models stay. Update saves the new release only once it answers and brings the old one back otherwise. Remove: off, then the container, the compose file, the token store and, when the person confirmed it, the models and the cache. The watch loop notices Compass coming (back) up, joins it to the apps' networks, checks from Compass's token list that it still knows Yard's and every app's token (it does not after a restore: the token store is not in any backup) and makes new ones where it does not, sweeps networks no app names, and checks for a newer release once a day.
+// @description Switching Compass on and off, an app's switch, Update and Remove, each one audited job under the "compass" lock, and the watch loop. On: the compose file (the card when it can be used), `docker compose up -d`, Compass joined to the apps' networks, a wait for Compass to answer, the admin token, then the apps are connected (suite.SyncCompass); a failed start is kept in plain words and is not retried by Yard until the person presses Start again. Off: the apps' tokens are revoked, the apps lose their address, token and network, and the container is taken down; the models stay. Update saves the new release only once it answers and brings the old one back otherwise. Remove: off, then the container, the compose file, the token store and, when the person confirmed it, the models and the cache. The watch loop notices Compass coming (back) up, joins it to the apps' networks, checks from Compass's token list that it still knows Yard's and every app's token (it does not after a restore: the token store is not in any backup) and makes new ones where it does not, sweeps networks no app names, and checks for a newer release once a day (Check now does it at once).
 // Used by: api.go, internal/server (Run).
 package compass
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -269,8 +270,19 @@ func (s *Service) SetApp(ctx context.Context, actor, ip, appID string, on bool) 
 // ErrNoApp: not a suite app.
 var ErrNoApp = errors.New("no such suite app")
 
-// errNotOn: Update needs Compass on.
+// errNotOn: Update and the check need Compass on.
 var errNotOn = errors.New("switch Compass on first")
+
+// errNoCheck: an image built on this box has no releases to look for.
+var errNoCheck = errors.New("this Compass is not checked for updates")
+
+// A check that worked holds for checkEvery; after one that failed Yard asks again after checkRetry. checkTimeout bounds
+// one check.
+const (
+	checkEvery   = 24 * time.Hour
+	checkRetry   = time.Hour
+	checkTimeout = 45 * time.Second
+)
 
 // Update moves Compass to the newest release the check found (or fetches the image again when the image is Yard's
 // override), and restarts it. The models stay. The new release is saved only once it answers; when the update fails,
@@ -280,7 +292,7 @@ func (s *Service) Update(actor, ip string) (string, error) {
 	if !st.On {
 		return "", errNotOn
 	}
-	target := st.Latest
+	target := s.offer(st)
 	if err := s.auditf(actor, ip, JobUpdate, map[string]any{"from": s.tag(st), "to": target}); err != nil {
 		return "", err
 	}
@@ -416,8 +428,9 @@ func (s *Service) Reconcile(ctx context.Context) {
 }
 
 // tick notices Compass coming up, checks its networks and the tokens then and every ten minutes, and checks for an
-// update once a day. While Compass is off it still brings the apps up to date every ten minutes (an app that was
-// stopped when Compass went off is taken off it once it runs again) and sweeps networks no app names.
+// update once a day (every hour after a check that failed). While Compass is off it still brings the apps up to date
+// every ten minutes (an app that was stopped when Compass went off is taken off it once it runs again) and sweeps
+// networks no app names.
 func (s *Service) tick(ctx context.Context) {
 	st := s.load()
 	due := s.opts.Now().Sub(s.checkedTokens) > 10*time.Minute
@@ -448,8 +461,10 @@ func (s *Service) tick(ctx context.Context) {
 		s.checkTokens(ctx, base)
 		s.sweepNetworks(ctx)
 	}
-	if s.opts.Image == "" && s.opts.Registry != nil && s.opts.Now().Sub(st.CheckedAt) > 24*time.Hour {
-		s.checkUpdate(ctx, st)
+	if s.checkDue(st) {
+		if err := s.checkUpdate(ctx); err != nil {
+			s.app.Logger().Warn("compass: keep the update check", "error", err)
+		}
 	}
 }
 
@@ -491,26 +506,81 @@ func (s *Service) checkTokens(ctx context.Context, base string) {
 	s.syncApps("system", "", false)
 }
 
-// checkUpdate looks for a newer release of the same shape (any step: Compass is Yard's own companion).
-func (s *Service) checkUpdate(ctx context.Context, st stored) {
-	ref, err := updates.ParseRef(Repo + ":" + s.tag(st))
+// checks reports whether this Compass has releases to look for.
+func (s *Service) checks() bool { return s.opts.Image == "" && s.opts.Registry != nil }
+
+// checkFailed is why the last check failed and when that was; "" when it worked or none ran since Yard started.
+func (s *Service) checkFailed() (string, time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.checkProblem, s.checkTried
+}
+
+// checkDue reports whether the watch loop should look for a newer release now.
+func (s *Service) checkDue(st stored) bool {
+	if !s.checks() {
+		return false
+	}
+	if problem, tried := s.checkFailed(); problem != "" {
+		return s.opts.Now().Sub(tried) > checkRetry
+	}
+	return s.opts.Now().Sub(st.CheckedAt) > checkEvery
+}
+
+// CheckNow looks for a newer release at once and answers with what is known after it. A registry that does not answer
+// is no error here: the answer says so.
+func (s *Service) CheckNow(ctx context.Context) (InsightUpdate, error) {
+	if !s.load().On {
+		return InsightUpdate{}, errNotOn
+	}
+	if !s.checks() {
+		return InsightUpdate{}, errNoCheck
+	}
+	if err := s.checkUpdate(ctx); err != nil {
+		return InsightUpdate{}, err
+	}
+	return s.update(), nil
+}
+
+// checkUpdate looks for a newer release of the same shape (any step: Compass is Yard's own companion). A check that
+// fails keeps what the last good one found and when that was, so the page never calls an unknown state up to date.
+func (s *Service) checkUpdate(ctx context.Context) error {
+	s.checkMu.Lock()
+	defer s.checkMu.Unlock()
+	ctx, cancel := context.WithTimeout(ctx, checkTimeout)
+	defer cancel()
+	tag := s.tag(s.load())
+	ref, err := updates.ParseRef(Repo + ":" + tag)
 	if err != nil {
-		return
+		return fmt.Errorf("compass's image: %w", err)
 	}
-	latest := ""
-	if tags, err := s.opts.Registry.Tags(ctx, ref); err == nil {
-		n := updates.NewerTags(s.tag(st), tags)
-		for _, t := range []string{n.Major, n.Minor, n.Patch} {
-			if t != "" {
-				latest = t
-				break
-			}
-		}
-	} else {
+	tags, err := s.opts.Registry.Tags(ctx, ref)
+	problem := ""
+	if err != nil {
 		s.app.Logger().Info("compass: update check", "error", err)
+		problem = checkProblem(err)
 	}
-	_ = s.save(func(r *core.Record) {
+	s.mu.Lock()
+	s.checkProblem, s.checkTried = problem, s.opts.Now()
+	s.mu.Unlock()
+	if err != nil {
+		return nil
+	}
+	n := updates.NewerTags(tag, tags)
+	latest := cmp.Or(n.Major, n.Minor, n.Patch)
+	return s.save(func(r *core.Record) {
 		r.Set("compassLatest", latest)
 		r.Set("compassCheckedAt", s.opts.Now().UTC())
 	})
+}
+
+// checkProblem says why a check failed in words the page can show.
+func checkProblem(err error) string {
+	switch {
+	case errors.Is(err, updates.ErrUnauthorized):
+		return "The registry refused Yard's sign-in."
+	case errors.Is(err, updates.ErrNotFound):
+		return "The registry has no Compass image."
+	}
+	return "Yard could not reach the registry."
 }

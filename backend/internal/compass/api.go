@@ -1,5 +1,5 @@
 // @file api.go
-// @description Settings, Compass's endpoints (docs/api/compass.md): GET /api/yard/compass (Status), PUT /api/yard/compass {"on"} (switch on or off), PUT /api/yard/compass/apps/{id} {"on"} (one app's connection), POST /api/yard/compass/update and POST /api/yard/compass/remove {"models"}; GET /api/yard/compass/insight and /history are in insight.go. Every one is admin only, audited, and answers without a token in it.
+// @description Settings, Compass's endpoints (docs/api/compass.md): GET /api/yard/compass (Status), PUT /api/yard/compass {"on"} (switch on or off), PUT /api/yard/compass/apps/{id} {"on"} (one app's connection), POST /api/yard/compass/check (look for a newer release now), POST /api/yard/compass/update and POST /api/yard/compass/remove {"models"}; GET /api/yard/compass/insight and /history are in insight.go. Every one is admin only, every change is audited, and each answers without a token in it.
 // Used by: internal/server (wiring).
 package compass
 
@@ -23,6 +23,7 @@ func (s *Service) Routes(rt *router.Router[*core.RequestEvent]) {
 	rt.GET("/api/yard/compass/history", s.historyHandler)
 	rt.PUT("/api/yard/compass", s.putHandler)
 	rt.PUT("/api/yard/compass/apps/{id}", s.appHandler)
+	rt.POST("/api/yard/compass/check", s.checkHandler)
 	rt.POST("/api/yard/compass/update", s.updateHandler)
 	rt.POST("/api/yard/compass/remove", s.removeHandler)
 }
@@ -79,6 +80,21 @@ func (s *Service) appHandler(e *core.RequestEvent) error {
 		return e.InternalServerError("", err)
 	}
 	return e.JSON(http.StatusOK, s.Status(ctx))
+}
+
+func (s *Service) checkHandler(e *core.RequestEvent) error {
+	if err := auth.RequireAdmin(e); err != nil {
+		return err
+	}
+	// A page that closes does not end the check: that would be kept as a registry that did not answer.
+	u, err := s.CheckNow(context.WithoutCancel(e.Request.Context()))
+	switch {
+	case errors.Is(err, errNotOn), errors.Is(err, errNoCheck):
+		return e.JSON(http.StatusConflict, map[string]string{"message": err.Error()})
+	case err != nil:
+		return e.InternalServerError("", err)
+	}
+	return e.JSON(http.StatusOK, u)
 }
 
 func (s *Service) updateHandler(e *core.RequestEvent) error {
